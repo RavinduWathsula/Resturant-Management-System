@@ -1,0 +1,1199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  SUSPENDED
+  TERMINATED
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+  CLEANING
+  OUT_OF_SERVICE
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  SEATED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  SERVED
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderItemStatus {
+  PENDING
+  PREPARING
+  READY
+  SERVED
+  CANCELLED
+}
+
+enum KitchenStation {
+  MAIN_KITCHEN
+  GRILL
+  CURRY_STATION
+  BEVERAGE_BAR
+  DESSERT
+}
+
+enum KitchenTicketStatus {
+  QUEUED
+  PREPARING
+  READY
+  BUMPED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  REFUNDED
+  VOID
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  BANK_TRANSFER
+  MOBILE_WALLET
+  QR_LANKAQR
+}
+
+enum PaymentTransactionStatus {
+  COMPLETED
+  PENDING
+  FAILED
+  REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  APPROVED
+  COMPLETED
+  REJECTED
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum CashSessionStatus {
+  OPEN
+  CLOSED
+}
+
+enum StockMovementType {
+  PURCHASE_RECEIPT
+  ORDER_DEDUCTION
+  WASTAGE
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  RETURN_TO_SUPPLIER
+  TRANSFER
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum EmployeeShiftStatus {
+  SCHEDULED
+  COMPLETED
+  ABSENT
+  CANCELLED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  HALF_DAY
+  ON_LEAVE
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum LeaveType {
+  ANNUAL
+  SICK
+  CASUAL
+  UNPAID
+  EMERGENCY
+}
+
+// ============================================================================
+// MULTI-BRANCH FOUNDATION
+// ============================================================================
+
+model Branch {
+  id               Int               @id @default(autoincrement())
+  code             String            @unique @db.VarChar(30)
+  name             String            @db.VarChar(160)
+  address          String?           @db.VarChar(255)
+  phone            String?           @db.VarChar(40)
+  email            String?           @db.VarChar(160)
+  timezone         String            @default("Asia/Colombo") @db.VarChar(60)
+  currencyCode     String            @default("LKR") @map("currency_code") @db.VarChar(10)
+  isDefault        Boolean           @default(false) @map("is_default")
+  isActive         Boolean           @default(true) @map("is_active")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  deletedAt        DateTime?         @map("deleted_at")
+
+  employees        Employee[]
+  tableSections    TableSection[]
+  tables           RestaurantTable[]
+  reservations     Reservation[]
+  orders           Order[]
+  cashSessions     CashSession[]
+  stocks           Stock[]
+  wastages         Wastage[]
+  purchaseOrders   PurchaseOrder[]
+  goodsReceipts    GoodsReceipt[]
+  shifts           Shift[]
+  expenses         Expense[]
+  systemSettings   SystemSetting[]
+
+  @@index([isActive, deletedAt])
+  @@map("branches")
+}
+
+// ============================================================================
+// 1. AUTHENTICATION & ACCESS CONTROL
+// ============================================================================
+
+model Department {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique @db.VarChar(100)
+  description String?    @db.VarChar(255)
+  isActive    Boolean    @default(true) @map("is_active")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  deletedAt   DateTime?  @map("deleted_at")
+
+  employees   Employee[]
+
+  @@index([isActive, deletedAt])
+  @@map("departments")
+}
+
+model Role {
+  id              Int              @id @default(autoincrement())
+  name            String           @unique @db.VarChar(80)
+  description     String?          @db.VarChar(255)
+  isSystem        Boolean          @default(false) @map("is_system")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  users           User[]
+  rolePermissions RolePermission[]
+  notifications   Notification[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id              Int              @id @default(autoincrement())
+  key             String           @unique @db.VarChar(100)
+  module          String           @db.VarChar(60)
+  description     String?          @db.VarChar(255)
+  createdAt       DateTime         @default(now()) @map("created_at")
+
+  rolePermissions RolePermission[]
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       Int        @map("role_id")
+  permissionId Int        @map("permission_id")
+
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id                   Int                  @id @default(autoincrement())
+  username             String?              @unique @db.VarChar(80)
+  email                String               @unique @db.VarChar(160)
+  passwordHash         String               @map("password_hash") @db.VarChar(255)
+  roleId               Int                  @map("role_id")
+  isActive             Boolean              @default(true) @map("is_active")
+  lastLoginAt          DateTime?            @map("last_login_at")
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+  deletedAt            DateTime?            @map("deleted_at")
+
+  role                 Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  employee             Employee?
+  refreshTokens        RefreshToken[]
+  passwordResetTokens  PasswordResetToken[]
+  createdReservations  Reservation[]        @relation("ReservationCreatedBy")
+  assignedTables       RestaurantTable[]    @relation("TableAssignedWaiter")
+  tableHistories       TableHistory[]       @relation("TableHistoryActor")
+  waiterOrders         Order[]              @relation("OrderWaiter")
+  orderStatusChanges   OrderStatusHistory[] @relation("OrderStatusActor")
+  assignedTickets      KitchenTicket[]      @relation("KitchenTicketChef")
+  processedPayments    Payment[]            @relation("PaymentProcessedBy")
+  processedRefunds     Refund[]             @relation("RefundProcessedBy")
+  openedCashSessions   CashSession[]        @relation("CashSessionOpenedBy")
+  closedCashSessions   CashSession[]        @relation("CashSessionClosedBy")
+  stockMovements       StockMovement[]      @relation("StockMovementActor")
+  recordedWastages     Wastage[]            @relation("WastageRecordedBy")
+  createdPurchases     PurchaseOrder[]      @relation("PurchaseOrderCreatedBy")
+  approvedPurchases    PurchaseOrder[]      @relation("PurchaseOrderApprovedBy")
+  receivedGoods        GoodsReceipt[]       @relation("GoodsReceiptReceivedBy")
+  approvedLeaves       LeaveRequest[]       @relation("LeaveApprovedBy")
+  recordedExpenses     Expense[]            @relation("ExpenseRecordedBy")
+  notifications        Notification[]
+  auditLogs            AuditLog[]
+
+  @@index([roleId])
+  @@index([isActive, deletedAt])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  tokenHash String    @unique @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  ipAddress String?   @map("ip_address") @db.VarChar(64)
+  userAgent String?   @map("user_agent") @db.VarChar(255)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  tokenHash String    @unique @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  ipAddress String?   @map("ip_address") @db.VarChar(64)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model Employee {
+  id               Int             @id @default(autoincrement())
+  userId           Int             @unique @map("user_id")
+  branchId         Int?            @map("branch_id")
+  departmentId     Int?            @map("department_id")
+  employeeCode     String          @unique @map("employee_code") @db.VarChar(40)
+  fullName         String          @map("full_name") @db.VarChar(120)
+  position         String?         @db.VarChar(100)
+  profileImageUrl  String?         @map("profile_image_url") @db.VarChar(500)
+  nicOrPassport    String?         @unique @map("nic_or_passport") @db.VarChar(40)
+  phone            String?         @db.VarChar(30)
+  address          String?         @db.VarChar(255)
+  hireDate         DateTime        @default(now()) @map("hire_date") @db.Date
+  salary           Decimal         @default(0) @db.Decimal(14, 2)
+  employmentType   EmploymentType  @default(FULL_TIME) @map("employment_type")
+  status           EmployeeStatus  @default(ACTIVE)
+  emergencyContact String?         @map("emergency_contact") @db.VarChar(120)
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  deletedAt        DateTime?       @map("deleted_at")
+
+  user             User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  branch           Branch?         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  department       Department?     @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  employeeShifts   EmployeeShift[]
+  attendances      Attendance[]
+  leaveRequests    LeaveRequest[]
+
+  @@index([branchId, status])
+  @@index([departmentId])
+  @@index([deletedAt])
+  @@map("employees")
+}
+
+// ============================================================================
+// 2. RESTAURANT (TABLES, MENU, CUSTOMERS, RESERVATIONS)
+// ============================================================================
+
+model TableSection {
+  id          Int               @id @default(autoincrement())
+  branchId    Int?              @map("branch_id")
+  name        String            @db.VarChar(100)
+  description String?           @db.VarChar(255)
+  sortOrder   Int               @default(0) @map("sort_order")
+  isActive    Boolean           @default(true) @map("is_active")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+  deletedAt   DateTime?         @map("deleted_at")
+
+  branch      Branch?           @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  tables      RestaurantTable[]
+
+  @@unique([branchId, name])
+  @@index([isActive, deletedAt])
+  @@map("table_sections")
+}
+
+model RestaurantTable {
+  id               Int            @id @default(autoincrement())
+  branchId         Int?           @map("branch_id")
+  sectionId        Int            @map("section_id")
+  assignedWaiterId Int?           @map("assigned_waiter_id")
+  combinedGroupId  String?        @map("combined_group_id") @db.VarChar(60)
+  tableNumber      String         @db.VarChar(30)
+  capacity         Int            @default(4)
+  status           TableStatus    @default(AVAILABLE)
+  posX             Int            @default(0) @map("pos_x")
+  posY             Int            @default(0) @map("pos_y")
+  isActive         Boolean        @default(true) @map("is_active")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  deletedAt        DateTime?      @map("deleted_at")
+
+  branch           Branch?        @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  section          TableSection   @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  assignedWaiter   User?          @relation("TableAssignedWaiter", fields: [assignedWaiterId], references: [id], onDelete: SetNull)
+  reservations     Reservation[]
+  orders           Order[]
+  histories        TableHistory[]
+
+  @@unique([branchId, tableNumber])
+  @@index([sectionId, status])
+  @@index([combinedGroupId])
+  @@index([deletedAt])
+  @@map("restaurant_tables")
+}
+
+model TableHistory {
+  id            Int          @id @default(autoincrement())
+  tableId       Int          @map("table_id")
+  action        String       @db.VarChar(50)
+  fromStatus    TableStatus? @map("from_status")
+  toStatus      TableStatus? @map("to_status")
+  details       String?      @db.VarChar(255)
+  performedById Int?         @map("performed_by_id")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  table         RestaurantTable @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  performedBy   User?           @relation("TableHistoryActor", fields: [performedById], references: [id], onDelete: SetNull)
+
+  @@index([tableId, createdAt])
+  @@map("table_history")
+}
+
+model MenuCategory {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique @db.VarChar(100)
+  description String?    @db.VarChar(255)
+  sortOrder   Int        @default(0) @map("sort_order")
+  isActive    Boolean    @default(true) @map("is_active")
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  deletedAt   DateTime?  @map("deleted_at")
+
+  items       MenuItem[]
+
+  @@index([isActive, sortOrder])
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id           Int            @id @default(autoincrement())
+  categoryId   Int            @map("category_id")
+  name         String         @db.VarChar(140)
+  sku          String?        @unique @db.VarChar(50)
+  description  String?        @db.Text
+  basePrice    Decimal        @map("base_price") @db.Decimal(14, 2)
+  costPrice    Decimal        @default(0) @map("cost_price") @db.Decimal(14, 2)
+  imageUrl     String?        @map("image_url") @db.VarChar(500)
+  prepTimeMins Int            @default(15) @map("prep_time_mins")
+  station      KitchenStation @default(MAIN_KITCHEN)
+  isAvailable  Boolean        @default(true) @map("is_available")
+  isVeg        Boolean        @default(false) @map("is_veg")
+  isActive     Boolean        @default(true) @map("is_active")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+  deletedAt    DateTime?      @map("deleted_at")
+
+  category     MenuCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants     MenuVariant[]
+  modifiers    Modifier[]
+  recipe       Recipe?
+  orderItems   OrderItem[]
+
+  @@index([categoryId, isAvailable, isActive])
+  @@index([deletedAt])
+  @@map("menu_items")
+}
+
+model MenuVariant {
+  id         Int         @id @default(autoincrement())
+  menuItemId Int         @map("menu_item_id")
+  name       String      @db.VarChar(80)
+  price      Decimal     @db.Decimal(14, 2)
+  isDefault  Boolean     @default(false) @map("is_default")
+  isActive   Boolean     @default(true) @map("is_active")
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+  deletedAt  DateTime?   @map("deleted_at")
+
+  menuItem   MenuItem    @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  orderItems OrderItem[]
+
+  @@unique([menuItemId, name])
+  @@index([menuItemId, isActive])
+  @@map("menu_variants")
+}
+
+model Modifier {
+  id                 Int                 @id @default(autoincrement())
+  menuItemId         Int?                @map("menu_item_id")
+  name               String              @db.VarChar(100)
+  priceDelta         Decimal             @default(0) @map("price_delta") @db.Decimal(14, 2)
+  isActive           Boolean             @default(true) @map("is_active")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  deletedAt          DateTime?           @map("deleted_at")
+
+  menuItem           MenuItem?           @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  orderItemModifiers OrderItemModifier[]
+
+  @@index([menuItemId, isActive])
+  @@map("modifiers")
+}
+
+model Customer {
+  id            Int           @id @default(autoincrement())
+  fullName      String        @map("full_name") @db.VarChar(120)
+  phone         String        @unique @db.VarChar(30)
+  email         String?       @db.VarChar(160)
+  address       String?       @db.VarChar(255)
+  loyaltyPoints Int           @default(0) @map("loyalty_points")
+  notes         String?       @db.Text
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  deletedAt     DateTime?     @map("deleted_at")
+
+  reservations  Reservation[]
+  orders        Order[]
+
+  @@index([fullName])
+  @@index([deletedAt])
+  @@map("customers")
+}
+
+model Reservation {
+  id              Int               @id @default(autoincrement())
+  branchId        Int?              @map("branch_id")
+  tableId         Int?              @map("table_id")
+  customerId      Int?              @map("customer_id")
+  customerName    String            @map("customer_name") @db.VarChar(120)
+  customerPhone   String            @map("customer_phone") @db.VarChar(30)
+  customerEmail   String?           @map("customer_email") @db.VarChar(160)
+  partySize       Int               @map("party_size")
+  reservationTime DateTime          @map("reservation_time")
+  durationMins    Int               @default(90) @map("duration_mins")
+  status          ReservationStatus @default(PENDING)
+  specialRequests String?           @map("special_requests") @db.VarChar(255)
+  createdById     Int?              @map("created_by_id")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  branch          Branch?           @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  table           RestaurantTable?  @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  customer        Customer?         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  createdBy       User?             @relation("ReservationCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([branchId, reservationTime, status])
+  @@index([tableId, reservationTime])
+  @@map("reservations")
+}
+
+// ============================================================================
+// 3. ORDERS & KITCHEN DISPLAY SYSTEM (KDS)
+// ============================================================================
+
+model Order {
+  id             Int                  @id @default(autoincrement())
+  branchId       Int?                 @map("branch_id")
+  orderNumber    String               @unique @map("order_number") @db.VarChar(40)
+  orderType      OrderType            @default(DINE_IN) @map("order_type")
+  tableId        Int?                 @map("table_id")
+  customerId     Int?                 @map("customer_id")
+  waiterId       Int?                 @map("waiter_id")
+  discountId     Int?                 @map("discount_id")
+  status         OrderStatus          @default(PENDING)
+  paymentStatus  PaymentStatus        @default(UNPAID) @map("payment_status")
+  subtotal       Decimal              @default(0) @db.Decimal(14, 2)
+  discountAmount Decimal              @default(0) @map("discount_amount") @db.Decimal(14, 2)
+  taxAmount      Decimal              @default(0) @map("tax_amount") @db.Decimal(14, 2)
+  serviceCharge  Decimal              @default(0) @map("service_charge") @db.Decimal(14, 2)
+  totalAmount    Decimal              @default(0) @map("total_amount") @db.Decimal(14, 2)
+  notes          String?              @db.Text
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  branch         Branch?              @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  table          RestaurantTable?     @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  customer       Customer?            @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  waiter         User?                @relation("OrderWaiter", fields: [waiterId], references: [id], onDelete: Restrict)
+  discount       Discount?            @relation(fields: [discountId], references: [id], onDelete: Restrict)
+  items          OrderItem[]
+  kitchenTickets KitchenTicket[]
+  statusHistory  OrderStatusHistory[]
+  payments       Payment[]
+
+  @@index([branchId, status, createdAt])
+  @@index([tableId, status])
+  @@index([paymentStatus, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                  Int                 @id @default(autoincrement())
+  orderId             Int                 @map("order_id")
+  menuItemId          Int                 @map("menu_item_id")
+  variantId           Int?                @map("variant_id")
+  itemNameSnapshot    String              @map("item_name_snapshot") @db.VarChar(140)
+  variantNameSnapshot String?             @map("variant_name_snapshot") @db.VarChar(80)
+  unitPrice           Decimal             @map("unit_price") @db.Decimal(14, 2)
+  quantity            Int                 @default(1)
+  lineTotal           Decimal             @map("line_total") @db.Decimal(14, 2)
+  notes               String?             @db.VarChar(255)
+  status              OrderItemStatus     @default(PENDING)
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+
+  order               Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  menuItem            MenuItem            @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  variant             MenuVariant?        @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  modifiers           OrderItemModifier[]
+  kitchenTicketItems  KitchenTicketItem[]
+
+  @@index([orderId, status])
+  @@index([menuItemId])
+  @@map("order_items")
+}
+
+model OrderItemModifier {
+  id                   Int       @id @default(autoincrement())
+  orderItemId          Int       @map("order_item_id")
+  modifierId           Int       @map("modifier_id")
+  modifierNameSnapshot String    @map("modifier_name_snapshot") @db.VarChar(100)
+  priceDelta           Decimal   @default(0) @map("price_delta") @db.Decimal(14, 2)
+
+  orderItem            OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  modifier             Modifier  @relation(fields: [modifierId], references: [id], onDelete: Restrict)
+
+  @@index([orderItemId])
+  @@map("order_item_modifiers")
+}
+
+model KitchenTicket {
+  id             Int                 @id @default(autoincrement())
+  orderId        Int                 @map("order_id")
+  ticketNumber   String              @unique @map("ticket_number") @db.VarChar(40)
+  station        KitchenStation      @default(MAIN_KITCHEN)
+  status         KitchenTicketStatus @default(QUEUED)
+  priority       Int                 @default(0)
+  assignedChefId Int?                @map("assigned_chef_id")
+  startedAt      DateTime?           @map("started_at")
+  completedAt    DateTime?           @map("completed_at")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  order          Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  assignedChef   User?               @relation("KitchenTicketChef", fields: [assignedChefId], references: [id], onDelete: Restrict)
+  items          KitchenTicketItem[]
+
+  @@index([station, status, createdAt])
+  @@index([orderId])
+  @@map("kitchen_tickets")
+}
+
+model KitchenTicketItem {
+  id              Int             @id @default(autoincrement())
+  kitchenTicketId Int             @map("kitchen_ticket_id")
+  orderItemId     Int             @map("order_item_id")
+  quantity        Int             @default(1)
+  status          OrderItemStatus @default(PENDING)
+  notes           String?         @db.VarChar(255)
+
+  kitchenTicket   KitchenTicket   @relation(fields: [kitchenTicketId], references: [id], onDelete: Cascade)
+  orderItem       OrderItem       @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([kitchenTicketId, orderItemId])
+  @@map("kitchen_ticket_items")
+}
+
+model OrderStatusHistory {
+  id          Int          @id @default(autoincrement())
+  orderId     Int          @map("order_id")
+  fromStatus  OrderStatus? @map("from_status")
+  toStatus    OrderStatus  @map("to_status")
+  changedById Int?         @map("changed_by_id")
+  reason      String?      @db.VarChar(255)
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  order       Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  changedBy   User?        @relation("OrderStatusActor", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAt])
+  @@map("order_status_history")
+}
+
+// ============================================================================
+// 4. PAYMENTS, BILLING, DISCOUNTS, TAX & CASH SESSIONS
+// ============================================================================
+
+model Discount {
+  id             Int          @id @default(autoincrement())
+  code           String       @unique @db.VarChar(40)
+  name           String       @db.VarChar(120)
+  type           DiscountType
+  value          Decimal      @db.Decimal(14, 2)
+  minOrderAmount Decimal      @default(0) @map("min_order_amount") @db.Decimal(14, 2)
+  maxDiscount    Decimal?     @map("max_discount") @db.Decimal(14, 2)
+  startsAt       DateTime?    @map("starts_at")
+  endsAt         DateTime?    @map("ends_at")
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  deletedAt      DateTime?    @map("deleted_at")
+
+  orders         Order[]
+
+  @@index([isActive, startsAt, endsAt])
+  @@map("discounts")
+}
+
+model TaxSetting {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(80)
+  ratePercent Decimal  @map("rate_percent") @db.Decimal(5, 2)
+  isInclusive Boolean  @default(false) @map("is_inclusive")
+  appliesTo   String   @default("ALL") @map("applies_to") @db.VarChar(40)
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@map("tax_settings")
+}
+
+model CashSession {
+  id             Int               @id @default(autoincrement())
+  branchId       Int?              @map("branch_id")
+  openedById     Int               @map("opened_by_id")
+  closedById     Int?              @map("closed_by_id")
+  openingFloat   Decimal           @map("opening_float") @db.Decimal(14, 2)
+  expectedCash   Decimal           @default(0) @map("expected_cash") @db.Decimal(14, 2)
+  actualCash     Decimal?          @map("actual_cash") @db.Decimal(14, 2)
+  variance       Decimal?          @db.Decimal(14, 2)
+  status         CashSessionStatus @default(OPEN)
+  openedAt       DateTime          @default(now()) @map("opened_at")
+  closedAt       DateTime?         @map("closed_at")
+  notes          String?           @db.Text
+
+  branch         Branch?           @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  openedBy       User              @relation("CashSessionOpenedBy", fields: [openedById], references: [id], onDelete: Restrict)
+  closedBy       User?             @relation("CashSessionClosedBy", fields: [closedById], references: [id], onDelete: Restrict)
+  payments       Payment[]
+
+  @@index([branchId, status, openedAt])
+  @@map("cash_sessions")
+}
+
+model Payment {
+  id              Int                      @id @default(autoincrement())
+  orderId         Int                      @map("order_id")
+  cashSessionId   Int?                     @map("cash_session_id")
+  receiptNumber   String                   @unique @map("receipt_number") @db.VarChar(40)
+  method          PaymentMethod
+  amount          Decimal                  @db.Decimal(14, 2)
+  amountTendered  Decimal?                 @map("amount_tendered") @db.Decimal(14, 2)
+  changeGiven     Decimal?                 @map("change_given") @db.Decimal(14, 2)
+  referenceNumber String?                  @map("reference_number") @db.VarChar(100)
+  status          PaymentTransactionStatus @default(COMPLETED)
+  processedById   Int?                     @map("processed_by_id")
+  paidAt          DateTime                 @default(now()) @map("paid_at")
+  createdAt       DateTime                 @default(now()) @map("created_at")
+
+  order           Order                    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  cashSession     CashSession?             @relation(fields: [cashSessionId], references: [id], onDelete: Restrict)
+  processedBy     User?                    @relation("PaymentProcessedBy", fields: [processedById], references: [id], onDelete: Restrict)
+  refunds         Refund[]
+
+  @@index([orderId, paidAt])
+  @@index([method, status, paidAt])
+  @@map("payments")
+}
+
+model Refund {
+  id            Int          @id @default(autoincrement())
+  paymentId     Int          @map("payment_id")
+  amount        Decimal      @db.Decimal(14, 2)
+  reason        String       @db.VarChar(255)
+  status        RefundStatus @default(COMPLETED)
+  processedById Int?         @map("processed_by_id")
+  refundedAt    DateTime     @default(now()) @map("refunded_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  payment       Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  processedBy   User?        @relation("RefundProcessedBy", fields: [processedById], references: [id], onDelete: Restrict)
+
+  @@index([paymentId, refundedAt])
+  @@map("refunds")
+}
+
+// ============================================================================
+// 5. INVENTORY, RECIPES & WASTAGE
+// ============================================================================
+
+model Ingredient {
+  id                 Int                 @id @default(autoincrement())
+  name               String              @unique @db.VarChar(140)
+  sku                String?             @unique @db.VarChar(50)
+  category           String              @default("General") @db.VarChar(80)
+  unit               String              @db.VarChar(20)
+  reorderLevel       Decimal             @default(0) @map("reorder_level") @db.Decimal(12, 3)
+  unitCost           Decimal             @default(0) @map("unit_cost") @db.Decimal(14, 2)
+  isActive           Boolean             @default(true) @map("is_active")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+  deletedAt          DateTime?           @map("deleted_at")
+
+  recipeItems        RecipeItem[]
+  stocks             Stock[]
+  stockMovements     StockMovement[]
+  wastages           Wastage[]
+  purchaseOrderItems PurchaseOrderItem[]
+
+  @@index([category, isActive])
+  @@index([deletedAt])
+  @@map("ingredients")
+}
+
+model Recipe {
+  id            Int          @id @default(autoincrement())
+  menuItemId    Int          @unique @map("menu_item_id")
+  yieldQuantity Decimal      @default(1) @map("yield_quantity") @db.Decimal(10, 2)
+  instructions  String?      @db.Text
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  menuItem      MenuItem     @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  items         RecipeItem[]
+
+  @@map("recipes")
+}
+
+model RecipeItem {
+  id               Int        @id @default(autoincrement())
+  recipeId         Int        @map("recipe_id")
+  ingredientId     Int        @map("ingredient_id")
+  quantityRequired Decimal    @map("quantity_required") @db.Decimal(12, 3)
+  unit             String     @db.VarChar(20)
+
+  recipe           Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient       Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@unique([recipeId, ingredientId])
+  @@map("recipe_items")
+}
+
+model Stock {
+  id                Int        @id @default(autoincrement())
+  branchId          Int?       @map("branch_id")
+  ingredientId      Int        @map("ingredient_id")
+  quantityAvailable Decimal    @default(0) @map("quantity_available") @db.Decimal(12, 3)
+  lastRestockedAt   DateTime?  @map("last_restocked_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  branch            Branch?    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  ingredient        Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@unique([branchId, ingredientId])
+  @@index([ingredientId])
+  @@map("stock")
+}
+
+model StockMovement {
+  id             Int               @id @default(autoincrement())
+  ingredientId   Int               @map("ingredient_id")
+  type           StockMovementType
+  quantityChange Decimal           @map("quantity_change") @db.Decimal(12, 3)
+  balanceAfter   Decimal           @map("balance_after") @db.Decimal(12, 3)
+  unitCost       Decimal?          @map("unit_cost") @db.Decimal(14, 2)
+  referenceType  String?           @map("reference_type") @db.VarChar(50)
+  referenceId    Int?              @map("reference_id")
+  notes          String?           @db.VarChar(255)
+  createdById    Int?              @map("created_by_id")
+  createdAt      DateTime          @default(now()) @map("created_at")
+
+  ingredient     Ingredient        @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  createdBy      User?             @relation("StockMovementActor", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([ingredientId, createdAt])
+  @@index([type, createdAt])
+  @@map("stock_movements")
+}
+
+model Wastage {
+  id            Int        @id @default(autoincrement())
+  branchId      Int?       @map("branch_id")
+  ingredientId  Int        @map("ingredient_id")
+  quantity      Decimal    @db.Decimal(12, 3)
+  unit          String     @db.VarChar(20)
+  estimatedCost Decimal    @default(0) @map("estimated_cost") @db.Decimal(14, 2)
+  reason        String     @db.VarChar(255)
+  recordedById  Int?       @map("recorded_by_id")
+  recordedAt    DateTime   @default(now()) @map("recorded_at")
+
+  branch        Branch?    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  ingredient    Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  recordedBy    User?      @relation("WastageRecordedBy", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([branchId, recordedAt])
+  @@index([ingredientId])
+  @@map("wastage")
+}
+
+// ============================================================================
+// 6. PURCHASING & SUPPLIERS
+// ============================================================================
+
+model Supplier {
+  id             Int             @id @default(autoincrement())
+  name           String          @db.VarChar(160)
+  contactPerson  String?         @map("contact_person") @db.VarChar(120)
+  phone          String?         @db.VarChar(30)
+  email          String?         @db.VarChar(160)
+  address        String?         @db.VarChar(255)
+  taxId          String?         @map("tax_id") @db.VarChar(60)
+  paymentTerms   String?         @map("payment_terms") @db.VarChar(100)
+  isActive       Boolean         @default(true) @map("is_active")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  deletedAt      DateTime?       @map("deleted_at")
+
+  purchaseOrders PurchaseOrder[]
+
+  @@index([isActive, deletedAt])
+  @@map("suppliers")
+}
+
+model PurchaseOrder {
+  id            Int                 @id @default(autoincrement())
+  branchId      Int?                @map("branch_id")
+  poNumber      String              @unique @map("po_number") @db.VarChar(40)
+  supplierId    Int                 @map("supplier_id")
+  status        PurchaseOrderStatus @default(DRAFT)
+  subtotal      Decimal             @default(0) @db.Decimal(14, 2)
+  taxAmount     Decimal             @default(0) @map("tax_amount") @db.Decimal(14, 2)
+  totalAmount   Decimal             @default(0) @map("total_amount") @db.Decimal(14, 2)
+  expectedDate  DateTime?           @map("expected_date") @db.Date
+  notes         String?             @db.Text
+  createdById   Int?                @map("created_by_id")
+  approvedById  Int?                @map("approved_by_id")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  branch        Branch?             @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  supplier      Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  createdBy     User?               @relation("PurchaseOrderCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy    User?               @relation("PurchaseOrderApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  items         PurchaseOrderItem[]
+  goodsReceipts GoodsReceipt[]
+
+  @@index([branchId, status, createdAt])
+  @@index([supplierId])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id               Int           @id @default(autoincrement())
+  purchaseOrderId  Int           @map("purchase_order_id")
+  ingredientId     Int           @map("ingredient_id")
+  quantityOrdered  Decimal       @map("quantity_ordered") @db.Decimal(12, 3)
+  quantityReceived Decimal       @default(0) @map("quantity_received") @db.Decimal(12, 3)
+  unitCost         Decimal       @map("unit_cost") @db.Decimal(14, 2)
+  lineTotal        Decimal       @map("line_total") @db.Decimal(14, 2)
+
+  purchaseOrder    PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  ingredient       Ingredient    @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@index([purchaseOrderId])
+  @@index([ingredientId])
+  @@map("purchase_order_items")
+}
+
+model GoodsReceipt {
+  id               Int           @id @default(autoincrement())
+  branchId         Int?          @map("branch_id")
+  purchaseOrderId  Int           @map("purchase_order_id")
+  receiptNumber    String        @unique @map("receipt_number") @db.VarChar(40)
+  supplierInvoice  String?       @map("supplier_invoice") @db.VarChar(80)
+  receivedById     Int?          @map("received_by_id")
+  receivedAt       DateTime      @default(now()) @map("received_at")
+  notes            String?       @db.Text
+
+  branch           Branch?       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  purchaseOrder    PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  receivedBy       User?         @relation("GoodsReceiptReceivedBy", fields: [receivedById], references: [id], onDelete: Restrict)
+
+  @@index([purchaseOrderId, receivedAt])
+  @@map("goods_receipts")
+}
+
+// ============================================================================
+// 7. STAFF SCHEDULING, ATTENDANCE & LEAVE
+// ============================================================================
+
+model Shift {
+  id             Int             @id @default(autoincrement())
+  branchId       Int?            @map("branch_id")
+  name           String          @db.VarChar(80)
+  startTime      String          @map("start_time") @db.VarChar(10)
+  endTime        String          @map("end_time") @db.VarChar(10)
+  isActive       Boolean         @default(true) @map("is_active")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  employeeShifts EmployeeShift[]
+
+  @@unique([branchId, name])
+  @@map("shifts")
+}
+
+model EmployeeShift {
+  id          Int                 @id @default(autoincrement())
+  employeeId  Int                 @map("employee_id")
+  shiftId     Int                 @map("shift_id")
+  shiftDate   DateTime            @map("shift_date") @db.Date
+  status      EmployeeShiftStatus @default(SCHEDULED)
+  notes       String?             @db.VarChar(255)
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+
+  employee    Employee            @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  shift       Shift               @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  attendances Attendance[]
+
+  @@unique([employeeId, shiftDate, shiftId])
+  @@index([shiftDate, status])
+  @@map("employee_shifts")
+}
+
+model Attendance {
+  id              Int              @id @default(autoincrement())
+  employeeId      Int              @map("employee_id")
+  employeeShiftId Int?             @map("employee_shift_id")
+  attendanceDate  DateTime         @map("attendance_date") @db.Date
+  clockIn         DateTime         @map("clock_in")
+  clockOut        DateTime?        @map("clock_out")
+  workedMinutes   Int?             @map("worked_minutes")
+  status          AttendanceStatus @default(PRESENT)
+  notes           String?          @db.VarChar(255)
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  employee        Employee         @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  employeeShift   EmployeeShift?   @relation(fields: [employeeShiftId], references: [id], onDelete: Restrict)
+
+  @@index([employeeId, attendanceDate])
+  @@map("attendance")
+}
+
+model LeaveRequest {
+  id           Int         @id @default(autoincrement())
+  employeeId   Int         @map("employee_id")
+  leaveType    LeaveType   @map("leave_type")
+  startDate    DateTime    @map("start_date") @db.Date
+  endDate      DateTime    @map("end_date") @db.Date
+  reason       String      @db.VarChar(255)
+  status       LeaveStatus @default(PENDING)
+  approvedById Int?        @map("approved_by_id")
+  reviewedAt   DateTime?   @map("reviewed_at")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  employee     Employee    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  approvedBy   User?       @relation("LeaveApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+
+  @@index([employeeId, status, startDate])
+  @@map("leave_requests")
+}
+
+// ============================================================================
+// 8. FINANCIAL EXPENSES
+// ============================================================================
+
+model ExpenseCategory {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique @db.VarChar(100)
+  description String?   @db.VarChar(255)
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  expenses    Expense[]
+
+  @@index([isActive, deletedAt])
+  @@map("expense_categories")
+}
+
+model Expense {
+  id            Int             @id @default(autoincrement())
+  branchId      Int?            @map("branch_id")
+  categoryId    Int             @map("category_id")
+  title         String          @db.VarChar(160)
+  amount        Decimal         @db.Decimal(14, 2)
+  expenseDate   DateTime        @map("expense_date") @db.Date
+  paymentMethod PaymentMethod   @default(CASH) @map("payment_method")
+  referenceNo   String?         @map("reference_no") @db.VarChar(100)
+  notes         String?         @db.Text
+  recordedById  Int?            @map("recorded_by_id")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+  deletedAt     DateTime?       @map("deleted_at")
+
+  branch        Branch?         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  category      ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  recordedBy    User?           @relation("ExpenseRecordedBy", fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([branchId, expenseDate, categoryId])
+  @@index([deletedAt])
+  @@map("expenses")
+}
+
+// ============================================================================
+// 9. SYSTEM (NOTIFICATIONS, AUDIT LOGS, SYSTEM SETTINGS)
+// ============================================================================
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int?     @map("user_id")
+  roleId    Int?     @map("role_id")
+  type      String   @db.VarChar(40)
+  title     String   @db.VarChar(160)
+  message   String   @db.Text
+  isRead    Boolean  @default(false) @map("is_read")
+  linkUrl   String?  @map("link_url") @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role?    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@index([roleId, isRead])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id            Int      @id @default(autoincrement())
+  userId        Int?     @map("user_id")
+  action        String   @db.VarChar(40)
+  module        String   @db.VarChar(60)
+  entityType    String   @map("entity_type") @db.VarChar(80)
+  entityId      String?  @map("entity_id") @db.VarChar(60)
+  oldValuesJson Json?    @map("old_values_json")
+  newValuesJson Json?    @map("new_values_json")
+  ipAddress     String?  @map("ip_address") @db.VarChar(64)
+  userAgent     String?  @map("user_agent") @db.VarChar(255)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([module, createdAt])
+  @@index([entityType, entityId])
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
+
+model SystemSetting {
+  id                Int      @id @default(autoincrement())
+  branchId          Int?     @unique @map("branch_id")
+  name              String   @db.VarChar(160)
+  tagline           String?  @db.VarChar(255)
+  logoUrl           String?  @map("logo_url") @db.VarChar(500)
+  address           String?  @db.VarChar(255)
+  phone             String?  @db.VarChar(40)
+  email             String?  @db.VarChar(160)
+  website           String?  @db.VarChar(255)
+  timezone          String   @default("Asia/Colombo") @db.VarChar(60)
+  currencyCode      String   @default("LKR") @map("currency_code") @db.VarChar(10)
+  currencySymbol    String   @default("Rs.") @map("currency_symbol") @db.VarChar(10)
+  taxRate           Decimal  @default(18.00) @map("tax_rate") @db.Decimal(5, 2)
+  serviceChargeRate Decimal  @default(10.00) @map("service_charge_rate") @db.Decimal(5, 2)
+  receiptFooter     String?  @map("receipt_footer") @db.VarChar(255)
+  openingHoursJson  Json?    @map("opening_hours_json")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  branch            Branch?  @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  @@map("system_settings")
+}

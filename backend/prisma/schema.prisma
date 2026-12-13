@@ -102,6 +102,7 @@ enum PaymentMethod {
   BANK_TRANSFER
   MOBILE_WALLET
   QR_LANKAQR
+  OTHER
 }
 
 enum PaymentTransactionStatus {
@@ -295,6 +296,7 @@ model User {
   orderStatusChanges   OrderStatusHistory[] @relation("OrderStatusActor")
   assignedTickets      KitchenTicket[]      @relation("KitchenTicketChef")
   processedPayments    Payment[]            @relation("PaymentProcessedBy")
+  requestedRefunds     Refund[]             @relation("RefundRequestedBy")
   processedRefunds     Refund[]             @relation("RefundProcessedBy")
   openedCashSessions   CashSession[]        @relation("CashSessionOpenedBy")
   closedCashSessions   CashSession[]        @relation("CashSessionClosedBy")
@@ -782,7 +784,9 @@ model Payment {
   orderId         Int                      @map("order_id")
   cashSessionId   Int?                     @map("cash_session_id")
   receiptNumber   String                   @unique @map("receipt_number") @db.VarChar(40)
+  clientPaymentId String?                  @unique @map("client_payment_id") @db.VarChar(80)
   method          PaymentMethod
+  methodLabel     String?                  @map("method_label") @db.VarChar(60)
   amount          Decimal                  @db.Decimal(14, 2)
   amountTendered  Decimal?                 @map("amount_tendered") @db.Decimal(14, 2)
   changeGiven     Decimal?                 @map("change_given") @db.Decimal(14, 2)
@@ -807,15 +811,18 @@ model Refund {
   paymentId     Int          @map("payment_id")
   amount        Decimal      @db.Decimal(14, 2)
   reason        String       @db.VarChar(255)
-  status        RefundStatus @default(COMPLETED)
+  status        RefundStatus @default(PENDING)
+  requestedById Int?         @map("requested_by_id")
   processedById Int?         @map("processed_by_id")
-  refundedAt    DateTime     @default(now()) @map("refunded_at")
+  reviewedAt    DateTime?    @map("reviewed_at")
+  refundedAt    DateTime?    @map("refunded_at")
   createdAt     DateTime     @default(now()) @map("created_at")
 
   payment       Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  requestedBy   User?        @relation("RefundRequestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
   processedBy   User?        @relation("RefundProcessedBy", fields: [processedById], references: [id], onDelete: Restrict)
 
-  @@index([paymentId, refundedAt])
+  @@index([paymentId, createdAt])
   @@map("refunds")
 }
 

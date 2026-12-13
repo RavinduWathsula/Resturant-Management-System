@@ -107,6 +107,23 @@ export const kdsApi = {
   reportIssue: (payload) => api.post('/kds/report-issue', payload).then((r) => r.data),
 };
 
+export const posApi = {
+  config: () => api.get('/pos/config').then((r) => r.data),
+  adjustBill: (orderId, payload) =>
+    api.patch(`/pos/orders/${orderId}/bill`, payload).then((r) => r.data),
+  recordPayments: (payload) => api.post('/pos/payments', payload).then((r) => r.data),
+  receipt: (orderId) => api.get(`/pos/receipt/${orderId}`).then((r) => r.data),
+  listPayments: (params) => api.get('/pos/payments', { params }).then((r) => r.data),
+  listRefunds: () => api.get('/pos/refunds').then((r) => r.data),
+  requestRefund: (payload) => api.post('/pos/refunds', payload).then((r) => r.data),
+  reviewRefund: (id, decision) =>
+    api.patch(`/pos/refunds/${id}/review`, { decision }).then((r) => r.data),
+  listCashSessions: () => api.get('/pos/cash-sessions').then((r) => r.data),
+  openCashSession: (payload) => api.post('/pos/cash-sessions/open', payload).then((r) => r.data),
+  closeCashSession: (id, payload) =>
+    api.post(`/pos/cash-sessions/${id}/close`, payload).then((r) => r.data),
+};
+
 export const settingsApi = {
   get: () => api.get('/settings').then((r) => r.data),
   update: (payload) => api.put('/settings', payload).then((r) => r.data),

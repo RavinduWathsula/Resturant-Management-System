@@ -21,6 +21,9 @@ import { NewOrderPage } from '../pages/orders/NewOrderPage';
 import { OrdersPage } from '../pages/orders/OrdersPage';
 import { WaiterDashboardPage } from '../pages/orders/WaiterDashboardPage';
 import { KdsPage } from '../pages/kds/KdsPage';
+import { PosPage } from '../pages/pos/PosPage';
+import { PaymentsPage } from '../pages/pos/PaymentsPage';
+import { CashSessionsPage } from '../pages/pos/CashSessionsPage';
 import { ModulePreviewPage } from '../pages/common/ModulePreviewPage';
 
 function RoleHomeRedirect() {
@@ -169,7 +172,7 @@ export function AppRoutes() {
             path="/pos"
             element={
               <ProtectedRoute permission="pos.view">
-                <ModulePreviewPage title="POS Terminal" subtitle="Fast touch-friendly checkout, split bills, discounts, and receipt printing." phase="Phase 09" />
+                <PosPage />
               </ProtectedRoute>
             }
           />
@@ -177,7 +180,7 @@ export function AppRoutes() {
             path="/billing"
             element={
               <ProtectedRoute permission="pos.view">
-                <ModulePreviewPage title="Billing & Invoices" subtitle="Manage open bills, tax/service charge calculations, and printed receipts." phase="Phase 09" />
+                <PosPage />
               </ProtectedRoute>
             }
           />
@@ -185,7 +188,7 @@ export function AppRoutes() {
             path="/payments"
             element={
               <ProtectedRoute permission="payments.view">
-                <ModulePreviewPage title="Payments" subtitle="Review Cash, Card, Bank Transfer, and LankaQR payment settlements." phase="Phase 09" />
+                <PaymentsPage defaultTab="payments" />
               </ProtectedRoute>
             }
           />
@@ -193,7 +196,7 @@ export function AppRoutes() {
             path="/refunds"
             element={
               <ProtectedRoute permission="payments.view">
-                <ModulePreviewPage title="Refunds" subtitle="Process and audit partial or full customer payment refunds." phase="Phase 09" />
+                <PaymentsPage defaultTab="refunds" />
               </ProtectedRoute>
             }
           />
@@ -201,7 +204,7 @@ export function AppRoutes() {
             path="/cash-sessions"
             element={
               <ProtectedRoute permission="pos.view">
-                <ModulePreviewPage title="Cash Drawer Sessions" subtitle="Open/close cashier shifts, record opening float, and reconcile cash variance." phase="Phase 09" />
+                <CashSessionsPage />
               </ProtectedRoute>
             }
           />

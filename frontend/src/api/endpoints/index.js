@@ -61,6 +61,42 @@ export const reservationsApi = {
   updateStatus: (id, payload) => api.patch(`/reservations/${id}/status`, payload).then((r) => r.data),
 };
 
+export const menuApi = {
+  listCategories: () => api.get('/menu/categories').then((r) => r.data),
+  createCategory: (payload) => api.post('/menu/categories', payload).then((r) => r.data),
+  updateCategory: (id, payload) => api.patch(`/menu/categories/${id}`, payload).then((r) => r.data),
+  deleteCategory: (id) => api.delete(`/menu/categories/${id}`).then((r) => r.data),
+  listItems: (params) => api.get('/menu/items', { params }).then((r) => r.data),
+  getItem: (id) => api.get(`/menu/items/${id}`).then((r) => r.data),
+  createItem: (payload) => api.post('/menu/items', payload).then((r) => r.data),
+  updateItem: (id, payload) => api.patch(`/menu/items/${id}`, payload).then((r) => r.data),
+  updateAvailability: (id, payload) =>
+    api.patch(`/menu/items/${id}/availability`, payload).then((r) => r.data),
+  uploadImage: (id, dataUrl) => api.post(`/menu/items/${id}/image`, { dataUrl }).then((r) => r.data),
+  deleteItem: (id) => api.delete(`/menu/items/${id}`).then((r) => r.data),
+};
+
+export const recipesApi = {
+  listIngredients: () => api.get('/recipes/ingredients').then((r) => r.data),
+  list: () => api.get('/recipes').then((r) => r.data),
+  getByMenuItem: (menuItemId) => api.get(`/recipes/menu-item/${menuItemId}`).then((r) => r.data),
+  save: (menuItemId, payload) => api.put(`/recipes/menu-item/${menuItemId}`, payload).then((r) => r.data),
+};
+
+export const ordersApi = {
+  waiterDashboard: () => api.get('/orders/waiter-dashboard').then((r) => r.data),
+  list: (params) => api.get('/orders', { params }).then((r) => r.data),
+  get: (id) => api.get(`/orders/${id}`).then((r) => r.data),
+  create: (payload) => api.post('/orders', payload).then((r) => r.data),
+  addItems: (id, items) => api.post(`/orders/${id}/items`, { items }).then((r) => r.data),
+  removeItem: (id, itemId) => api.delete(`/orders/${id}/items/${itemId}`).then((r) => r.data),
+  updateStatus: (id, payload) => api.patch(`/orders/${id}/status`, payload).then((r) => r.data),
+  cancel: (id, reason) => api.post(`/orders/${id}/cancel`, { reason }).then((r) => r.data),
+  transferTable: (id, payload) => api.post(`/orders/${id}/transfer-table`, payload).then((r) => r.data),
+  merge: (payload) => api.post('/orders/merge', payload).then((r) => r.data),
+  split: (id, payload) => api.post(`/orders/${id}/split`, payload).then((r) => r.data),
+};
+
 export const settingsApi = {
   get: () => api.get('/settings').then((r) => r.data),
   update: (payload) => api.put('/settings', payload).then((r) => r.data),

@@ -6,6 +6,9 @@ const rolesRoutes = require('../modules/roles/roles.routes');
 const staffRoutes = require('../modules/staff/staff.routes');
 const tablesRoutes = require('../modules/tables/tables.routes');
 const reservationsRoutes = require('../modules/reservations/reservations.routes');
+const menuRoutes = require('../modules/menu/menu.routes');
+const recipesRoutes = require('../modules/recipes/recipes.routes');
+const ordersRoutes = require('../modules/orders/orders.routes');
 const settingsRoutes = require('../modules/settings/settings.routes');
 const auditRoutes = require('../modules/audit/audit.routes');
 
@@ -18,6 +21,9 @@ router.use('/roles', rolesRoutes);
 router.use('/staff', staffRoutes);
 router.use('/tables', tablesRoutes);
 router.use('/reservations', reservationsRoutes);
+router.use('/menu', menuRoutes);
+router.use('/recipes', recipesRoutes);
+router.use('/orders', ordersRoutes);
 router.use('/settings', settingsRoutes);
 router.use('/audit-logs', auditRoutes);
 

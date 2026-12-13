@@ -45,6 +45,7 @@ enum OrderType {
   DINE_IN
   TAKEAWAY
   DELIVERY
+  PICKUP
 }
 
 enum OrderStatus {
@@ -469,6 +470,7 @@ model MenuItem {
   prepTimeMins Int            @default(15) @map("prep_time_mins")
   station      KitchenStation @default(MAIN_KITCHEN)
   isAvailable  Boolean        @default(true) @map("is_available")
+  isSoldOut    Boolean        @default(false) @map("is_sold_out")
   isVeg        Boolean        @default(false) @map("is_veg")
   isActive     Boolean        @default(true) @map("is_active")
   createdAt    DateTime       @default(now()) @map("created_at")
@@ -509,6 +511,7 @@ model Modifier {
   id                 Int                 @id @default(autoincrement())
   menuItemId         Int?                @map("menu_item_id")
   name               String              @db.VarChar(100)
+  modifierType       String              @default("MODIFIER") @map("modifier_type") @db.VarChar(30)
   priceDelta         Decimal             @default(0) @map("price_delta") @db.Decimal(14, 2)
   isActive           Boolean             @default(true) @map("is_active")
   createdAt          DateTime            @default(now()) @map("created_at")
@@ -574,24 +577,26 @@ model Reservation {
 // ============================================================================
 
 model Order {
-  id             Int                  @id @default(autoincrement())
-  branchId       Int?                 @map("branch_id")
-  orderNumber    String               @unique @map("order_number") @db.VarChar(40)
-  orderType      OrderType            @default(DINE_IN) @map("order_type")
-  tableId        Int?                 @map("table_id")
-  customerId     Int?                 @map("customer_id")
-  waiterId       Int?                 @map("waiter_id")
-  discountId     Int?                 @map("discount_id")
-  status         OrderStatus          @default(PENDING)
-  paymentStatus  PaymentStatus        @default(UNPAID) @map("payment_status")
-  subtotal       Decimal              @default(0) @db.Decimal(14, 2)
-  discountAmount Decimal              @default(0) @map("discount_amount") @db.Decimal(14, 2)
-  taxAmount      Decimal              @default(0) @map("tax_amount") @db.Decimal(14, 2)
-  serviceCharge  Decimal              @default(0) @map("service_charge") @db.Decimal(14, 2)
-  totalAmount    Decimal              @default(0) @map("total_amount") @db.Decimal(14, 2)
-  notes          String?              @db.Text
-  createdAt      DateTime             @default(now()) @map("created_at")
-  updatedAt      DateTime             @updatedAt @map("updated_at")
+  id                 Int                  @id @default(autoincrement())
+  branchId           Int?                 @map("branch_id")
+  orderNumber        String               @unique @map("order_number") @db.VarChar(40)
+  clientRequestId    String?              @unique @map("client_request_id") @db.VarChar(80)
+  orderType          OrderType            @default(DINE_IN) @map("order_type")
+  tableId            Int?                 @map("table_id")
+  customerId         Int?                 @map("customer_id")
+  waiterId           Int?                 @map("waiter_id")
+  discountId         Int?                 @map("discount_id")
+  status             OrderStatus          @default(PENDING)
+  paymentStatus      PaymentStatus        @default(UNPAID) @map("payment_status")
+  subtotal           Decimal              @default(0) @db.Decimal(14, 2)
+  discountAmount     Decimal              @default(0) @map("discount_amount") @db.Decimal(14, 2)
+  taxAmount          Decimal              @default(0) @map("tax_amount") @db.Decimal(14, 2)
+  serviceCharge      Decimal              @default(0) @map("service_charge") @db.Decimal(14, 2)
+  totalAmount        Decimal              @default(0) @map("total_amount") @db.Decimal(14, 2)
+  notes              String?              @db.Text
+  cancellationReason String?              @map("cancellation_reason") @db.VarChar(255)
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
 
   branch         Branch?              @relation(fields: [branchId], references: [id], onDelete: Restrict)
   table          RestaurantTable?     @relation(fields: [tableId], references: [id], onDelete: Restrict)
@@ -835,17 +840,39 @@ model Ingredient {
 }
 
 model Recipe {
-  id            Int          @id @default(autoincrement())
-  menuItemId    Int          @unique @map("menu_item_id")
-  yieldQuantity Decimal      @default(1) @map("yield_quantity") @db.Decimal(10, 2)
-  instructions  String?      @db.Text
-  createdAt     DateTime     @default(now()) @map("created_at")
-  updatedAt     DateTime     @updatedAt @map("updated_at")
+  id            Int             @id @default(autoincrement())
+  menuItemId    Int             @unique @map("menu_item_id")
+  versionNumber Int             @default(1) @map("version_number")
+  yieldQuantity Decimal         @default(1) @map("yield_quantity") @db.Decimal(10, 2)
+  estimatedCost Decimal         @default(0) @map("estimated_cost") @db.Decimal(14, 2)
+  instructions  String?         @db.Text
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
 
-  menuItem      MenuItem     @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+  menuItem      MenuItem        @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
   items         RecipeItem[]
+  versions      RecipeVersion[]
 
   @@map("recipes")
+}
+
+model RecipeVersion {
+  id              Int      @id @default(autoincrement())
+  recipeId        Int      @map("recipe_id")
+  versionNumber   Int      @map("version_number")
+  yieldQuantity   Decimal  @default(1) @map("yield_quantity") @db.Decimal(10, 2)
+  estimatedCost   Decimal  @default(0) @map("estimated_cost") @db.Decimal(14, 2)
+  instructions    String?  @db.Text
+  ingredientsJson Json     @map("ingredients_json")
+  changeNotes     String?  @map("change_notes") @db.VarChar(255)
+  createdById     Int?     @map("created_by_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  recipe          Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, versionNumber])
+  @@index([recipeId, createdAt])
+  @@map("recipe_versions")
 }
 
 model RecipeItem {

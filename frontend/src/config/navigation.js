@@ -74,6 +74,7 @@ const ROLE_NAV_MAP = {
       items: [
         { to: '/tables', label: 'Tables', icon: Armchair, permission: 'tables.view' },
         { to: '/menu', label: 'Menu', icon: Utensils, permission: 'menu.view' },
+        { to: '/recipes', label: 'Recipes', icon: BookOpen, permission: 'recipes.view' },
         { to: '/orders', label: 'Orders', icon: ClipboardList, permission: 'orders.view' },
         { to: '/kitchen', label: 'Kitchen', icon: ChefHat, permission: 'kds.view' },
         { to: '/pos', label: 'POS', icon: MonitorSmartphone, permission: 'pos.view' },

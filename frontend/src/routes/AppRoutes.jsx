@@ -15,11 +15,24 @@ import { AuditLogsPage } from '../pages/audit/AuditLogsPage';
 import { ProfilePage } from '../pages/profile/ProfilePage';
 import { TablesPage } from '../pages/tables/TablesPage';
 import { ReservationsPage } from '../pages/reservations/ReservationsPage';
+import { MenuPage } from '../pages/menu/MenuPage';
+import { RecipesPage } from '../pages/recipes/RecipesPage';
+import { NewOrderPage } from '../pages/orders/NewOrderPage';
+import { OrdersPage } from '../pages/orders/OrdersPage';
+import { WaiterDashboardPage } from '../pages/orders/WaiterDashboardPage';
 import { ModulePreviewPage } from '../pages/common/ModulePreviewPage';
 
 function RoleHomeRedirect() {
   const { defaultRoute } = useAuth();
   return <Navigate to={defaultRoute || '/dashboard'} replace />;
+}
+
+function RoleDashboardSwitch() {
+  const { user } = useAuth();
+  if (user?.role?.name === 'Waiter') {
+    return <WaiterDashboardPage />;
+  }
+  return <DashboardPage />;
 }
 
 export function AppRoutes() {
@@ -46,7 +59,7 @@ export function AppRoutes() {
             path="/dashboard"
             element={
               <ProtectedRoute permission="dashboard.view">
-                <DashboardPage />
+                <RoleDashboardSwitch />
               </ProtectedRoute>
             }
           />
@@ -99,7 +112,7 @@ export function AppRoutes() {
             path="/menu"
             element={
               <ProtectedRoute permission="menu.view">
-                <ModulePreviewPage title="Menu Management" subtitle="Configure categories, LKR pricing, portion variants, and modifiers." phase="Phase 06" />
+                <MenuPage />
               </ProtectedRoute>
             }
           />
@@ -107,7 +120,7 @@ export function AppRoutes() {
             path="/orders"
             element={
               <ProtectedRoute permission="orders.view">
-                <ModulePreviewPage title="Order Management" subtitle="Track dine-in, takeaway, and delivery orders in real time." phase="Phase 07" />
+                <OrdersPage />
               </ProtectedRoute>
             }
           />
@@ -115,7 +128,7 @@ export function AppRoutes() {
             path="/orders/new"
             element={
               <ProtectedRoute permission="orders.create">
-                <ModulePreviewPage title="New Order" subtitle="Create dine-in or takeaway orders and route tickets to kitchen stations." phase="Phase 07" />
+                <NewOrderPage />
               </ProtectedRoute>
             }
           />
@@ -123,7 +136,7 @@ export function AppRoutes() {
             path="/orders/my"
             element={
               <ProtectedRoute permission="orders.view">
-                <ModulePreviewPage title="My Orders" subtitle="Track active tables and orders assigned to you." phase="Phase 07" />
+                <OrdersPage mineOnly title="My Orders" />
               </ProtectedRoute>
             }
           />
@@ -131,7 +144,7 @@ export function AppRoutes() {
             path="/orders/active"
             element={
               <ProtectedRoute permission="orders.view">
-                <ModulePreviewPage title="Active Kitchen Orders" subtitle="Monitor orders currently queued and preparing in the kitchen." phase="Phase 08" />
+                <OrdersPage defaultFilter="ACTIVE" title="Active Kitchen Orders" />
               </ProtectedRoute>
             }
           />
@@ -139,7 +152,7 @@ export function AppRoutes() {
             path="/orders/completed"
             element={
               <ProtectedRoute permission="orders.view">
-                <ModulePreviewPage title="Completed Orders" subtitle="Review recently bumped and served kitchen orders." phase="Phase 08" />
+                <OrdersPage defaultFilter="COMPLETED" title="Completed Orders" />
               </ProtectedRoute>
             }
           />
@@ -219,7 +232,7 @@ export function AppRoutes() {
             path="/recipes"
             element={
               <ProtectedRoute permission="recipes.view">
-                <ModulePreviewPage title="Recipe Management" subtitle="Link menu items to ingredient quantities for automated stock deduction." phase="Phase 10" />
+                <RecipesPage />
               </ProtectedRoute>
             }
           />

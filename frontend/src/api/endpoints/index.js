@@ -97,6 +97,16 @@ export const ordersApi = {
   split: (id, payload) => api.post(`/orders/${id}/split`, payload).then((r) => r.data),
 };
 
+export const kdsApi = {
+  stations: () => api.get('/kds/stations').then((r) => r.data),
+  tickets: (params) => api.get('/kds/tickets', { params }).then((r) => r.data),
+  updateTicketStatus: (id, status) =>
+    api.patch(`/kds/tickets/${id}/status`, { status }).then((r) => r.data),
+  updateItemStatus: (itemId, status) =>
+    api.patch(`/kds/ticket-items/${itemId}/status`, { status }).then((r) => r.data),
+  reportIssue: (payload) => api.post('/kds/report-issue', payload).then((r) => r.data),
+};
+
 export const settingsApi = {
   get: () => api.get('/settings').then((r) => r.data),
   update: (payload) => api.put('/settings', payload).then((r) => r.data),

@@ -633,10 +633,11 @@ export function MenuPage() {
               onChange={(e) => setItemForm({ ...itemForm, station: e.target.value })}
             >
               <option value="MAIN_KITCHEN">Main Kitchen</option>
-              <option value="GRILL">Grill</option>
-              <option value="CURRY_STATION">Curry Station</option>
-              <option value="BEVERAGE_BAR">Beverage Bar</option>
-              <option value="DESSERT">Dessert</option>
+              <option value="HOT_KITCHEN">Hot Kitchen</option>
+              <option value="COLD_KITCHEN">Cold Kitchen</option>
+              <option value="BEVERAGE_STATION">Beverage Station</option>
+              <option value="DESSERT_STATION">Dessert Station</option>
+              <option value="BAKERY">Bakery</option>
             </Select>
           </div>
 

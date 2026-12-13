@@ -521,6 +521,10 @@ async function createOrder({ data, actorId, req }) {
 
   const formatted = formatOrder(createdOrder);
   emitToRoom('staff:all', 'order:created', formatted);
+  emitToRoom('kitchen:all', 'kds:ticket_created', formatted);
+  for (const kt of formatted.kitchenTickets || []) {
+    emitToRoom(`kds:station:${kt.station}`, 'kds:ticket_created', kt);
+  }
   emitToRoom('staff:all', 'tables:refresh', { tableId: formatted.tableId });
   return formatted;
 }

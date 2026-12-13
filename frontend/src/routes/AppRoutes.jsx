@@ -20,6 +20,7 @@ import { RecipesPage } from '../pages/recipes/RecipesPage';
 import { NewOrderPage } from '../pages/orders/NewOrderPage';
 import { OrdersPage } from '../pages/orders/OrdersPage';
 import { WaiterDashboardPage } from '../pages/orders/WaiterDashboardPage';
+import { KdsPage } from '../pages/kds/KdsPage';
 import { ModulePreviewPage } from '../pages/common/ModulePreviewPage';
 
 function RoleHomeRedirect() {
@@ -160,7 +161,7 @@ export function AppRoutes() {
             path="/kitchen"
             element={
               <ProtectedRoute permission="kds.view">
-                <ModulePreviewPage title="Kitchen Display System (KDS)" subtitle="Real-time station tickets, prep timers, and instant waiter readiness alerts." phase="Phase 08" />
+                <KdsPage />
               </ProtectedRoute>
             }
           />

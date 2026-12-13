@@ -2,6 +2,11 @@ const { z } = require('zod');
 
 const KITCHEN_STATION_ENUM = z.enum([
   'MAIN_KITCHEN',
+  'HOT_KITCHEN',
+  'COLD_KITCHEN',
+  'BEVERAGE_STATION',
+  'DESSERT_STATION',
+  'BAKERY',
   'GRILL',
   'CURRY_STATION',
   'BEVERAGE_BAR',

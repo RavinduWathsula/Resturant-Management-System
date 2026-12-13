@@ -68,6 +68,11 @@ enum OrderItemStatus {
 
 enum KitchenStation {
   MAIN_KITCHEN
+  HOT_KITCHEN
+  COLD_KITCHEN
+  BEVERAGE_STATION
+  DESSERT_STATION
+  BAKERY
   GRILL
   CURRY_STATION
   BEVERAGE_BAR
@@ -76,6 +81,7 @@ enum KitchenStation {
 
 enum KitchenTicketStatus {
   QUEUED
+  ACCEPTED
   PREPARING
   READY
   BUMPED
@@ -662,8 +668,10 @@ model KitchenTicket {
   status         KitchenTicketStatus @default(QUEUED)
   priority       Int                 @default(0)
   assignedChefId Int?                @map("assigned_chef_id")
+  acceptedAt     DateTime?           @map("accepted_at")
   startedAt      DateTime?           @map("started_at")
   completedAt    DateTime?           @map("completed_at")
+  issueNotes     String?             @map("issue_notes") @db.VarChar(255)
   createdAt      DateTime            @default(now()) @map("created_at")
   updatedAt      DateTime            @updatedAt @map("updated_at")
 

@@ -24,6 +24,9 @@ import { KdsPage } from '../pages/kds/KdsPage';
 import { PosPage } from '../pages/pos/PosPage';
 import { PaymentsPage } from '../pages/pos/PaymentsPage';
 import { CashSessionsPage } from '../pages/pos/CashSessionsPage';
+import { InventoryPage } from '../pages/inventory/InventoryPage';
+import { SuppliersPage } from '../pages/suppliers/SuppliersPage';
+import { PurchasesPage } from '../pages/purchases/PurchasesPage';
 import { ModulePreviewPage } from '../pages/common/ModulePreviewPage';
 
 function RoleHomeRedirect() {
@@ -212,7 +215,7 @@ export function AppRoutes() {
             path="/inventory"
             element={
               <ProtectedRoute permission="inventory.view">
-                <ModulePreviewPage title="Inventory Management" subtitle="Monitor live stock levels, reorder alerts, and movement ledgers." phase="Phase 10" />
+                <InventoryPage defaultTab="stock" />
               </ProtectedRoute>
             }
           />
@@ -220,7 +223,7 @@ export function AppRoutes() {
             path="/ingredients"
             element={
               <ProtectedRoute permission="inventory.view">
-                <ModulePreviewPage title="Ingredients Catalog" subtitle="Manage raw ingredients, units, unit costs (LKR), and reorder thresholds." phase="Phase 10" />
+                <InventoryPage defaultTab="stock" />
               </ProtectedRoute>
             }
           />
@@ -228,7 +231,7 @@ export function AppRoutes() {
             path="/stock"
             element={
               <ProtectedRoute permission="inventory.view">
-                <ModulePreviewPage title="Stock Levels & Adjustments" subtitle="Inspect branch stock quantities and audit stock movements." phase="Phase 10" />
+                <InventoryPage defaultTab="movements" />
               </ProtectedRoute>
             }
           />
@@ -244,7 +247,7 @@ export function AppRoutes() {
             path="/suppliers"
             element={
               <ProtectedRoute permission="suppliers.view">
-                <ModulePreviewPage title="Supplier Management" subtitle="Maintain vendor directory, payment terms, and procurement history." phase="Phase 11" />
+                <SuppliersPage />
               </ProtectedRoute>
             }
           />
@@ -252,7 +255,7 @@ export function AppRoutes() {
             path="/purchases"
             element={
               <ProtectedRoute permission="purchases.view">
-                <ModulePreviewPage title="Purchase Orders & Receiving" subtitle="Create POs, approve vendor orders, and record goods receipts." phase="Phase 11" />
+                <PurchasesPage />
               </ProtectedRoute>
             }
           />
@@ -260,7 +263,7 @@ export function AppRoutes() {
             path="/wastage"
             element={
               <ProtectedRoute permission="inventory.view">
-                <ModulePreviewPage title="Wastage Tracking" subtitle="Log kitchen spoilage and calculate LKR wastage impact." phase="Phase 10" />
+                <InventoryPage defaultTab="wastage" />
               </ProtectedRoute>
             }
           />

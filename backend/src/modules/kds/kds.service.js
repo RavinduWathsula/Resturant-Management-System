@@ -2,6 +2,7 @@ const prisma = require('../../config/prisma');
 const ApiError = require('../../utils/ApiError');
 const { recordAuditLog } = require('../../utils/audit');
 const { emitToRoom } = require('../../config/socket');
+const { deductStockForOrderInTx } = require('../inventory/inventory.engine');
 
 const KDS_STATIONS = [
   { id: 'MAIN_KITCHEN', name: 'Main Kitchen', description: 'Primary hot line & wok dishes' },
@@ -220,6 +221,7 @@ async function syncParentOrderStatus(tx, orderId, actorId) {
         reason: `Kitchen Display updated status to ${nextStatus}`,
       },
     });
+    await deductStockForOrderInTx(tx, { orderId, targetStatus: nextStatus, actorId });
   }
   return nextStatus;
 }

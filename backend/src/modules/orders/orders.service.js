@@ -3,6 +3,10 @@ const prisma = require('../../config/prisma');
 const ApiError = require('../../utils/ApiError');
 const { recordAuditLog } = require('../../utils/audit');
 const { emitToRoom } = require('../../config/socket');
+const {
+  deductStockForOrderInTx,
+  restoreStockForCancelledOrderInTx,
+} = require('../inventory/inventory.engine');
 
 const OPEN_ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'];
 const EDITABLE_ORDER_STATUSES = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY'];
@@ -502,6 +506,13 @@ async function createOrder({ data, actorId, req }) {
       });
     }
 
+    // Trigger automatic recipe stock deduction if configured trigger is CONFIRMED
+    await deductStockForOrderInTx(tx, {
+      orderId: order.id,
+      targetStatus: 'CONFIRMED',
+      actorId,
+    });
+
     return tx.order.findUnique({ where: { id: order.id }, include: ORDER_INCLUDE });
   });
 
@@ -656,6 +667,9 @@ async function updateOrderStatus({ orderId, status, reason, actorId, req }) {
       },
     });
 
+    // Idempotent automatic recipe stock deduction if order reaches configured trigger
+    await deductStockForOrderInTx(tx, { orderId, targetStatus: status, actorId });
+
     if (status === 'COMPLETED' && existing.tableId) {
       const otherOpen = await tx.order.count({
         where: {
@@ -709,6 +723,9 @@ async function cancelOrder({ orderId, reason, actorId, req }) {
         reason,
       },
     });
+
+    // Reverse automatic stock deduction if order was already deducted prior to cancellation
+    await restoreStockForCancelledOrderInTx(tx, { orderId, actorId, reason });
 
     return res;
   });

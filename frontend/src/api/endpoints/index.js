@@ -124,6 +124,37 @@ export const posApi = {
     api.post(`/pos/cash-sessions/${id}/close`, payload).then((r) => r.data),
 };
 
+export const inventoryApi = {
+  overview: () => api.get('/inventory/overview').then((r) => r.data),
+  listIngredients: (params) => api.get('/inventory/ingredients', { params }).then((r) => r.data),
+  createIngredient: (payload) => api.post('/inventory/ingredients', payload).then((r) => r.data),
+  updateIngredient: (id, payload) =>
+    api.patch(`/inventory/ingredients/${id}`, payload).then((r) => r.data),
+  adjustStock: (payload) => api.post('/inventory/adjust', payload).then((r) => r.data),
+  transferStock: (payload) => api.post('/inventory/transfer', payload).then((r) => r.data),
+  listWastage: () => api.get('/inventory/wastage').then((r) => r.data),
+  recordWastage: (payload) => api.post('/inventory/wastage', payload).then((r) => r.data),
+  listMovements: (params) => api.get('/inventory/movements', { params }).then((r) => r.data),
+  updateTrigger: (stockConsumptionTrigger) =>
+    api.patch('/inventory/consumption-trigger', { stockConsumptionTrigger }).then((r) => r.data),
+};
+
+export const suppliersApi = {
+  list: (params) => api.get('/suppliers', { params }).then((r) => r.data),
+  get: (id) => api.get(`/suppliers/${id}`).then((r) => r.data),
+  create: (payload) => api.post('/suppliers', payload).then((r) => r.data),
+  update: (id, payload) => api.patch(`/suppliers/${id}`, payload).then((r) => r.data),
+};
+
+export const purchasesApi = {
+  list: (params) => api.get('/purchases', { params }).then((r) => r.data),
+  get: (id) => api.get(`/purchases/${id}`).then((r) => r.data),
+  create: (payload) => api.post('/purchases', payload).then((r) => r.data),
+  approve: (id) => api.patch(`/purchases/${id}/approve`).then((r) => r.data),
+  receive: (id, payload) => api.post(`/purchases/${id}/receive`, payload).then((r) => r.data),
+  recordPayment: (id, amount) => api.patch(`/purchases/${id}/payment`, { amount }).then((r) => r.data),
+};
+
 export const settingsApi = {
   get: () => api.get('/settings').then((r) => r.data),
   update: (payload) => api.put('/settings', payload).then((r) => r.data),

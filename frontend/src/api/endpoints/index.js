@@ -178,6 +178,24 @@ export const attendanceApi = {
     api.patch(`/attendance/leaves/${id}/review`, { decision }).then((r) => r.data),
 };
 
+export const expensesApi = {
+  listCategories: () => api.get('/expenses/categories').then((r) => r.data),
+  createCategory: (payload) => api.post('/expenses/categories', payload).then((r) => r.data),
+  list: (params) => api.get('/expenses', { params }).then((r) => r.data),
+  create: (payload) => api.post('/expenses', payload).then((r) => r.data),
+  update: (id, payload) => api.patch(`/expenses/${id}`, payload).then((r) => r.data),
+  review: (id, payload) => api.post(`/expenses/${id}/review`, payload).then((r) => r.data),
+  voidExpense: (id, reason) => api.post(`/expenses/${id}/void`, { reason }).then((r) => r.data),
+  exportCsv: (params) => api.get('/expenses/export', { params, responseType: 'blob' }).then((r) => r.data),
+};
+
+export const reportsApi = {
+  analytics: (params) => api.get('/reports/analytics', { params }).then((r) => r.data),
+  getReport: (type, params) => api.get(`/reports/${type}`, { params }).then((r) => r.data),
+  exportReport: (type, params) =>
+    api.get(`/reports/${type}/export`, { params, responseType: 'blob' }).then((r) => r.data),
+};
+
 export const settingsApi = {
   get: () => api.get('/settings').then((r) => r.data),
   update: (payload) => api.put('/settings', payload).then((r) => r.data),

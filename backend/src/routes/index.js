@@ -15,6 +15,8 @@ const inventoryRoutes = require('../modules/inventory/inventory.routes');
 const suppliersRoutes = require('../modules/suppliers/suppliers.routes');
 const purchasesRoutes = require('../modules/purchases/purchases.routes');
 const attendanceRoutes = require('../modules/attendance/attendance.routes');
+const expensesRoutes = require('../modules/expenses/expenses.routes');
+const reportsRoutes = require('../modules/reports/reports.routes');
 const settingsRoutes = require('../modules/settings/settings.routes');
 const auditRoutes = require('../modules/audit/audit.routes');
 
@@ -36,6 +38,8 @@ router.use('/inventory', inventoryRoutes);
 router.use('/suppliers', suppliersRoutes);
 router.use('/purchases', purchasesRoutes);
 router.use('/attendance', attendanceRoutes);
+router.use('/expenses', expensesRoutes);
+router.use('/reports', reportsRoutes);
 router.use('/settings', settingsRoutes);
 router.use('/audit-logs', auditRoutes);
 

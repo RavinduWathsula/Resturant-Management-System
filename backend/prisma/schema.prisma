@@ -178,6 +178,13 @@ enum LeaveType {
   EMERGENCY
 }
 
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  VOIDED
+}
+
 // ============================================================================
 // MULTI-BRANCH FOUNDATION
 // ============================================================================
@@ -307,6 +314,8 @@ model User {
   receivedGoods        GoodsReceipt[]       @relation("GoodsReceiptReceivedBy")
   approvedLeaves       LeaveRequest[]       @relation("LeaveApprovedBy")
   recordedExpenses     Expense[]            @relation("ExpenseRecordedBy")
+  approvedExpenses     Expense[]            @relation("ExpenseApprovedBy")
+  voidedExpenses       Expense[]            @relation("ExpenseVoidedBy")
   notifications        Notification[]
   auditLogs            AuditLog[]
 
@@ -1227,25 +1236,37 @@ model ExpenseCategory {
 }
 
 model Expense {
-  id            Int             @id @default(autoincrement())
-  branchId      Int?            @map("branch_id")
-  categoryId    Int             @map("category_id")
-  title         String          @db.VarChar(160)
-  amount        Decimal         @db.Decimal(14, 2)
-  expenseDate   DateTime        @map("expense_date") @db.Date
-  paymentMethod PaymentMethod   @default(CASH) @map("payment_method")
-  referenceNo   String?         @map("reference_no") @db.VarChar(100)
-  notes         String?         @db.Text
-  recordedById  Int?            @map("recorded_by_id")
-  createdAt     DateTime        @default(now()) @map("created_at")
-  updatedAt     DateTime        @updatedAt @map("updated_at")
-  deletedAt     DateTime?       @map("deleted_at")
+  id              Int             @id @default(autoincrement())
+  branchId        Int?            @map("branch_id")
+  categoryId      Int             @map("category_id")
+  title           String          @db.VarChar(160)
+  amount          Decimal         @db.Decimal(14, 2)
+  expenseDate     DateTime        @map("expense_date") @db.Date
+  paymentMethod   PaymentMethod   @default(CASH) @map("payment_method")
+  referenceNo     String?         @map("reference_no") @db.VarChar(100)
+  receiptUrl      String?         @map("receipt_url") @db.VarChar(500)
+  receiptFileName String?         @map("receipt_file_name") @db.VarChar(200)
+  status          ExpenseStatus   @default(PENDING)
+  notes           String?         @db.Text
+  recordedById    Int?            @map("recorded_by_id")
+  approvedById    Int?            @map("approved_by_id")
+  approvedAt      DateTime?       @map("approved_at")
+  rejectionReason String?         @map("rejection_reason") @db.VarChar(255)
+  voidedById      Int?            @map("voided_by_id")
+  voidedAt        DateTime?       @map("voided_at")
+  voidReason      String?         @map("void_reason") @db.VarChar(255)
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  deletedAt       DateTime?       @map("deleted_at")
 
-  branch        Branch?         @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  category      ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  recordedBy    User?           @relation("ExpenseRecordedBy", fields: [recordedById], references: [id], onDelete: Restrict)
+  branch          Branch?         @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  category        ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  recordedBy      User?           @relation("ExpenseRecordedBy", fields: [recordedById], references: [id], onDelete: Restrict)
+  approvedBy      User?           @relation("ExpenseApprovedBy", fields: [approvedById], references: [id], onDelete: Restrict)
+  voidedBy        User?           @relation("ExpenseVoidedBy", fields: [voidedById], references: [id], onDelete: Restrict)
 
   @@index([branchId, expenseDate, categoryId])
+  @@index([status, expenseDate])
   @@index([deletedAt])
   @@map("expenses")
 }

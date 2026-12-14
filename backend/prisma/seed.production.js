@@ -173,12 +173,34 @@ async function seedProduction(prisma) {
   const defaultShifts = [
     { name: 'Morning Shift', startTime: '08:00', endTime: '16:00' },
     { name: 'Evening Shift', startTime: '15:00', endTime: '23:00' },
+    { name: 'Night Shift', startTime: '22:00', endTime: '06:00' },
   ];
   for (const shift of defaultShifts) {
     await prisma.shift.upsert({
       where: { branchId_name: { branchId: mainBranch.id, name: shift.name } },
       update: {},
       create: { branchId: mainBranch.id, ...shift },
+    });
+  }
+
+  // 9. Default Expense Categories
+  const defaultExpenseCategories = [
+    { name: 'Rent', description: 'Monthly restaurant premises lease and rent' },
+    { name: 'Electricity', description: 'CEB / LECO power and generator fuel bills' },
+    { name: 'Water', description: 'NWSDB water supply and filtration charges' },
+    { name: 'Internet', description: 'Fiber broadband, POS connectivity, and phone bills' },
+    { name: 'Salaries', description: 'Staff salaries, EPF/ETF, overtime, and allowances' },
+    { name: 'Equipment', description: 'Kitchen appliances, POS hardware, and utensils' },
+    { name: 'Maintenance', description: 'Repairs, AC servicing, plumbing, and electrical' },
+    { name: 'Cleaning', description: 'Sanitation supplies, pest control, and waste disposal' },
+    { name: 'Transportation', description: 'Delivery fuel, courier fees, and procurement transport' },
+    { name: 'Other expenses', description: 'Miscellaneous operational and administrative costs' },
+  ];
+  for (const cat of defaultExpenseCategories) {
+    await prisma.expenseCategory.upsert({
+      where: { name: cat.name },
+      update: { description: cat.description },
+      create: cat,
     });
   }
 

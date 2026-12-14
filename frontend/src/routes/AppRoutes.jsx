@@ -28,7 +28,8 @@ import { InventoryPage } from '../pages/inventory/InventoryPage';
 import { SuppliersPage } from '../pages/suppliers/SuppliersPage';
 import { PurchasesPage } from '../pages/purchases/PurchasesPage';
 import { AttendancePage } from '../pages/attendance/AttendancePage';
-import { ModulePreviewPage } from '../pages/common/ModulePreviewPage';
+import { ExpensesPage } from '../pages/expenses/ExpensesPage';
+import { ReportsPage } from '../pages/reports/ReportsPage';
 
 function RoleHomeRedirect() {
   const { defaultRoute } = useAuth();
@@ -288,7 +289,7 @@ export function AppRoutes() {
             path="/expenses"
             element={
               <ProtectedRoute permission="expenses.view">
-                <ModulePreviewPage title="Expense Management" subtitle="Track utilities, maintenance, and operational expenses in LKR." phase="Phase 12" />
+                <ExpensesPage />
               </ProtectedRoute>
             }
           />
@@ -296,7 +297,7 @@ export function AppRoutes() {
             path="/reports"
             element={
               <ProtectedRoute permission="reports.view">
-                <ModulePreviewPage title="Reports & Analytics" subtitle="Analyze revenue, top-selling dishes, food cost margins, and P&L exports." phase="Phase 13" />
+                <ReportsPage />
               </ProtectedRoute>
             }
           />

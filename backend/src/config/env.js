@@ -10,6 +10,9 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(1),
+  COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).default('lax'),
+  LOG_LEVEL: z.enum(['info', 'warn', 'error']).default('info'),
 });
 
 const rawEnv =
@@ -29,4 +32,22 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-module.exports = parsed.data;
+const config = parsed.data;
+
+if (config.NODE_ENV === 'production') {
+  if (
+    config.JWT_ACCESS_SECRET.length < 32 ||
+    config.JWT_REFRESH_SECRET.length < 32 ||
+    /change_this|placeholder|secret_key/i.test(config.JWT_ACCESS_SECRET) ||
+    /change_this|placeholder|secret_key/i.test(config.JWT_REFRESH_SECRET)
+  ) {
+    console.error('FATAL: Production JWT secrets must be unique random strings of at least 32 characters.');
+    process.exit(1);
+  }
+  if (config.CORS_ORIGIN.includes('*')) {
+    console.error('FATAL: Wildcard (*) CORS_ORIGIN is not permitted in production.');
+    process.exit(1);
+  }
+}
+
+module.exports = config;

@@ -6,11 +6,16 @@ const { registerSocketHandlers } = require('../sockets');
 let io = null;
 
 function initSocket(httpServer) {
+  const allowedOrigins = env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean);
+
   io = new Server(httpServer, {
     cors: {
-      origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()),
+      origin: allowedOrigins,
       credentials: true,
     },
+    transports: ['websocket', 'polling'],
+    pingInterval: 25000,
+    pingTimeout: 20000,
   });
 
   io.use((socket, next) => {

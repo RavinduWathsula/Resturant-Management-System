@@ -3,13 +3,12 @@ const bcrypt = require('bcryptjs');
 async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
   console.log('[DEMO SEED] Seeding realistic Sri Lankan restaurant demo data (LKR)...');
 
-  const demoPasswordHash = await bcrypt.hash('Demo@12345', 12);
-
-  // 1. Demo Employees covering all operational roles (username + email login)
+  // 1. Demo Employees covering all operational roles (Gmail + strong unique passwords)
   const demoEmployees = [
     {
       username: 'manager',
-      email: 'manager@demo.rms.local',
+      email: 'manager.rms@gmail.com',
+      password: 'Manager@2026!',
       role: 'Restaurant Manager',
       department: 'Management',
       employeeCode: 'EMP-0002',
@@ -19,7 +18,8 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
     },
     {
       username: 'headchef',
-      email: 'headchef@demo.rms.local',
+      email: 'headchef.rms@gmail.com',
+      password: 'HeadChef@2026!',
       role: 'Head Chef',
       department: 'Kitchen',
       employeeCode: 'EMP-0003',
@@ -29,7 +29,8 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
     },
     {
       username: 'kitchen',
-      email: 'kitchen@demo.rms.local',
+      email: 'kitchen.rms@gmail.com',
+      password: 'Kitchen@2026!',
       role: 'Kitchen Staff',
       department: 'Kitchen',
       employeeCode: 'EMP-0004',
@@ -39,7 +40,8 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
     },
     {
       username: 'waiter',
-      email: 'waiter@demo.rms.local',
+      email: 'waiter.rms@gmail.com',
+      password: 'Waiter@2026!',
       role: 'Waiter',
       department: 'Front of House',
       employeeCode: 'EMP-0005',
@@ -49,7 +51,8 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
     },
     {
       username: 'cashier',
-      email: 'cashier@demo.rms.local',
+      email: 'cashier.rms@gmail.com',
+      password: 'Cashier@2026!',
       role: 'Cashier',
       department: 'Cashier & Billing',
       employeeCode: 'EMP-0006',
@@ -59,7 +62,8 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
     },
     {
       username: 'inventory',
-      email: 'inventory@demo.rms.local',
+      email: 'inventory.rms@gmail.com',
+      password: 'Inventory@2026!',
       role: 'Inventory Manager',
       department: 'Inventory & Procurement',
       employeeCode: 'EMP-0007',
@@ -69,7 +73,8 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
     },
     {
       username: 'accountant',
-      email: 'accountant@demo.rms.local',
+      email: 'accountant.rms@gmail.com',
+      password: 'Accountant@2026!',
       role: 'Accountant',
       department: 'Finance & Accounting',
       employeeCode: 'EMP-0008',
@@ -79,7 +84,8 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
     },
     {
       username: 'hr',
-      email: 'hr@demo.rms.local',
+      email: 'hr.rms@gmail.com',
+      password: 'HrManager@2026!',
       role: 'HR Manager',
       department: 'Human Resources',
       employeeCode: 'EMP-0009',
@@ -89,7 +95,8 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
     },
     {
       username: 'receptionist',
-      email: 'receptionist@demo.rms.local',
+      email: 'receptionist.rms@gmail.com',
+      password: 'Reception@2026!',
       role: 'Receptionist',
       department: 'Front of House',
       employeeCode: 'EMP-0010',
@@ -100,13 +107,27 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
   ];
 
   for (const emp of demoEmployees) {
-    const exists = await prisma.user.findUnique({ where: { email: emp.email } });
-    if (!exists) {
+    const passwordHash = await bcrypt.hash(emp.password, 12);
+    const exists = await prisma.user.findFirst({
+      where: { OR: [{ username: emp.username }, { email: emp.email }] },
+    });
+    if (exists) {
+      await prisma.user.update({
+        where: { id: exists.id },
+        data: {
+          username: emp.username,
+          email: emp.email,
+          passwordHash,
+          roleId: roleMap.get(emp.role).id,
+          isActive: true,
+        },
+      });
+    } else {
       await prisma.user.create({
         data: {
           username: emp.username,
           email: emp.email,
-          passwordHash: demoPasswordHash,
+          passwordHash,
           roleId: roleMap.get(emp.role).id,
           isActive: true,
           employee: {
@@ -467,7 +488,7 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
   // 6. Demo Expenses (using the 10 seeded production expense categories)
   const existingExpenses = await prisma.expense.count();
   if (existingExpenses === 0) {
-    const ownerUser = await prisma.user.findUnique({ where: { email: 'owner@rms.local' } });
+    const ownerUser = await prisma.user.findUnique({ where: { email: 'owner.rms@gmail.com' } });
     const rentCat = await prisma.expenseCategory.findUnique({ where: { name: 'Rent' } });
     const elecCat = await prisma.expenseCategory.findUnique({ where: { name: 'Electricity' } });
     const cleanCat = await prisma.expenseCategory.findUnique({ where: { name: 'Cleaning' } });

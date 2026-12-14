@@ -125,7 +125,8 @@ async function seedProduction(prisma) {
   const initialAdmins = [
     {
       username: 'superadmin',
-      email: 'superadmin@rms.local',
+      email: 'superadmin.rms@gmail.com',
+      password: process.env.SEED_SUPERADMIN_PASSWORD || 'SuperAdmin@2026!',
       role: 'Super Admin',
       code: 'EMP-0000',
       fullName: 'Platform Super Admin',
@@ -133,7 +134,8 @@ async function seedProduction(prisma) {
     },
     {
       username: 'owner',
-      email: 'owner@rms.local',
+      email: 'owner.rms@gmail.com',
+      password: process.env.SEED_OWNER_PASSWORD || 'OwnerRms@2026!',
       role: 'Owner',
       code: 'EMP-0001',
       fullName: 'Restaurant Owner',
@@ -142,9 +144,22 @@ async function seedProduction(prisma) {
   ];
 
   for (const admin of initialAdmins) {
-    const existing = await prisma.user.findUnique({ where: { email: admin.email } });
-    if (!existing) {
-      const passwordHash = await bcrypt.hash('Owner@12345', 12);
+    const passwordHash = await bcrypt.hash(admin.password, 12);
+    const existing = await prisma.user.findFirst({
+      where: { OR: [{ username: admin.username }, { email: admin.email }] },
+    });
+    if (existing) {
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: {
+          username: admin.username,
+          email: admin.email,
+          passwordHash,
+          roleId: roleMap.get(admin.role).id,
+          isActive: true,
+        },
+      });
+    } else {
       await prisma.user.create({
         data: {
           username: admin.username,

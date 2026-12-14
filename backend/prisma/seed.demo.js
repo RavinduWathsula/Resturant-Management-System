@@ -464,21 +464,79 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
     },
   });
 
-  const expenseCats = [
-    { name: 'Utilities & LP Gas', description: 'Electricity, water, and kitchen gas cylinders' },
-    { name: 'Kitchen Maintenance', description: 'Equipment servicing and repairs' },
-    { name: 'Cleaning & Hygiene', description: 'Sanitizers, detergents, and pest control' },
-    { name: 'Staff Meals & Welfare', description: 'Employee meals and uniforms' },
-  ];
-  for (const ec of expenseCats) {
-    await prisma.expenseCategory.upsert({
-      where: { name: ec.name },
-      update: {},
-      create: ec,
-    });
+  // 6. Demo Expenses (using the 10 seeded production expense categories)
+  const existingExpenses = await prisma.expense.count();
+  if (existingExpenses === 0) {
+    const ownerUser = await prisma.user.findUnique({ where: { email: 'owner@rms.local' } });
+    const rentCat = await prisma.expenseCategory.findUnique({ where: { name: 'Rent' } });
+    const elecCat = await prisma.expenseCategory.findUnique({ where: { name: 'Electricity' } });
+    const cleanCat = await prisma.expenseCategory.findUnique({ where: { name: 'Cleaning' } });
+    const todayDate = new Date();
+    todayDate.setUTCHours(0, 0, 0, 0);
+
+    const demoExpenses = [
+      rentCat && {
+        branchId: mainBranch.id,
+        categoryId: rentCat.id,
+        title: 'Monthly Colombo Branch Premises Lease',
+        amount: 250000.0,
+        expenseDate: todayDate,
+        paymentMethod: 'BANK_TRANSFER',
+        referenceNo: 'LEASE-2026-12',
+        status: 'APPROVED',
+        recordedById: ownerUser?.id || null,
+        approvedById: ownerUser?.id || null,
+        approvedAt: new Date(),
+      },
+      elecCat && {
+        branchId: mainBranch.id,
+        categoryId: elecCat.id,
+        title: 'CEB Commercial Electricity Bill',
+        amount: 68500.0,
+        expenseDate: todayDate,
+        paymentMethod: 'BANK_TRANSFER',
+        referenceNo: 'CEB-994102',
+        status: 'APPROVED',
+        recordedById: ownerUser?.id || null,
+        approvedById: ownerUser?.id || null,
+        approvedAt: new Date(),
+      },
+      cleanCat && {
+        branchId: mainBranch.id,
+        categoryId: cleanCat.id,
+        title: 'Kitchen Deep-Cleaning & Sanitation Supplies',
+        amount: 14500.0,
+        expenseDate: todayDate,
+        paymentMethod: 'CASH',
+        referenceNo: 'CLN-042',
+        status: 'PENDING',
+        recordedById: ownerUser?.id || null,
+      },
+    ].filter(Boolean);
+
+    if (demoExpenses.length > 0) {
+      await prisma.expense.createMany({ data: demoExpenses });
+    }
   }
 
-  console.log('[DEMO SEED] Completed demo employees, tables, menu items, ingredients, and recipes.');
+  // 7. Demo Welcome Notification for Owner & Manager roles
+  const existingNotifs = await prisma.notification.count();
+  if (existingNotifs === 0) {
+    const ownerRole = roleMap.get('Owner');
+    const managerRole = roleMap.get('Restaurant Manager');
+    const welcomeNotifs = [ownerRole, managerRole].filter(Boolean).map((role) => ({
+      roleId: role.id,
+      type: 'MANAGER_ANNOUNCEMENT',
+      title: 'RestroCore RMS Demo Environment Ready',
+      message: 'All 20 operational modules, LKR currency, and Asia/Colombo timezone are active.',
+      linkUrl: '/dashboard',
+    }));
+    if (welcomeNotifs.length > 0) {
+      await prisma.notification.createMany({ data: welcomeNotifs });
+    }
+  }
+
+  console.log('[DEMO SEED] Completed demo employees, tables, menu items, ingredients, recipes, expenses, and notifications.');
 }
 
 module.exports = { seedDemo };

@@ -35,10 +35,13 @@ export function AppShell() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [notifError, setNotifError] = useState('');
   const notifRef = useRef(null);
 
   useEffect(() => {
+    if (!user?.id || !hasPermission('notifications.view')) return undefined;
     let active = true;
+    setNotifError('');
     notificationsApi
       .list({ limit: 15 })
       .then((res) => {
@@ -46,11 +49,14 @@ export function AppShell() {
         setNotifications(res.data?.items || []);
         setUnreadCount(res.data?.unreadCount || 0);
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (!active) return;
+        setNotifError(err?.response?.data?.message || 'Unable to load notifications.');
+      });
     return () => {
       active = false;
     };
-  }, [user?.id]);
+  }, [user?.id, hasPermission]);
 
   useEffect(() => {
     if (!socket) return undefined;
@@ -81,7 +87,9 @@ export function AppShell() {
         await notificationsApi.markRead(notif.id);
         setNotifications((prev) => prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)));
         setUnreadCount((c) => Math.max(0, c - 1));
-      } catch {}
+      } catch (err) {
+        toast.error(err?.response?.data?.message || 'Could not mark notification as read.');
+      }
     }
     if (notif.linkUrl) {
       setNotifOpen(false);
@@ -94,7 +102,9 @@ export function AppShell() {
       await notificationsApi.markAllRead();
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
-    } catch {}
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not mark all notifications as read.');
+    }
   };
 
   const handleLogout = async () => {
@@ -318,7 +328,9 @@ export function AppShell() {
                     )}
                   </div>
                   <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
-                    {notifications.length === 0 ? (
+                    {notifError ? (
+                      <p className="px-4 py-5 text-center text-xs text-rose-600">{notifError}</p>
+                    ) : notifications.length === 0 ? (
                       <p className="px-4 py-6 text-center text-xs text-slate-400">
                         You are all caught up.
                       </p>

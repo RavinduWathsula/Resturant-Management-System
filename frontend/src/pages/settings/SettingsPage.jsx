@@ -40,7 +40,7 @@ export function SettingsPage() {
     try {
       const [settingsRes, prefsRes] = await Promise.all([
         settingsApi.get(),
-        settingsApi.getPreferences().catch(() => ({ data: null })),
+        settingsApi.getPreferences(),
       ]);
       setForm(settingsRes.data);
       if (prefsRes?.data) setPrefs(prefsRes.data);

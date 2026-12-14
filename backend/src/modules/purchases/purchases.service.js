@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const prisma = require('../../config/prisma');
 const ApiError = require('../../utils/ApiError');
 const { recordAuditLog } = require('../../utils/audit');
+const logger = require('../../utils/logger');
 const { toCents, centsToDecimalString, centsToNumber } = require('../../utils/money');
 const { dispatchNotification } = require('../notifications/notifications.service');
 
@@ -349,7 +350,9 @@ async function receiveGoods({ id, data, actorId, req }) {
     message: `${updated.supplier?.name || 'Supplier'} delivery recorded (${updated.status}).`,
     linkUrl: '/purchases',
     io: req?.app?.get('io') || null,
-  }).catch(() => {});
+  }).catch((err) => {
+    logger.warn('Failed to dispatch PURCHASE_RECEIVED notification', err);
+  });
 
   return formatPO(updated);
 }

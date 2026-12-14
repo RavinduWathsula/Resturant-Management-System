@@ -35,7 +35,9 @@ function writeLog(level, message, meta = null) {
       try {
         fs.mkdirSync(LOG_DIR, { recursive: true });
         fs.appendFileSync(path.join(LOG_DIR, 'error.log'), `${line}\n`);
-      } catch {}
+      } catch (fsErr) {
+        process.stderr.write(`[LOGGER FALLBACK] Could not persist error.log: ${fsErr.message}\n`);
+      }
     }
   } else if (level === 'warn') {
     console.warn(line);

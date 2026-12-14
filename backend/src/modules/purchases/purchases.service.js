@@ -3,6 +3,7 @@ const prisma = require('../../config/prisma');
 const ApiError = require('../../utils/ApiError');
 const { recordAuditLog } = require('../../utils/audit');
 const { toCents, centsToDecimalString, centsToNumber } = require('../../utils/money');
+const { dispatchNotification } = require('../notifications/notifications.service');
 
 function generateCode(prefix) {
   const now = new Date();
@@ -341,6 +342,14 @@ async function receiveGoods({ id, data, actorId, req }) {
     newValues: { status: updated.status, supplierInvoice: data.supplierInvoice || null },
     req,
   });
+
+  await dispatchNotification({
+    type: 'PURCHASE_RECEIVED',
+    title: `Goods Received: ${updated.poNumber}`,
+    message: `${updated.supplier?.name || 'Supplier'} delivery recorded (${updated.status}).`,
+    linkUrl: '/purchases',
+    io: req?.app?.get('io') || null,
+  }).catch(() => {});
 
   return formatPO(updated);
 }

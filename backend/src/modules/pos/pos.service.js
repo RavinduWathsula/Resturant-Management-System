@@ -11,6 +11,7 @@ const {
   calculateBillCents,
   computePaymentCoverage,
 } = require('../../utils/money');
+const { deductStockForOrderInTx } = require('../inventory/inventory.engine');
 
 function generateReceiptNumber() {
   const now = new Date();
@@ -135,6 +136,18 @@ async function recalculateOrderCoverageInTx(tx, orderId) {
       status: nextOrderStatus,
     },
   });
+
+  if (nextOrderStatus === 'COMPLETED' && order.status !== 'COMPLETED') {
+    await tx.orderStatusHistory.create({
+      data: {
+        orderId,
+        fromStatus: order.status,
+        toStatus: 'COMPLETED',
+        reason: 'Order fully paid via POS',
+      },
+    });
+    await deductStockForOrderInTx(tx, { orderId, targetStatus: 'COMPLETED' });
+  }
 
   // Free table to CLEANING once dine-in order is fully paid and no other open orders exist
   if (nextOrderStatus === 'COMPLETED' && order.tableId) {

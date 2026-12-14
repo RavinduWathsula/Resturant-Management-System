@@ -71,7 +71,6 @@ async function computeFinancialSnapshot(start, end) {
   const [orders, refunds, expenses, wastages] = await Promise.all([
     prisma.order.findMany({
       where: {
-        deletedAt: null,
         status: { not: 'CANCELLED' },
         createdAt: { gte: start, lte: end },
       },
@@ -107,8 +106,8 @@ async function computeFinancialSnapshot(start, end) {
       include: { category: { select: { name: true } } },
     }),
     prisma.wastage.findMany({
-      where: { createdAt: { gte: start, lte: end } },
-      select: { costImpact: true },
+      where: { recordedAt: { gte: start, lte: end } },
+      select: { estimatedCost: true },
     }),
   ]);
 
@@ -133,7 +132,7 @@ async function computeFinancialSnapshot(start, end) {
 
   const refundsCents = refunds.reduce((sum, r) => sum + toCents(r.amount), 0);
   const operatingExpensesCents = expenses.reduce((sum, e) => sum + toCents(e.amount), 0);
-  const wastageCostCents = wastages.reduce((sum, w) => sum + toCents(w.costImpact), 0);
+  const wastageCostCents = wastages.reduce((sum, w) => sum + toCents(w.estimatedCost), 0);
   const { totalFoodCostCents } = calculateFoodCostFromItems(flatItems);
 
   const pnl = calculateProfitAndLoss({
@@ -174,19 +173,19 @@ async function getAnalyticsDashboard(query = {}) {
     allMenuItems,
   ] = await Promise.all([
     prisma.order.findMany({
-      where: { deletedAt: null, status: { not: 'CANCELLED' }, createdAt: { gte: dailyRange.start, lte: dailyRange.end } },
+      where: { status: { not: 'CANCELLED' }, createdAt: { gte: dailyRange.start, lte: dailyRange.end } },
       select: { totalAmount: true },
     }),
     prisma.order.findMany({
-      where: { deletedAt: null, status: { not: 'CANCELLED' }, createdAt: { gte: weeklyRange.start, lte: weeklyRange.end } },
+      where: { status: { not: 'CANCELLED' }, createdAt: { gte: weeklyRange.start, lte: weeklyRange.end } },
       select: { totalAmount: true },
     }),
     prisma.order.findMany({
-      where: { deletedAt: null, status: { not: 'CANCELLED' }, createdAt: { gte: monthlyRange.start, lte: monthlyRange.end } },
+      where: { status: { not: 'CANCELLED' }, createdAt: { gte: monthlyRange.start, lte: monthlyRange.end } },
       select: { totalAmount: true },
     }),
     prisma.order.findMany({
-      where: { deletedAt: null, status: { not: 'CANCELLED' }, createdAt: { gte: yearlyRange.start, lte: yearlyRange.end } },
+      where: { status: { not: 'CANCELLED' }, createdAt: { gte: yearlyRange.start, lte: yearlyRange.end } },
       select: { totalAmount: true },
     }),
     computeFinancialSnapshot(activeRange.start, activeRange.end),
@@ -239,7 +238,7 @@ async function getAnalyticsDashboard(query = {}) {
 
       const entry = itemPerfMap.get(item.menuItemId) || {
         menuItemId: item.menuItemId,
-        name: item.itemName,
+        name: item.itemNameSnapshot,
         category: catName,
         quantitySold: 0,
         revenueCents: 0,
@@ -315,7 +314,7 @@ async function getAnalyticsDashboard(query = {}) {
   // Inventory valuation
   const validStocks = stocks
     .filter((s) => s.ingredient && !s.ingredient.deletedAt)
-    .map((s) => ({ quantity: Number(s.quantity), unitCost: s.ingredient.unitCost }));
+    .map((s) => ({ quantity: Number(s.quantityAvailable), unitCost: s.ingredient.unitCost }));
   const inventoryValuation = calculateInventoryValuation(validStocks);
 
   const revenueTrend = Array.from(trendMap.values())
@@ -384,7 +383,7 @@ async function generateReport(type, query = {}) {
         { key: 'netTotal', label: 'Total Sales (LKR)' },
       ];
       const orders = await prisma.order.findMany({
-        where: { deletedAt: null, status: { not: 'CANCELLED' }, createdAt: { gte: range.start, lte: range.end } },
+        where: { status: { not: 'CANCELLED' }, createdAt: { gte: range.start, lte: range.end } },
         orderBy: { createdAt: 'desc' },
       });
       const dayMap = new Map();
@@ -439,7 +438,7 @@ async function generateReport(type, query = {}) {
         { key: 'totalAmount', label: 'Total (LKR)' },
       ];
       const orders = await prisma.order.findMany({
-        where: { deletedAt: null, createdAt: { gte: range.start, lte: range.end } },
+        where: { createdAt: { gte: range.start, lte: range.end } },
         include: {
           table: { select: { tableNumber: true } },
           waiter: { select: { email: true, employee: { select: { fullName: true } } } },
@@ -550,7 +549,7 @@ async function generateReport(type, query = {}) {
       const orderItems = await prisma.orderItem.findMany({
         where: {
           status: { not: 'CANCELLED' },
-          order: { deletedAt: null, status: { not: 'CANCELLED' }, createdAt: { gte: range.start, lte: range.end } },
+          order: { status: { not: 'CANCELLED' }, createdAt: { gte: range.start, lte: range.end } },
         },
         include: {
           menuItem: { select: { category: { select: { name: true } }, recipe: { select: { estimatedCost: true } } } },
@@ -558,8 +557,8 @@ async function generateReport(type, query = {}) {
       });
       const map = new Map();
       for (const it of orderItems) {
-        const cur = map.get(it.itemName) || {
-          itemName: it.itemName,
+        const cur = map.get(it.itemNameSnapshot) || {
+          itemName: it.itemNameSnapshot,
           category: it.menuItem?.category?.name || 'Uncategorized',
           quantitySold: 0,
           revCents: 0,
@@ -568,7 +567,7 @@ async function generateReport(type, query = {}) {
         cur.quantitySold += it.quantity;
         cur.revCents += toCents(it.lineTotal);
         cur.costCents += Math.round(it.quantity * toCents(it.menuItem?.recipe?.estimatedCost || 0));
-        map.set(it.itemName, cur);
+        map.set(it.itemNameSnapshot, cur);
       }
       rows = Array.from(map.values()).map((r) => {
         const profitCents = r.revCents - r.costCents;
@@ -643,7 +642,7 @@ async function generateReport(type, query = {}) {
       });
       let totalValCents = 0;
       rows = ingredients.map((ing) => {
-        const qty = ing.stocks.reduce((s, st) => s + Number(st.quantity), 0);
+        const qty = ing.stocks.reduce((s, st) => s + Number(st.quantityAvailable), 0);
         const valCents = Math.round(qty * toCents(ing.unitCost));
         totalValCents += valCents;
         return {
@@ -672,8 +671,7 @@ async function generateReport(type, query = {}) {
         { key: 'ingredient', label: 'Ingredient' },
         { key: 'type', label: 'Movement Type' },
         { key: 'quantityChange', label: 'Qty Change' },
-        { key: 'previousQty', label: 'Before' },
-        { key: 'newQty', label: 'After' },
+        { key: 'balanceAfter', label: 'Balance After' },
         { key: 'referenceType', label: 'Reference' },
         { key: 'actor', label: 'Recorded By' },
       ];
@@ -681,7 +679,7 @@ async function generateReport(type, query = {}) {
         where: { createdAt: { gte: range.start, lte: range.end } },
         include: {
           ingredient: { select: { name: true, unit: true } },
-          actor: { select: { email: true, employee: { select: { fullName: true } } } },
+          createdBy: { select: { email: true, employee: { select: { fullName: true } } } },
         },
         orderBy: { createdAt: 'desc' },
       });
@@ -690,10 +688,9 @@ async function generateReport(type, query = {}) {
         ingredient: `${m.ingredient?.name || '-'} (${m.ingredient?.unit || ''})`,
         type: m.type,
         quantityChange: Number(m.quantityChange),
-        previousQty: Number(m.previousQty),
-        newQty: Number(m.newQty),
+        balanceAfter: Number(m.balanceAfter),
         referenceType: m.referenceType || '-',
-        actor: m.actor?.employee?.fullName || m.actor?.email || 'System',
+        actor: m.createdBy?.employee?.fullName || m.createdBy?.email || 'System',
       }));
       summary = { totalMovements: rows.length };
       break;
@@ -711,9 +708,9 @@ async function generateReport(type, query = {}) {
         { key: 'paidAmount', label: 'Paid (LKR)' },
       ];
       const pos = await prisma.purchaseOrder.findMany({
-        where: { deletedAt: null, orderDate: { gte: range.start, lte: range.end } },
+        where: { createdAt: { gte: range.start, lte: range.end } },
         include: { supplier: { select: { name: true } } },
-        orderBy: { orderDate: 'desc' },
+        orderBy: { createdAt: 'desc' },
       });
       let totalCents = 0;
       let paidCents = 0;
@@ -723,7 +720,7 @@ async function generateReport(type, query = {}) {
         return {
           poNumber: po.poNumber,
           supplier: po.supplier?.name || '-',
-          orderDate: po.orderDate.toISOString().slice(0, 10),
+          orderDate: po.createdAt.toISOString().slice(0, 10),
           status: po.status,
           paymentStatus: po.paymentStatus,
           totalAmount: Number(po.totalAmount),
@@ -787,24 +784,24 @@ async function generateReport(type, query = {}) {
         { key: 'costImpact', label: 'Cost Impact (LKR)' },
       ];
       const wastages = await prisma.wastage.findMany({
-        where: { createdAt: { gte: range.start, lte: range.end } },
+        where: { recordedAt: { gte: range.start, lte: range.end } },
         include: {
           ingredient: { select: { name: true, unit: true } },
           recordedBy: { select: { email: true, employee: { select: { fullName: true } } } },
         },
-        orderBy: { createdAt: 'desc' },
+        orderBy: { recordedAt: 'desc' },
       });
       let costCents = 0;
       rows = wastages.map((w) => {
-        costCents += toCents(w.costImpact);
+        costCents += toCents(w.estimatedCost);
         return {
-          date: toColomboDateKey(w.createdAt),
+          date: toColomboDateKey(w.recordedAt),
           ingredient: w.ingredient?.name || '-',
           quantity: Number(w.quantity),
           unit: w.ingredient?.unit || '',
           reason: w.reason,
           recordedBy: w.recordedBy?.employee?.fullName || w.recordedBy?.email || '-',
-          costImpact: Number(w.costImpact),
+          costImpact: Number(w.estimatedCost),
         };
       });
       summary = { totalEntries: rows.length, totalWastageCost: centsToNumber(costCents) };

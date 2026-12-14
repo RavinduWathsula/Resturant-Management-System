@@ -52,19 +52,20 @@ async function createLowStockAlertInTx(tx, { ingredient, newBalance }) {
 
   const targetRoles = await tx.role.findMany({
     where: { name: { in: ['Owner', 'Restaurant Manager', 'Inventory Manager'] } },
-    select: { id: true },
+    select: { id: true, name: true },
   });
 
   for (const role of targetRoles) {
-    await tx.notification.create({
+    const notif = await tx.notification.create({
       data: {
         roleId: role.id,
-        type: 'LOW_STOCK',
+        type: 'LOW_INVENTORY',
         title: `Low Stock Alert: ${ingredient.name}`,
         message: `${ingredient.name} is at ${Number(newBalance).toFixed(3)} ${ingredient.unit} (reorder level: ${Number(ingredient.reorderLevel)} ${ingredient.unit}).`,
         linkUrl: '/inventory',
       },
     });
+    emitToRoom(`role:${role.name.toLowerCase()}`, 'notification:new', notif);
   }
 
   return {

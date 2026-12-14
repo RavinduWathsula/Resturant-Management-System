@@ -30,6 +30,7 @@ import { PurchasesPage } from '../pages/purchases/PurchasesPage';
 import { AttendancePage } from '../pages/attendance/AttendancePage';
 import { ExpensesPage } from '../pages/expenses/ExpensesPage';
 import { ReportsPage } from '../pages/reports/ReportsPage';
+import { NotificationsPage } from '../pages/notifications/NotificationsPage';
 
 function RoleHomeRedirect() {
   const { defaultRoute } = useAuth();
@@ -105,6 +106,14 @@ export function AppRoutes() {
             }
           />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute permission="notifications.view">
+                <NotificationsPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route path="/unauthorized" element={<UnauthorizedPage />} />
 

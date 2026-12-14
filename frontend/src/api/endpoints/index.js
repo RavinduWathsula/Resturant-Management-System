@@ -196,11 +196,21 @@ export const reportsApi = {
     api.get(`/reports/${type}/export`, { params, responseType: 'blob' }).then((r) => r.data),
 };
 
+export const notificationsApi = {
+  list: (params) => api.get('/notifications', { params }).then((r) => r.data),
+  markRead: (id) => api.patch(`/notifications/${id}/read`).then((r) => r.data),
+  markAllRead: () => api.patch('/notifications/read-all').then((r) => r.data),
+  announce: (payload) => api.post('/notifications/announce', payload).then((r) => r.data),
+};
+
 export const settingsApi = {
   get: () => api.get('/settings').then((r) => r.data),
   update: (payload) => api.put('/settings', payload).then((r) => r.data),
+  getPreferences: () => api.get('/settings/preferences').then((r) => r.data),
+  updatePreferences: (payload) => api.put('/settings/preferences', payload).then((r) => r.data),
 };
 
 export const auditApi = {
   list: (params) => api.get('/audit-logs', { params }).then((r) => r.data),
+  exportCsv: (params) => api.get('/audit-logs/export', { params, responseType: 'blob' }).then((r) => r.data),
 };

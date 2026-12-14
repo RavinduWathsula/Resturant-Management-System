@@ -16,4 +16,14 @@ const updateSettings = asyncHandler(async (req, res) => {
   return sendSuccess(res, { message: 'Restaurant settings updated successfully', data: settings });
 });
 
-module.exports = { getSettings, updateSettings };
+const getPreferences = asyncHandler(async (req, res) => {
+  const prefs = await settingsService.getUserPreferences(req.user.id);
+  return sendSuccess(res, { data: prefs });
+});
+
+const updatePreferences = asyncHandler(async (req, res) => {
+  const prefs = await settingsService.updateUserPreferences(req.user.id, req.body);
+  return sendSuccess(res, { message: 'User preferences saved.', data: prefs });
+});
+
+module.exports = { getSettings, updateSettings, getPreferences, updatePreferences };

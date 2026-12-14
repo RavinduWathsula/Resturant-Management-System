@@ -19,28 +19,13 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
 import { useToast } from '../../context/ToastContext';
 import { getNavigationForRole, ROUTE_BREADCRUMBS } from '../../config/navigation';
+import { notificationsApi } from '../../api/endpoints';
+import { formatDateTime } from '../../utils/formatters';
 import { Badge, Dropdown } from '../ui';
-
-const INITIAL_NOTIFICATIONS = [
-  {
-    id: 1,
-    title: 'RBAC & Audit Security Active',
-    message: 'All protected routes verify permissions on both client and server.',
-    time: 'Just now',
-    unread: true,
-  },
-  {
-    id: 2,
-    title: 'Colombo Flagship Branch Ready',
-    message: 'Timezone set to Asia/Colombo and currency formatted in LKR (Rs.).',
-    time: 'Today',
-    unread: true,
-  },
-];
 
 export function AppShell() {
   const { user, logout, hasPermission, defaultRoute } = useAuth();
-  const { connected } = useSocket();
+  const { socket, connected } = useSocket();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -48,8 +33,37 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const notifRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    notificationsApi
+      .list({ limit: 15 })
+      .then((res) => {
+        if (!active) return;
+        setNotifications(res.data?.items || []);
+        setUnreadCount(res.data?.unreadCount || 0);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const onNewNotif = (notif) => {
+      setNotifications((prev) => [notif, ...prev].slice(0, 20));
+      setUnreadCount((c) => c + 1);
+      toast.info(notif.title);
+    };
+    socket.on('notification:new', onNewNotif);
+    return () => {
+      socket.off('notification:new', onNewNotif);
+    };
+  }, [socket, toast]);
 
   useEffect(() => {
     const onOutside = (e) => {
@@ -61,10 +75,26 @@ export function AppShell() {
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
 
-  const unreadCount = notifications.filter((n) => n.unread).length;
+  const markOneRead = async (notif) => {
+    if (!notif.isRead) {
+      try {
+        await notificationsApi.markRead(notif.id);
+        setNotifications((prev) => prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)));
+        setUnreadCount((c) => Math.max(0, c - 1));
+      } catch {}
+    }
+    if (notif.linkUrl) {
+      setNotifOpen(false);
+      navigate(notif.linkUrl);
+    }
+  };
 
-  const markAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+  const markAllRead = async () => {
+    try {
+      await notificationsApi.markAllRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setUnreadCount(0);
+    } catch {}
   };
 
   const handleLogout = async () => {
@@ -278,18 +308,39 @@ export function AppShell() {
                     )}
                   </div>
                   <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
-                    {notifications.map((n) => (
-                      <div
-                        key={n.id}
-                        className={`px-4 py-3 text-xs ${n.unread ? 'bg-brand-50/30' : 'bg-white'}`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="font-semibold text-slate-900">{n.title}</p>
-                          <span className="text-[10px] text-slate-400 shrink-0">{n.time}</span>
-                        </div>
-                        <p className="text-slate-600 mt-1 leading-relaxed">{n.message}</p>
-                      </div>
-                    ))}
+                    {notifications.length === 0 ? (
+                      <p className="px-4 py-6 text-center text-xs text-slate-400">
+                        You are all caught up.
+                      </p>
+                    ) : (
+                      notifications.map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => markOneRead(n)}
+                          className={`w-full text-left px-4 py-3 text-xs transition hover:bg-slate-50 ${
+                            !n.isRead ? 'bg-brand-50/40' : 'bg-white'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="font-semibold text-slate-900 truncate">{n.title}</p>
+                            <span className="text-[10px] text-slate-400 shrink-0">
+                              {formatDateTime(n.createdAt)}
+                            </span>
+                          </div>
+                          <p className="text-slate-600 mt-1 leading-relaxed line-clamp-2">{n.message}</p>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                  <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-2 text-center">
+                    <Link
+                      to="/notifications"
+                      onClick={() => setNotifOpen(false)}
+                      className="text-[11px] font-semibold text-brand-600 hover:underline"
+                    >
+                      View all notification history
+                    </Link>
                   </div>
                 </div>
               )}

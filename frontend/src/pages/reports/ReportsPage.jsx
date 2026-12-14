@@ -27,9 +27,10 @@ import { reportsApi } from '../../api/endpoints';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { formatCurrency as formatLkr } from '../../utils/formatters';
+import { DESIGN_TOKENS } from '../../styles/tokens';
 import { Badge, Button, Card, EmptyState, Input, LoadingSkeleton, PageHeader } from '../../components/ui';
 
-const CHART_COLORS = ['#0f766e', '#2563eb', '#d97706', '#7c3aed', '#e11d48', '#059669', '#0284c7', '#ea580c'];
+const CHART_COLORS = DESIGN_TOKENS.colors.chartPalette;
 
 const REPORT_CATALOG = [
   { key: 'sales', label: 'Sales Report', financial: true },
@@ -338,8 +339,23 @@ export function ReportsPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                         <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} />
-                        <Tooltip formatter={(v) => formatLkr(v)} />
-                        <Area type="monotone" dataKey="revenue" stroke="#0f766e" fill="#ccfbf1" strokeWidth={2} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: '#ffffff',
+                            borderRadius: '12px',
+                            border: '1px solid #e2e8f0',
+                            boxShadow: '0 8px 24px -4px rgb(15 23 42 / 0.12)',
+                            fontSize: '12px',
+                          }}
+                          formatter={(v) => formatLkr(v)}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="revenue"
+                          stroke={DESIGN_TOKENS.colors.brand}
+                          fill="#ffedd5"
+                          strokeWidth={2.2}
+                        />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>

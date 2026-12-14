@@ -39,9 +39,11 @@ export function AreaTrendChart({
           <Tooltip
             contentStyle={{
               backgroundColor: '#ffffff',
-              borderRadius: '10px',
+              borderRadius: '12px',
               border: '1px solid #e2e8f0',
+              boxShadow: '0 8px 24px -4px rgb(15 23 42 / 0.12)',
               fontSize: '12px',
+              fontVariantNumeric: 'tabular-nums',
             }}
             formatter={(val) => [`${valuePrefix}${Number(val).toLocaleString('en-LK')}`, 'Revenue']}
           />
@@ -76,8 +78,9 @@ export function BarMetricChart({
           <Tooltip
             contentStyle={{
               backgroundColor: '#ffffff',
-              borderRadius: '10px',
+              borderRadius: '12px',
               border: '1px solid #e2e8f0',
+              boxShadow: '0 8px 24px -4px rgb(15 23 42 / 0.12)',
               fontSize: '12px',
             }}
           />
@@ -111,8 +114,9 @@ export function DonutBreakdownChart({ data = [], height = 240 }) {
           <Tooltip
             contentStyle={{
               backgroundColor: '#ffffff',
-              borderRadius: '10px',
+              borderRadius: '12px',
               border: '1px solid #e2e8f0',
+              boxShadow: '0 8px 24px -4px rgb(15 23 42 / 0.12)',
               fontSize: '12px',
             }}
           />

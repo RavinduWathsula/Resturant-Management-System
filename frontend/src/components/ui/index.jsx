@@ -16,26 +16,31 @@ export function Button({
   ...props
 }) {
   const variants = {
-    primary: 'bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-500 shadow-sm',
-    secondary: 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus:ring-slate-400',
-    success: 'bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500 shadow-sm',
-    danger: 'bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500 shadow-sm',
-    outline: 'bg-transparent text-brand-700 border border-brand-300 hover:bg-brand-50 focus:ring-brand-500',
+    primary:
+      'bg-brand-600 text-white hover:bg-brand-700 active:scale-[0.985] focus-visible:ring-brand-500 shadow-xs border border-brand-600/80',
+    secondary:
+      'bg-white text-slate-700 border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.985] focus-visible:ring-slate-400 shadow-xs',
+    success:
+      'bg-emerald-600 text-white hover:bg-emerald-700 active:scale-[0.985] focus-visible:ring-emerald-500 shadow-xs',
+    danger:
+      'bg-rose-600 text-white hover:bg-rose-700 active:scale-[0.985] focus-visible:ring-rose-500 shadow-xs',
+    outline:
+      'bg-transparent text-brand-700 border border-brand-300 hover:bg-brand-50 active:scale-[0.985] focus-visible:ring-brand-500',
     ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   };
 
   const sizes = {
-    xs: 'px-2.5 py-1 text-xs',
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-5 py-2.5 text-sm',
+    xs: 'px-2.5 py-1 text-xs rounded-lg',
+    sm: 'px-3 py-1.5 text-xs rounded-lg',
+    md: 'px-4 py-2 text-sm rounded-xl',
+    lg: 'px-5 py-2.5 text-sm rounded-xl',
   };
 
   return (
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {loading && (
@@ -86,16 +91,30 @@ const STATUS_VARIANT_MAP = {
   TERMINATED: 'neutral',
 };
 
+const STATUS_DOT_MAP = {
+  neutral: 'bg-slate-400',
+  success: 'bg-emerald-500',
+  warning: 'bg-amber-500',
+  danger: 'bg-rose-500',
+  info: 'bg-blue-500',
+  brand: 'bg-brand-500',
+};
+
 export function StatusBadge({ status, label }) {
   const normalized = String(status || '').toUpperCase();
   const variant = STATUS_VARIANT_MAP[normalized] || 'neutral';
   const text = label || normalized.replace(/_/g, ' ');
-  return <Badge variant={variant}>{text}</Badge>;
+  return (
+    <Badge variant={variant} className="gap-1.5">
+      <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT_MAP[variant]}`} aria-hidden="true" />
+      {text}
+    </Badge>
+  );
 }
 
 export function Card({ children, className = '' }) {
   return (
-    <div className={`bg-white rounded-xl border border-slate-200/80 shadow-sm ${className}`}>
+    <div className={`bg-white rounded-2xl border border-slate-200/80 shadow-card ${className}`}>
       {children}
     </div>
   );
@@ -105,7 +124,7 @@ export function CardHeader({ title, subtitle, action = null }) {
   return (
     <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-100">
       <div>
-        <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+        <h3 className="text-sm font-semibold text-slate-900 tracking-tight">{title}</h3>
         {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
@@ -115,21 +134,21 @@ export function CardHeader({ title, subtitle, action = null }) {
 
 export function StatCard({ title, value, subtitle, icon: Icon, accent = 'brand', trend = null }) {
   const accents = {
-    brand: 'bg-brand-50 text-brand-600',
-    emerald: 'bg-emerald-50 text-emerald-600',
-    blue: 'bg-blue-50 text-blue-600',
-    amber: 'bg-amber-50 text-amber-600',
-    rose: 'bg-rose-50 text-rose-600',
+    brand: 'bg-brand-50 text-brand-600 ring-1 ring-brand-100',
+    emerald: 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100',
+    blue: 'bg-blue-50 text-blue-600 ring-1 ring-blue-100',
+    amber: 'bg-amber-50 text-amber-600 ring-1 ring-amber-100',
+    rose: 'bg-rose-50 text-rose-600 ring-1 ring-rose-100',
   };
 
   return (
-    <Card className="p-5 hover:border-slate-300/90 transition-colors">
+    <Card className="p-5 hover:shadow-card-hover hover:border-slate-300/80 transition-all duration-150">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">
             {title}
           </p>
-          <p className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight">{value}</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1.5 tracking-tight tabular-nums">{value}</p>
           <div className="flex items-center gap-2 mt-1.5">
             {trend !== null && (
               <span
@@ -164,13 +183,18 @@ export function Input({ label, error, hint, className = '', ...props }) {
         </label>
       )}
       <input
-        className={`w-full rounded-lg border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition disabled:bg-slate-50 disabled:text-slate-500 ${
-          error ? 'border-rose-400 bg-rose-50/30' : 'border-slate-300 bg-white'
+        aria-invalid={error ? 'true' : undefined}
+        className={`w-full rounded-xl border px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition disabled:bg-slate-50 disabled:text-slate-500 disabled:hover:border-slate-200 ${
+          error ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200/90 bg-white'
         } ${className}`}
         {...props}
       />
       {hint && !error && <p className="text-[11px] text-slate-500">{hint}</p>}
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-rose-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -185,8 +209,9 @@ export function Select({ label, error, hint, children, className = '', ...props 
         </label>
       )}
       <select
-        className={`w-full rounded-lg border px-3 py-2 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition disabled:bg-slate-50 ${
-          error ? 'border-rose-400' : 'border-slate-300'
+        aria-invalid={error ? 'true' : undefined}
+        className={`w-full rounded-xl border px-3 py-2 text-sm text-slate-900 bg-white hover:border-slate-400 focus:outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 transition disabled:bg-slate-50 ${
+          error ? 'border-rose-400' : 'border-slate-200/90'
         } ${className}`}
         {...props}
       >
@@ -296,16 +321,19 @@ export function Modal({ open, onClose, title, description, children, maxWidth = 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`bg-white rounded-2xl shadow-xl border border-slate-200 w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden animate-rms-fade`}
+        className={`bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden animate-rms-fade`}
       >
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-200">
+        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+            <h3 className="text-base font-bold text-slate-900 tracking-tight">{title}</h3>
             {description && <p className="text-xs text-slate-500 mt-0.5">{description}</p>}
           </div>
           <button

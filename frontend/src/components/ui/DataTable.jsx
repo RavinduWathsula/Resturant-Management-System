@@ -32,7 +32,7 @@ export function DataTable({
     <div className="overflow-x-auto">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <tr className="border-b border-slate-200/90 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             {columns.map((col) => (
               <th
                 key={col.key}
@@ -89,7 +89,7 @@ export function Pagination({ page = 1, totalPages = 1, total = 0, limit = 20, on
   const end = Math.min(page * limit, total);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 bg-slate-50/40 text-xs text-slate-600">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-slate-100 bg-slate-50/40 text-xs text-slate-600">
       <p>
         Showing <span className="font-semibold text-slate-900">{start}</span> to{' '}
         <span className="font-semibold text-slate-900">{end}</span> of{' '}

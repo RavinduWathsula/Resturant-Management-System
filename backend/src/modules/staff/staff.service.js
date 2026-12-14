@@ -60,8 +60,75 @@ async function listDepartments() {
   return prisma.department.findMany({
     where: { isActive: true, deletedAt: null },
     orderBy: { name: 'asc' },
-    select: { id: true, name: true, description: true },
+    include: { _count: { select: { employees: { where: { deletedAt: null } } } } },
   });
+}
+
+async function createDepartment({ name, description, actorId, req }) {
+  const dept = await prisma.department.create({
+    data: { name, description: description || null },
+  });
+  await recordAuditLog({
+    userId: actorId,
+    action: 'CREATE_DEPARTMENT',
+    module: 'Staff',
+    entityType: 'Department',
+    entityId: dept.id,
+    newValues: { name },
+    req,
+  });
+  return dept;
+}
+
+async function listEmployeeDocuments(userId) {
+  const emp = await prisma.employee.findUnique({ where: { userId } });
+  if (!emp) throw new ApiError(404, 'Employee not found');
+  return prisma.employeeDocument.findMany({
+    where: { employeeId: emp.id, deletedAt: null },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+async function uploadEmployeeDocument({ userId, title, documentType, dataUrl, actorId, req }) {
+  const emp = await prisma.employee.findUnique({ where: { userId } });
+  if (!emp) throw new ApiError(404, 'Employee not found');
+
+  const match = String(dataUrl || '').match(/^data:(application\/pdf|image\/(png|jpeg|jpg|webp));base64,(.+)$/);
+  if (!match) {
+    throw new ApiError(400, 'Only PDF, PNG, JPG, or WEBP documents are supported');
+  }
+  const buffer = Buffer.from(match[3], 'base64');
+  if (buffer.length > 4 * 1024 * 1024) {
+    throw new ApiError(400, 'Document must be 4MB or smaller');
+  }
+
+  const ext = match[1] === 'application/pdf' ? 'pdf' : match[2] === 'jpeg' ? 'jpg' : match[2];
+  const dir = path.join(__dirname, '..', '..', '..', 'uploads', 'documents');
+  fs.mkdirSync(dir, { recursive: true });
+  const filename = `doc-${emp.id}-${Date.now()}.${ext}`;
+  fs.writeFileSync(path.join(dir, filename), buffer);
+
+  const doc = await prisma.employeeDocument.create({
+    data: {
+      employeeId: emp.id,
+      title,
+      documentType,
+      fileUrl: `/uploads/documents/${filename}`,
+      uploadedById: actorId,
+    },
+  });
+
+  await recordAuditLog({
+    userId: actorId,
+    action: 'UPLOAD_HR_DOCUMENT',
+    module: 'Staff',
+    entityType: 'EmployeeDocument',
+    entityId: doc.id,
+    newValues: { employeeId: emp.id, title, documentType },
+    req,
+  });
+
+  return doc;
 }
 
 async function listStaff({
@@ -362,6 +429,9 @@ async function uploadAvatar({ id, dataUrl, actorId, canViewSalary = false, req }
 module.exports = {
   formatStaff,
   listDepartments,
+  createDepartment,
+  listEmployeeDocuments,
+  uploadEmployeeDocument,
   listStaff,
   getStaffById,
   createStaff,

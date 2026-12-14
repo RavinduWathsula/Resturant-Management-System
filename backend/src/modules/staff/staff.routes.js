@@ -15,6 +15,9 @@ const router = express.Router();
 router.use(authenticate);
 
 router.get('/departments', requirePermission('staff.view'), staffController.listDepartments);
+router.post('/departments', requirePermission('staff.manage'), staffController.createDepartment);
+router.get('/:id/documents', requirePermission('staff.manage'), staffController.listEmployeeDocuments);
+router.post('/:id/documents', requirePermission('staff.manage'), staffController.uploadEmployeeDocument);
 router.get('/', requirePermission('staff.view'), staffController.listStaff);
 router.get('/:id', requirePermission('staff.view'), staffController.getStaffById);
 router.post(

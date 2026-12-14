@@ -93,8 +93,38 @@ const uploadAvatar = asyncHandler(async (req, res) => {
   return sendSuccess(res, { message: 'Profile image uploaded successfully', data: staff });
 });
 
+const createDepartment = asyncHandler(async (req, res) => {
+  const data = await staffService.createDepartment({
+    name: req.body.name,
+    description: req.body.description,
+    actorId: req.user.id,
+    req,
+  });
+  return sendSuccess(res, { statusCode: 201, message: 'Department created', data });
+});
+
+const listEmployeeDocuments = asyncHandler(async (req, res) => {
+  const data = await staffService.listEmployeeDocuments(Number(req.params.id));
+  return sendSuccess(res, { data });
+});
+
+const uploadEmployeeDocument = asyncHandler(async (req, res) => {
+  const data = await staffService.uploadEmployeeDocument({
+    userId: Number(req.params.id),
+    title: req.body.title,
+    documentType: req.body.documentType,
+    dataUrl: req.body.dataUrl,
+    actorId: req.user.id,
+    req,
+  });
+  return sendSuccess(res, { statusCode: 201, message: 'HR document uploaded', data });
+});
+
 module.exports = {
   listDepartments,
+  createDepartment,
+  listEmployeeDocuments,
+  uploadEmployeeDocument,
   listStaff,
   getStaffById,
   createStaff,

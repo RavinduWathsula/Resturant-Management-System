@@ -360,19 +360,25 @@ model Employee {
   address          String?         @db.VarChar(255)
   hireDate         DateTime        @default(now()) @map("hire_date") @db.Date
   salary           Decimal         @default(0) @db.Decimal(14, 2)
-  employmentType   EmploymentType  @default(FULL_TIME) @map("employment_type")
-  status           EmployeeStatus  @default(ACTIVE)
-  emergencyContact String?         @map("emergency_contact") @db.VarChar(120)
-  createdAt        DateTime        @default(now()) @map("created_at")
-  updatedAt        DateTime        @updatedAt @map("updated_at")
-  deletedAt        DateTime?       @map("deleted_at")
+  employmentType     EmploymentType  @default(FULL_TIME) @map("employment_type")
+  status             EmployeeStatus  @default(ACTIVE)
+  emergencyContact   String?         @map("emergency_contact") @db.VarChar(120)
+  annualLeaveBalance Int             @default(14) @map("annual_leave_balance")
+  sickLeaveBalance   Int             @default(7) @map("sick_leave_balance")
+  casualLeaveBalance Int             @default(7) @map("casual_leave_balance")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+  deletedAt          DateTime?       @map("deleted_at")
 
-  user             User            @relation(fields: [userId], references: [id], onDelete: Restrict)
-  branch           Branch?         @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  department       Department?     @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  employeeShifts   EmployeeShift[]
-  attendances      Attendance[]
-  leaveRequests    LeaveRequest[]
+  user                  User                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  branch                Branch?                @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  department            Department?            @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  employeeShifts        EmployeeShift[]
+  attendances           Attendance[]
+  leaveRequests         LeaveRequest[]
+  attendanceCorrections AttendanceCorrection[]
+  shiftChangeRequests   ShiftChangeRequest[]
+  documents             EmployeeDocument[]
 
   @@index([branchId, status])
   @@index([departmentId])
@@ -1066,17 +1072,19 @@ model GoodsReceipt {
 // ============================================================================
 
 model Shift {
-  id             Int             @id @default(autoincrement())
-  branchId       Int?            @map("branch_id")
-  name           String          @db.VarChar(80)
-  startTime      String          @map("start_time") @db.VarChar(10)
-  endTime        String          @map("end_time") @db.VarChar(10)
-  isActive       Boolean         @default(true) @map("is_active")
-  createdAt      DateTime        @default(now()) @map("created_at")
-  updatedAt      DateTime        @updatedAt @map("updated_at")
+  id                  Int                  @id @default(autoincrement())
+  branchId            Int?                 @map("branch_id")
+  name                String               @db.VarChar(80)
+  shiftType           String               @default("CUSTOM") @map("shift_type") @db.VarChar(20)
+  startTime           String               @map("start_time") @db.VarChar(10)
+  endTime             String               @map("end_time") @db.VarChar(10)
+  isActive            Boolean              @default(true) @map("is_active")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
 
-  branch         Branch?         @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  employeeShifts EmployeeShift[]
+  branch              Branch?              @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  employeeShifts      EmployeeShift[]
+  shiftChangeRequests ShiftChangeRequest[]
 
   @@unique([branchId, name])
   @@map("shifts")
@@ -1102,23 +1110,81 @@ model EmployeeShift {
 }
 
 model Attendance {
-  id              Int              @id @default(autoincrement())
-  employeeId      Int              @map("employee_id")
-  employeeShiftId Int?             @map("employee_shift_id")
-  attendanceDate  DateTime         @map("attendance_date") @db.Date
-  clockIn         DateTime         @map("clock_in")
-  clockOut        DateTime?        @map("clock_out")
-  workedMinutes   Int?             @map("worked_minutes")
-  status          AttendanceStatus @default(PRESENT)
-  notes           String?          @db.VarChar(255)
-  createdAt       DateTime         @default(now()) @map("created_at")
-  updatedAt       DateTime         @updatedAt @map("updated_at")
+  id                    Int                    @id @default(autoincrement())
+  employeeId            Int                    @map("employee_id")
+  employeeShiftId       Int?                   @map("employee_shift_id")
+  attendanceDate        DateTime               @map("attendance_date") @db.Date
+  clockIn               DateTime               @map("clock_in")
+  clockOut              DateTime?              @map("clock_out")
+  workedMinutes         Int?                   @map("worked_minutes")
+  lateMinutes           Int                    @default(0) @map("late_minutes")
+  earlyDepartureMinutes Int                    @default(0) @map("early_departure_minutes")
+  overtimeMinutes       Int                    @default(0) @map("overtime_minutes")
+  status                AttendanceStatus       @default(PRESENT)
+  notes                 String?                @db.VarChar(255)
+  createdAt             DateTime               @default(now()) @map("created_at")
+  updatedAt             DateTime               @updatedAt @map("updated_at")
 
-  employee        Employee         @relation(fields: [employeeId], references: [id], onDelete: Restrict)
-  employeeShift   EmployeeShift?   @relation(fields: [employeeShiftId], references: [id], onDelete: Restrict)
+  employee              Employee               @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  employeeShift         EmployeeShift?         @relation(fields: [employeeShiftId], references: [id], onDelete: Restrict)
+  corrections           AttendanceCorrection[]
 
   @@index([employeeId, attendanceDate])
   @@map("attendance")
+}
+
+model AttendanceCorrection {
+  id                Int         @id @default(autoincrement())
+  attendanceId      Int         @map("attendance_id")
+  employeeId        Int         @map("employee_id")
+  requestedClockIn  DateTime?   @map("requested_clock_in")
+  requestedClockOut DateTime?   @map("requested_clock_out")
+  reason            String      @db.VarChar(255)
+  status            LeaveStatus @default(PENDING)
+  reviewedById      Int?        @map("reviewed_by_id")
+  reviewedAt        DateTime?   @map("reviewed_at")
+  createdAt         DateTime    @default(now()) @map("created_at")
+
+  attendance        Attendance  @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+  employee          Employee    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@map("attendance_corrections")
+}
+
+model ShiftChangeRequest {
+  id               Int         @id @default(autoincrement())
+  employeeId       Int         @map("employee_id")
+  employeeShiftId  Int?        @map("employee_shift_id")
+  requestedShiftId Int         @map("requested_shift_id")
+  requestedDate    DateTime    @map("requested_date") @db.Date
+  reason           String      @db.VarChar(255)
+  status           LeaveStatus @default(PENDING)
+  reviewedById     Int?        @map("reviewed_by_id")
+  reviewedAt       DateTime?   @map("reviewed_at")
+  createdAt        DateTime    @default(now()) @map("created_at")
+
+  employee         Employee    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  requestedShift   Shift       @relation(fields: [requestedShiftId], references: [id], onDelete: Restrict)
+
+  @@index([status, requestedDate])
+  @@map("shift_change_requests")
+}
+
+model EmployeeDocument {
+  id           Int       @id @default(autoincrement())
+  employeeId   Int       @map("employee_id")
+  title        String    @db.VarChar(140)
+  documentType String    @map("document_type") @db.VarChar(60)
+  fileUrl      String    @map("file_url") @db.VarChar(500)
+  uploadedById Int?      @map("uploaded_by_id")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  employee     Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId, deletedAt])
+  @@map("employee_documents")
 }
 
 model LeaveRequest {

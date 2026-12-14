@@ -155,6 +155,29 @@ export const purchasesApi = {
   recordPayment: (id, amount) => api.patch(`/purchases/${id}/payment`, { amount }).then((r) => r.data),
 };
 
+export const attendanceApi = {
+  me: () => api.get('/attendance/me').then((r) => r.data),
+  clockIn: (notes = '') => api.post('/attendance/clock-in', { notes }).then((r) => r.data),
+  clockOut: (notes = '') => api.post('/attendance/clock-out', { notes }).then((r) => r.data),
+  list: (params) => api.get('/attendance', { params }).then((r) => r.data),
+  listCorrections: () => api.get('/attendance/corrections').then((r) => r.data),
+  requestCorrection: (payload) => api.post('/attendance/corrections', payload).then((r) => r.data),
+  reviewCorrection: (id, decision) =>
+    api.patch(`/attendance/corrections/${id}/review`, { decision }).then((r) => r.data),
+  listShifts: () => api.get('/attendance/shifts').then((r) => r.data),
+  createShift: (payload) => api.post('/attendance/shifts', payload).then((r) => r.data),
+  listSchedule: (params) => api.get('/attendance/schedule', { params }).then((r) => r.data),
+  assignShift: (payload) => api.post('/attendance/schedule', payload).then((r) => r.data),
+  listShiftChanges: () => api.get('/attendance/shift-changes').then((r) => r.data),
+  requestShiftChange: (payload) => api.post('/attendance/shift-changes', payload).then((r) => r.data),
+  reviewShiftChange: (id, decision) =>
+    api.patch(`/attendance/shift-changes/${id}/review`, { decision }).then((r) => r.data),
+  listLeaves: () => api.get('/attendance/leaves').then((r) => r.data),
+  applyLeave: (payload) => api.post('/attendance/leaves', payload).then((r) => r.data),
+  reviewLeave: (id, decision) =>
+    api.patch(`/attendance/leaves/${id}/review`, { decision }).then((r) => r.data),
+};
+
 export const settingsApi = {
   get: () => api.get('/settings').then((r) => r.data),
   update: (payload) => api.put('/settings', payload).then((r) => r.data),

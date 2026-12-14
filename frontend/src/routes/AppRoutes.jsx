@@ -27,6 +27,7 @@ import { CashSessionsPage } from '../pages/pos/CashSessionsPage';
 import { InventoryPage } from '../pages/inventory/InventoryPage';
 import { SuppliersPage } from '../pages/suppliers/SuppliersPage';
 import { PurchasesPage } from '../pages/purchases/PurchasesPage';
+import { AttendancePage } from '../pages/attendance/AttendancePage';
 import { ModulePreviewPage } from '../pages/common/ModulePreviewPage';
 
 function RoleHomeRedirect() {
@@ -278,8 +279,8 @@ export function AppRoutes() {
           <Route
             path="/attendance"
             element={
-              <ProtectedRoute permission="attendance.view">
-                <ModulePreviewPage title="Attendance, Shifts & Leave" subtitle="Manage staff shift rosters, clock-in/out records, and leave approvals." phase="Phase 12" />
+              <ProtectedRoute permission="attendance.self">
+                <AttendancePage />
               </ProtectedRoute>
             }
           />

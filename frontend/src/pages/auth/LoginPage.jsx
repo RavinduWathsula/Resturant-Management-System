@@ -15,7 +15,7 @@ export function LoginPage() {
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -125,7 +125,7 @@ export function LoginPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-medium text-slate-700">
                   Email or Username
@@ -134,11 +134,14 @@ export function LoginPage() {
                   <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
+                    name="rms_staff_login"
                     required
-                    autoComplete="username"
+                    autoComplete="off"
+                    data-lpignore="true"
+                    data-form-type="other"
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="owner.rms@gmail.com or owner"
+                    placeholder="Enter email or username"
                     className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
@@ -158,8 +161,11 @@ export function LoginPage() {
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="password"
+                    name="rms_staff_pass"
                     required
-                    autoComplete="current-password"
+                    autoComplete="new-password"
+                    data-lpignore="true"
+                    data-form-type="other"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"

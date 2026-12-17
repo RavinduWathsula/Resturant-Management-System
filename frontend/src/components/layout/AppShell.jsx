@@ -232,22 +232,34 @@ export function AppShell() {
         {renderNav(collapsed)}
 
         {/* Sidebar Collapse Toggle (Desktop) */}
-        <div className="hidden lg:flex items-center justify-between px-3 py-3 border-t border-slate-800">
-          {!collapsed && (
-            <span className="text-[11px] text-slate-400 truncate px-2">Colombo Flagship</span>
-          )}
+        <div className="shrink-0 border-t border-slate-800 px-3 py-3">
           <button
             type="button"
-            onClick={() => setCollapsed((c) => !c)}
-            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 mx-auto lg:mx-0"
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={handleLogout}
+            className={`w-full flex items-center ${collapsed ? 'justify-center px-2' : 'gap-3 px-3'} py-2.5 rounded-xl text-[13px] font-medium text-slate-300/90 hover:bg-slate-800/80 hover:text-white transition-colors`}
+            title="Sign out"
           >
-            {collapsed ? (
-              <PanelLeftOpen className="w-4 h-4" />
-            ) : (
-              <PanelLeftClose className="w-4 h-4" />
-            )}
+            <LogOut className="w-4 h-4 shrink-0" />
+            {!collapsed && <span>Sign out</span>}
           </button>
+
+          <div className="hidden lg:flex items-center justify-between pt-2">
+            {!collapsed && (
+              <span className="text-[11px] text-slate-400 truncate px-2">Colombo Flagship</span>
+            )}
+            <button
+              type="button"
+              onClick={() => setCollapsed((c) => !c)}
+              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 mx-auto lg:mx-0"
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="w-4 h-4" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" />
+              )}
+            </button>
+          </div>
         </div>
       </aside>
 

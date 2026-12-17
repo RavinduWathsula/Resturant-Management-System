@@ -142,7 +142,7 @@ export function AppShell() {
   ];
 
   const renderNav = (isCompact = false) => (
-    <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+    <nav className="min-h-0 flex-1 px-3 py-4 space-y-5 overflow-y-auto overscroll-y-contain">
       {navSections.map((section) => (
         <div key={section.label}>
           {!isCompact && (
@@ -200,7 +200,7 @@ export function AppShell() {
       {/* Left Sidebar */}
       <aside
         aria-label="Primary navigation"
-        className={`fixed inset-y-0 left-0 z-50 bg-[#0b1120] text-white flex flex-col border-r border-slate-800/70 transition-all duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 h-screen bg-[#0b1120] text-white flex flex-col border-r border-slate-800/70 transition-all duration-200 lg:sticky lg:top-0 lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0'
         } ${collapsed ? 'lg:w-20' : 'lg:w-64'}`}
       >

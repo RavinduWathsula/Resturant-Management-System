@@ -14,6 +14,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   CheckCheck,
+  Clock3,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSocket } from '../../context/SocketContext';
@@ -36,7 +37,20 @@ export function AppShell() {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifError, setNotifError] = useState('');
+  const [colomboDateTime, setColomboDateTime] = useState(() => new Date());
   const notifRef = useRef(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setColomboDateTime(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const colomboDate = new Intl.DateTimeFormat('en-LK', {
+    timeZone: 'Asia/Colombo', month: 'short', day: '2-digit', year: 'numeric',
+  }).format(colomboDateTime);
+  const colomboTime = new Intl.DateTimeFormat('en-LK', {
+    timeZone: 'Asia/Colombo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true,
+  }).format(colomboDateTime);
 
   useEffect(() => {
     if (!user?.id || !hasPermission('notifications.view')) return undefined;
@@ -292,6 +306,11 @@ export function AppShell() {
 
           {/* Right: Live Status, Notifications Dropdown, User Profile Menu */}
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500" title="Asia/Colombo">
+              <Clock3 className="w-3.5 h-3.5" />
+              <span>{colomboDate}</span>
+              <span className="font-semibold tabular-nums text-slate-700">{colomboTime}</span>
+            </div>
             <div
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
                 connected

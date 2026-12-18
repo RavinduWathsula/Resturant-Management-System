@@ -31,6 +31,7 @@ import { AttendancePage } from '../pages/attendance/AttendancePage';
 import { ExpensesPage } from '../pages/expenses/ExpensesPage';
 import { ReportsPage } from '../pages/reports/ReportsPage';
 import { NotificationsPage } from '../pages/notifications/NotificationsPage';
+import { HomePage } from '../pages/public/HomePage';
 
 function RoleHomeRedirect() {
   const { defaultRoute } = useAuth();
@@ -49,6 +50,9 @@ export function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Public restaurant website */}
+        <Route path="/" element={<HomePage />} />
+
         {/* Public Auth Routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -62,8 +66,6 @@ export function AppRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route path="/" element={<RoleHomeRedirect />} />
-
           {/* Live Connected Modules */}
           <Route
             path="/dashboard"

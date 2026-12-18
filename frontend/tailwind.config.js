@@ -6,8 +6,18 @@ export default {
       fontFamily: {
         display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        'restaurant-display': ['Cormorant Garamond', 'Georgia', 'serif'],
+        'restaurant-sans': ['DM Sans', 'Inter', 'system-ui', 'sans-serif'],
       },
       colors: {
+        restaurant: {
+          burgundy: '#8F101C',
+          red: '#C51E2A',
+          cream: '#FFF8F0',
+          charcoal: '#211B19',
+          gold: '#D9A441',
+          white: '#FFFFFF',
+        },
         brand: {
           50: '#fff7ed',
           100: '#ffedd5',

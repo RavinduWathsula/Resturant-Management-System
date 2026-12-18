@@ -1,5 +1,6 @@
 import { HeroSection } from '../../features/public/components/HeroSection';
 import { PublicHeader } from '../../features/public/components/PublicHeader';
+import { MenuShowcase } from '../../features/public/components/MenuShowcase';
 import './home-page.css';
 
 export function HomePage() {
@@ -7,6 +8,7 @@ export function HomePage() {
     <div className="public-site public-home">
       <PublicHeader />
       <HeroSection />
+      <MenuShowcase />
     </div>
   );
 }

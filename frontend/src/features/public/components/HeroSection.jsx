@@ -32,7 +32,7 @@ export function HeroSection() {
           </p>
 
           <div className="public-hero__actions">
-            <a id="menu" className="public-button public-button--primary" href="#menu">
+            <a className="public-button public-button--primary" href="#menu">
               Explore Our Menu <ArrowRight size={17} aria-hidden="true" />
             </a>
             <a id="contact" className="public-button public-button--secondary" href="#contact">

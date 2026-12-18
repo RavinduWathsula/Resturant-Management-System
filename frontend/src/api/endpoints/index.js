@@ -76,6 +76,11 @@ export const menuApi = {
   deleteItem: (id) => api.delete(`/menu/items/${id}`).then((r) => r.data),
 };
 
+export const publicMenuApi = {
+  listCategories: (config = {}) => api.get('/public/menu/categories', config).then((r) => r.data),
+  listItems: (params = {}, config = {}) => api.get('/public/menu/items', { ...config, params }).then((r) => r.data),
+};
+
 export const recipesApi = {
   listIngredients: () => api.get('/recipes/ingredients').then((r) => r.data),
   list: () => api.get('/recipes').then((r) => r.data),

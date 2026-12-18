@@ -26,7 +26,7 @@ export function HeroSection() {
             <br className="public-hero__title-break" /> moments.
           </h1>
 
-          <p id="about" className="public-hero__intro">
+          <p className="public-hero__intro">
             A little fire, a lot of flavour. Gather around for soulful Ceylonese cooking,
             thoughtful pours, and the kind of evening that lingers.
           </p>

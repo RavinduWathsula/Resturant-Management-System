@@ -56,7 +56,7 @@ export function HeroSection() {
           </a>
         </section>
 
-        <figure id="gallery" className={`public-hero__visual${imageFailed ? ' public-hero__visual--fallback' : ''}`}>
+        <figure className={`public-hero__visual${imageFailed ? ' public-hero__visual--fallback' : ''}`}>
           {!imageFailed && (
             <img
               className="public-hero__image"

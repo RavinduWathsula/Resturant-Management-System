@@ -40,7 +40,7 @@ export function HeroSection() {
             </a>
           </div>
 
-          <div id="offers" className="public-hero__note">
+          <div className="public-hero__note">
             <span className="public-hero__note-icon" aria-hidden="true">
               <Sparkles size={17} />
             </span>

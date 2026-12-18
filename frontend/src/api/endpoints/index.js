@@ -81,6 +81,10 @@ export const publicMenuApi = {
   listItems: (params = {}, config = {}) => api.get('/public/menu/items', { ...config, params }).then((r) => r.data),
 };
 
+export const publicOffersApi = {
+  list: (config = {}) => api.get('/public/offers', config).then((r) => r.data),
+};
+
 export const recipesApi = {
   listIngredients: () => api.get('/recipes/ingredients').then((r) => r.data),
   list: () => api.get('/recipes').then((r) => r.data),

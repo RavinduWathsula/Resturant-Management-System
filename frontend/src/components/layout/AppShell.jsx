@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   UtensilsCrossed,
@@ -43,6 +43,18 @@ export function AppShell() {
   useEffect(() => {
     const timer = window.setInterval(() => setColomboDateTime(new Date()), 1000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    const originalTitle = document.title;
+    const originalThemeColor = themeColor?.content;
+    document.title = 'RestroCore RMS — Enterprise Restaurant Management';
+    if (themeColor) themeColor.content = '#0f172a';
+    return () => {
+      document.title = originalTitle;
+      if (themeColor && originalThemeColor) themeColor.content = originalThemeColor;
+    };
   }, []);
 
   const colomboDate = new Intl.DateTimeFormat('en-LK', {
@@ -432,7 +444,9 @@ export function AppShell() {
 
         {/* Responsive Page Container */}
         <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
-          <Outlet />
+          <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center text-sm text-slate-500" role="status" aria-busy="true">Loading workspace…</div>}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

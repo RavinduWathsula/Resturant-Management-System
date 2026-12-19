@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowUpRight, Clock3, Mail, MapPin, Phone, Send, Globe2 } from 'lucide-react';
 import { getErrorMessage } from '../../../api/axios';
-import { publicContactApi, publicReservationsApi } from '../../../api/endpoints';
+import { publicReservationsApi } from '../../../api/endpoints';
+import { usePublicRestaurant } from '../PublicRestaurantContext';
 import './reservation-contact.css';
 
 const INITIAL_FORM = {
@@ -44,30 +45,12 @@ export function ReservationContact() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [contact, setContact] = useState(null);
-  const [contactLoading, setContactLoading] = useState(true);
-  const [contactUnavailable, setContactUnavailable] = useState(false);
+  const { contact, loading: contactLoading, unavailable: contactUnavailable } = usePublicRestaurant();
   const requestLock = useRef(false);
   const today = colomboDateTime();
   const minimumDate = `${today.year}-${today.month}-${today.day}`;
   const hours = formatOpeningHours(contact?.openingHours);
   const website = safeWebsite(contact?.website);
-
-  useEffect(() => {
-    let active = true;
-    publicContactApi.get().then((response) => {
-      if (active) {
-        setContact(response?.data || null);
-        setContactLoading(false);
-      }
-    }).catch(() => {
-      if (active) {
-        setContactUnavailable(true);
-        setContactLoading(false);
-      }
-    });
-    return () => { active = false; };
-  }, []);
 
   const update = (event) => {
     const { name, value } = event.target;

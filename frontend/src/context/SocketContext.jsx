@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 import { getAccessToken } from '../api/axios';
 
@@ -12,31 +11,37 @@ export function SocketProvider({ children }) {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      if (socket) {
-        socket.disconnect();
-        setSocket(null);
-        setConnected(false);
-      }
+      setSocket(null);
+      setConnected(false);
       return undefined;
     }
 
     const token = getAccessToken();
     if (!token) return undefined;
 
-    const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
-    const instance = io(socketUrl, {
-      auth: { token },
-      transports: ['websocket', 'polling'],
-      reconnectionAttempts: 5,
+    let cancelled = false;
+    let instance = null;
+    import('socket.io-client').then(({ io }) => {
+      if (cancelled) return;
+      const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+      instance = io(socketUrl, {
+        auth: { token },
+        transports: ['websocket', 'polling'],
+        reconnectionAttempts: 5,
+      });
+
+      instance.on('connect', () => { if (!cancelled) setConnected(true); });
+      instance.on('disconnect', () => { if (!cancelled) setConnected(false); });
+
+      setSocket(instance);
+    }).catch(() => {
+      if (!cancelled) setConnected(false);
     });
 
-    instance.on('connect', () => setConnected(true));
-    instance.on('disconnect', () => setConnected(false));
-
-    setSocket(instance);
-
     return () => {
-      instance.disconnect();
+      cancelled = true;
+      instance?.disconnect();
+      setSocket((current) => current === instance ? null : current);
       setConnected(false);
     };
   }, [isAuthenticated]);

@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
 import { ArrowUpRight, Facebook, Flame, Instagram, MapPin, Phone, Mail, Clock3, Youtube } from 'lucide-react';
-import { publicContactApi } from '../../../api/endpoints';
+import { usePublicRestaurant } from '../PublicRestaurantContext';
 import './public-footer.css';
 
 const SOCIALS = [
@@ -24,19 +23,8 @@ function openingHoursRows(hours) {
 }
 
 export function PublicFooter() {
-  const [contact, setContact] = useState(null);
-  const [loaded, setLoaded] = useState(false);
+  const { contact, loading, unavailable } = usePublicRestaurant();
   const hours = openingHoursRows(contact?.openingHours);
-
-  useEffect(() => {
-    let active = true;
-    publicContactApi.get().then((response) => {
-      if (active) setContact(response?.data || null);
-    }).catch(() => {}).finally(() => {
-      if (active) setLoaded(true);
-    });
-    return () => { active = false; };
-  }, []);
 
   return (
     <footer className="public-footer">
@@ -70,7 +58,8 @@ export function PublicFooter() {
             {contact?.address && <p><MapPin size={15} aria-hidden="true" />{contact.address}</p>}
             {contact?.phone && <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}><Phone size={15} aria-hidden="true" />{contact.phone}</a>}
             {contact?.email && <a href={`mailto:${contact.email}`}><Mail size={15} aria-hidden="true" />{contact.email}</a>}
-            {!contact?.address && !contact?.phone && !contact?.email && loaded && <p>Contact details have not been added yet.</p>}
+            {!contact?.address && !contact?.phone && !contact?.email && !loading && !unavailable && <p>Contact details have not been added yet.</p>}
+            {unavailable && <p>Contact details are temporarily unavailable.</p>}
             {hours.length > 0 && <div className="public-footer__hours"><h3><Clock3 size={15} aria-hidden="true" />Opening hours</h3>{hours.map(([day, value]) => <div key={day}><span>{day}</span><span>{value}</span></div>)}</div>}
             <a className="public-footer__reservation-link" href="#reservation">Reserve your table <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>

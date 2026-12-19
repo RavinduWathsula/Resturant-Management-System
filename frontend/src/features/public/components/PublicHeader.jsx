@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Flame, Menu, X } from 'lucide-react';
-import { publicContactApi } from '../../../api/endpoints';
+import { usePublicRestaurant } from '../PublicRestaurantContext';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
@@ -14,7 +14,8 @@ const NAV_LINKS = [
 export function PublicHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [restaurantName, setRestaurantName] = useState('Ceylon Spice');
+  const { contact } = usePublicRestaurant();
+  const restaurantName = contact?.name || 'Ceylon Spice';
 
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 24);
@@ -29,14 +30,6 @@ export function PublicHeader() {
       window.removeEventListener('scroll', updateScrollState);
       window.removeEventListener('keydown', closeOnEscape);
     };
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    publicContactApi.get().then((response) => {
-      if (active && response?.data?.name) setRestaurantName(response.data.name);
-    }).catch(() => {});
-    return () => { active = false; };
   }, []);
 
   const closeMenu = () => setIsMenuOpen(false);

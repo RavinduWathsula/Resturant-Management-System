@@ -1,5 +1,20 @@
 import { api } from '../axios';
 
+const pendingPublicGets = new Map();
+
+function sharePendingPublicGet(key, request) {
+  const pending = pendingPublicGets.get(key);
+  if (pending) return pending;
+
+  const promise = request();
+  pendingPublicGets.set(key, promise);
+  const clear = () => {
+    if (pendingPublicGets.get(key) === promise) pendingPublicGets.delete(key);
+  };
+  promise.then(clear, clear);
+  return promise;
+}
+
 export const authApi = {
   login: (payload) => api.post('/auth/login', payload).then((r) => r.data),
   refresh: () => api.post('/auth/refresh').then((r) => r.data),
@@ -77,8 +92,8 @@ export const menuApi = {
 };
 
 export const publicMenuApi = {
-  listCategories: (config = {}) => api.get('/public/menu/categories', config).then((r) => r.data),
-  listItems: (params = {}, config = {}) => api.get('/public/menu/items', { ...config, params }).then((r) => r.data),
+  listCategories: (config = {}) => sharePendingPublicGet('menu-categories', () => api.get('/public/menu/categories', config)).then((r) => r.data),
+  listItems: (params = {}, config = {}) => sharePendingPublicGet(`menu-items:${JSON.stringify(params)}`, () => api.get('/public/menu/items', { ...config, params })).then((r) => r.data),
 };
 
 export const publicOffersApi = {
@@ -90,7 +105,7 @@ export const publicReservationsApi = {
 };
 
 export const publicContactApi = {
-  get: (config = {}) => api.get('/public/contact', config).then((r) => r.data),
+  get: (config = {}) => sharePendingPublicGet('restaurant-contact', () => api.get('/public/contact', config)).then((r) => r.data),
 };
 
 export const recipesApi = {

@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, ArrowUpDown } from 'lucide-react';
-import { EmptyState, LoadingSkeleton } from './index';
+import { EmptyState } from './EmptyState';
+import { LoadingSkeleton } from './LoadingSkeleton';
 
 export function DataTable({
   columns = [],

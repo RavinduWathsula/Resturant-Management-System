@@ -1,37 +1,47 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
 import { ProtectedRoute } from '../components/guards/ProtectedRoute';
 import { useAuth } from '../context/AuthContext';
-import { LoginPage } from '../pages/auth/LoginPage';
-import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
-import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
-import { ChangePasswordPage } from '../pages/auth/ChangePasswordPage';
-import { UnauthorizedPage } from '../pages/auth/UnauthorizedPage';
-import { DashboardPage } from '../pages/dashboard/DashboardPage';
-import { StaffPage } from '../pages/staff/StaffPage';
-import { RolesPage } from '../pages/roles/RolesPage';
-import { SettingsPage } from '../pages/settings/SettingsPage';
-import { AuditLogsPage } from '../pages/audit/AuditLogsPage';
-import { ProfilePage } from '../pages/profile/ProfilePage';
-import { TablesPage } from '../pages/tables/TablesPage';
-import { ReservationsPage } from '../pages/reservations/ReservationsPage';
-import { MenuPage } from '../pages/menu/MenuPage';
-import { RecipesPage } from '../pages/recipes/RecipesPage';
-import { NewOrderPage } from '../pages/orders/NewOrderPage';
-import { OrdersPage } from '../pages/orders/OrdersPage';
-import { WaiterDashboardPage } from '../pages/orders/WaiterDashboardPage';
-import { KdsPage } from '../pages/kds/KdsPage';
-import { PosPage } from '../pages/pos/PosPage';
-import { PaymentsPage } from '../pages/pos/PaymentsPage';
-import { CashSessionsPage } from '../pages/pos/CashSessionsPage';
-import { InventoryPage } from '../pages/inventory/InventoryPage';
-import { SuppliersPage } from '../pages/suppliers/SuppliersPage';
-import { PurchasesPage } from '../pages/purchases/PurchasesPage';
-import { AttendancePage } from '../pages/attendance/AttendancePage';
-import { ExpensesPage } from '../pages/expenses/ExpensesPage';
-import { ReportsPage } from '../pages/reports/ReportsPage';
-import { NotificationsPage } from '../pages/notifications/NotificationsPage';
-import { HomePage } from '../pages/public/HomePage';
+
+function loadNamedPage(importer, name) {
+  return lazy(() => importer().then((module) => ({ default: module[name] })));
+}
+
+function PageLoading() {
+  return <div className="flex min-h-screen items-center justify-center text-sm text-slate-500" role="status" aria-busy="true">Loading page…</div>;
+}
+
+const LoginPage = loadNamedPage(() => import('../pages/auth/LoginPage'), 'LoginPage');
+const ForgotPasswordPage = loadNamedPage(() => import('../pages/auth/ForgotPasswordPage'), 'ForgotPasswordPage');
+const ResetPasswordPage = loadNamedPage(() => import('../pages/auth/ResetPasswordPage'), 'ResetPasswordPage');
+const ChangePasswordPage = loadNamedPage(() => import('../pages/auth/ChangePasswordPage'), 'ChangePasswordPage');
+const UnauthorizedPage = loadNamedPage(() => import('../pages/auth/UnauthorizedPage'), 'UnauthorizedPage');
+const DashboardPage = loadNamedPage(() => import('../pages/dashboard/DashboardPage'), 'DashboardPage');
+const StaffPage = loadNamedPage(() => import('../pages/staff/StaffPage'), 'StaffPage');
+const RolesPage = loadNamedPage(() => import('../pages/roles/RolesPage'), 'RolesPage');
+const SettingsPage = loadNamedPage(() => import('../pages/settings/SettingsPage'), 'SettingsPage');
+const AuditLogsPage = loadNamedPage(() => import('../pages/audit/AuditLogsPage'), 'AuditLogsPage');
+const ProfilePage = loadNamedPage(() => import('../pages/profile/ProfilePage'), 'ProfilePage');
+const TablesPage = loadNamedPage(() => import('../pages/tables/TablesPage'), 'TablesPage');
+const ReservationsPage = loadNamedPage(() => import('../pages/reservations/ReservationsPage'), 'ReservationsPage');
+const MenuPage = loadNamedPage(() => import('../pages/menu/MenuPage'), 'MenuPage');
+const RecipesPage = loadNamedPage(() => import('../pages/recipes/RecipesPage'), 'RecipesPage');
+const NewOrderPage = loadNamedPage(() => import('../pages/orders/NewOrderPage'), 'NewOrderPage');
+const OrdersPage = loadNamedPage(() => import('../pages/orders/OrdersPage'), 'OrdersPage');
+const WaiterDashboardPage = loadNamedPage(() => import('../pages/orders/WaiterDashboardPage'), 'WaiterDashboardPage');
+const KdsPage = loadNamedPage(() => import('../pages/kds/KdsPage'), 'KdsPage');
+const PosPage = loadNamedPage(() => import('../pages/pos/PosPage'), 'PosPage');
+const PaymentsPage = loadNamedPage(() => import('../pages/pos/PaymentsPage'), 'PaymentsPage');
+const CashSessionsPage = loadNamedPage(() => import('../pages/pos/CashSessionsPage'), 'CashSessionsPage');
+const InventoryPage = loadNamedPage(() => import('../pages/inventory/InventoryPage'), 'InventoryPage');
+const SuppliersPage = loadNamedPage(() => import('../pages/suppliers/SuppliersPage'), 'SuppliersPage');
+const PurchasesPage = loadNamedPage(() => import('../pages/purchases/PurchasesPage'), 'PurchasesPage');
+const AttendancePage = loadNamedPage(() => import('../pages/attendance/AttendancePage'), 'AttendancePage');
+const ExpensesPage = loadNamedPage(() => import('../pages/expenses/ExpensesPage'), 'ExpensesPage');
+const ReportsPage = loadNamedPage(() => import('../pages/reports/ReportsPage'), 'ReportsPage');
+const NotificationsPage = loadNamedPage(() => import('../pages/notifications/NotificationsPage'), 'NotificationsPage');
+const HomePage = loadNamedPage(() => import('../pages/public/HomePage'), 'HomePage');
 
 function RoleHomeRedirect() {
   const { defaultRoute } = useAuth();
@@ -49,6 +59,7 @@ function RoleDashboardSwitch() {
 export function AppRoutes() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<PageLoading />}>
       <Routes>
         {/* Public restaurant website */}
         <Route path="/" element={<HomePage />} />
@@ -316,6 +327,7 @@ export function AppRoutes() {
 
         <Route path="*" element={<RoleHomeRedirect />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

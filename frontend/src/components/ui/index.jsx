@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
-import { AlertCircle, AlertTriangle, Calendar, Inbox, Search, TrendingDown, TrendingUp, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Calendar, Search, TrendingDown, TrendingUp, X } from 'lucide-react';
 
 export { Dropdown } from './Dropdown';
 export { DataTable, Pagination } from './DataTable';
 export { AreaTrendChart, BarMetricChart, DonutBreakdownChart } from './Charts';
+export { EmptyState } from './EmptyState';
+export { LoadingSkeleton } from './LoadingSkeleton';
 
 export function Button({
   children,
@@ -398,29 +400,6 @@ export function PageHeader({ title, subtitle, actions = null }) {
         {subtitle && <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>}
       </div>
       {actions && <div className="flex items-center gap-2.5 shrink-0">{actions}</div>}
-    </div>
-  );
-}
-
-export function EmptyState({ icon: Icon = Inbox, title, description, action = null }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-      <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
-        <Icon className="w-6 h-6" />
-      </div>
-      <h4 className="text-sm font-semibold text-slate-900">{title}</h4>
-      {description && <p className="text-xs text-slate-500 mt-1 max-w-sm">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
-    </div>
-  );
-}
-
-export function LoadingSkeleton({ rows = 5 }) {
-  return (
-    <div className="space-y-3 p-4 animate-pulse">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="h-10 bg-slate-100 rounded-lg w-full" />
-      ))}
     </div>
   );
 }

@@ -1,0 +1,90 @@
+.public-reservation {
+  position: relative;
+  overflow: hidden;
+  background: #f4e9dc;
+}
+
+.public-reservation::before {
+  position: absolute;
+  top: 0;
+  left: -6rem;
+  width: 22rem;
+  height: 22rem;
+  border: 1px solid rgb(143 16 28 / 10%);
+  border-radius: 50%;
+  content: '';
+}
+
+.public-reservation__layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(3rem, 8vw, 8rem);
+}
+
+.public-reservation__intro { position: sticky; top: 8rem; padding-top: 1.75rem; }
+.public-reservation__intro h2 { margin-top: 1.2rem; font-size: clamp(3.6rem, 7vw, 6.5rem); }
+.public-reservation__intro h2 em,
+.public-contact__heading h2 em { color: var(--public-color-burgundy); font-weight: 400; }
+.public-reservation__intro > p { max-width: 27rem; margin-top: 1.5rem; color: var(--public-color-muted); }
+.public-reservation__aside { display: flex; align-items: center; gap: 1rem; margin-top: 3.5rem; color: var(--public-color-burgundy); font-family: var(--public-font-display); font-size: 1.45rem; font-style: italic; line-height: 1.25; }
+.public-reservation__aside-mark { color: var(--public-color-gold); font-family: Georgia, serif; font-size: 5rem; line-height: 0.7; }
+
+.public-reservation__form { padding: clamp(1.4rem, 4vw, 3rem); border: 1px solid rgb(143 16 28 / 9%); border-radius: 1.5rem; background: var(--public-color-white); box-shadow: 0 1.5rem 4rem rgb(49 31 25 / 8%); }
+.public-reservation__form-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.public-reservation__form-heading p { color: var(--public-color-muted); font-size: 0.78rem; }
+.public-reservation__form-heading b,
+.public-reservation__field b { color: var(--public-color-red); }
+.public-reservation__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.public-reservation__field { display: grid; align-content: start; gap: 0.45rem; color: var(--public-color-charcoal); font-size: 0.82rem; font-weight: 700; }
+.public-reservation__field--wide { grid-column: 1 / -1; }
+.public-reservation__field > span { color: var(--public-color-muted); font-weight: 400; }
+.public-reservation__field input,
+.public-reservation__field select,
+.public-reservation__field textarea { width: 100%; min-height: 3.1rem; padding: 0.78rem 0.9rem; border: 1px solid rgb(33 27 25 / 14%); border-radius: 0.65rem; color: var(--public-color-charcoal); background: #fffdfa; font-size: 0.9rem; font-weight: 400; outline: none; transition: border-color var(--public-transition-fast), box-shadow var(--public-transition-fast), background var(--public-transition-fast); }
+.public-reservation__field textarea { min-height: 6rem; resize: vertical; }
+.public-reservation__field input:focus,
+.public-reservation__field select:focus,
+.public-reservation__field textarea:focus { border-color: var(--public-color-burgundy); background: white; box-shadow: 0 0 0 3px rgb(143 16 28 / 9%); }
+.public-reservation__field input::placeholder,
+.public-reservation__field textarea::placeholder { color: #a59a95; }
+.public-reservation__submit { width: 100%; margin-top: 1.35rem; border: 0; }
+.public-reservation__submit:disabled { cursor: wait; opacity: 0.7; transform: none; }
+.public-reservation__privacy { margin-top: 0.9rem !important; color: var(--public-color-muted); font-size: 0.75rem; text-align: center; }
+.public-reservation__notice { margin-bottom: 1rem; padding: 0.85rem 1rem; border-radius: 0.65rem; font-size: 0.88rem; }
+.public-reservation__notice--success { border: 1px solid #9bd2ae; color: #165b2d; background: #effaf2; }
+.public-reservation__notice--error { border: 1px solid #e8b4b4; color: #8f101c; background: #fff3f1; }
+
+.public-contact { background: var(--public-color-cream); }
+.public-contact__heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 3rem; }
+.public-contact__heading h2 { margin-top: 1rem; font-size: clamp(2.8rem, 5.5vw, 5rem); }
+.public-contact__heading > p { max-width: 25rem; padding-bottom: 0.45rem; color: var(--public-color-muted); }
+.public-contact__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.public-contact__card { position: relative; min-height: 12.5rem; padding: 1.5rem; border: 1px solid rgb(33 27 25 / 9%); border-radius: 1rem; background: #fffdfa; transition: transform var(--public-transition-base), border-color var(--public-transition-base), box-shadow var(--public-transition-base); }
+a.public-contact__card:hover { transform: translateY(-4px); border-color: rgb(143 16 28 / 30%); box-shadow: var(--public-shadow-card); }
+.public-contact__icon { display: grid; width: 2.7rem; height: 2.7rem; place-items: center; border-radius: 50%; color: var(--public-color-burgundy); background: #f4e9dc; }
+.public-contact__card h3 { margin-top: 1.1rem; font-family: var(--public-font-body); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+.public-contact__card p { margin-top: 0.4rem; color: var(--public-color-muted); font-size: 0.88rem; overflow-wrap: anywhere; }
+.public-contact__hours dl { display: grid; gap: 0.45rem; margin: 0.7rem 0 0; }
+.public-contact__hours dl > div { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.8rem; }
+.public-contact__hours dt { color: var(--public-color-muted); text-transform: capitalize; }
+.public-contact__hours dd { margin: 0; text-align: right; }
+.public-contact__arrow { position: absolute; top: 1.75rem; right: 1.5rem; color: var(--public-color-burgundy); }
+.public-contact__empty { margin-bottom: 1rem !important; color: var(--public-color-muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .public-reservation__layout { grid-template-columns: 1fr; gap: 2rem; }
+  .public-reservation__intro { position: static; padding-top: 0; }
+  .public-reservation__intro h2 { font-size: clamp(3.25rem, 13vw, 5.2rem); }
+  .public-reservation__aside { display: none; }
+}
+
+@media (max-width: 600px) {
+  .public-reservation__fields { grid-template-columns: 1fr; }
+  .public-reservation__field--wide { grid-column: auto; }
+  .public-reservation__form-heading { align-items: flex-start; flex-direction: column; gap: 0.45rem; }
+  .public-contact__heading { align-items: flex-start; flex-direction: column; gap: 1rem; }
+  .public-contact__grid { grid-template-columns: 1fr; }
+  .public-contact__card { min-height: auto; }
+}

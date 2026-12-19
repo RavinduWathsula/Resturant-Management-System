@@ -52,7 +52,7 @@ export function PublicHeader() {
           ))}
         </nav>
 
-        <a className="public-button public-button--primary public-header__booking" href="#contact">
+        <a className="public-button public-button--primary public-header__booking" href="#reservation">
           Book a Table <ArrowUpRight size={16} aria-hidden="true" />
         </a>
 
@@ -88,7 +88,7 @@ export function PublicHeader() {
         ))}
         <a
           className="public-button public-button--primary public-mobile-nav__booking"
-          href="#contact"
+          href="#reservation"
           onClick={closeMenu}
           tabIndex={isMenuOpen ? 0 : -1}
         >

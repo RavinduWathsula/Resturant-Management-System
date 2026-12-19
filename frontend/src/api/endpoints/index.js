@@ -85,6 +85,14 @@ export const publicOffersApi = {
   list: (config = {}) => api.get('/public/offers', config).then((r) => r.data),
 };
 
+export const publicReservationsApi = {
+  create: (payload) => api.post('/public/reservations', payload).then((r) => r.data),
+};
+
+export const publicContactApi = {
+  get: (config = {}) => api.get('/public/contact', config).then((r) => r.data),
+};
+
 export const recipesApi = {
   listIngredients: () => api.get('/recipes/ingredients').then((r) => r.data),
   list: () => api.get('/recipes').then((r) => r.data),

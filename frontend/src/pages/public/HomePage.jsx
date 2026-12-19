@@ -5,6 +5,7 @@ import { SpecialOffersSection } from '../../features/public/components/SpecialOf
 import { StoryAndBenefits } from '../../features/public/components/StoryAndBenefits';
 import { GallerySection } from '../../features/public/components/GallerySection';
 import { TestimonialsSection } from '../../features/public/components/TestimonialsSection';
+import { ReservationContact } from '../../features/public/components/ReservationContact';
 import './home-page.css';
 
 export function HomePage() {
@@ -17,6 +18,7 @@ export function HomePage() {
       <SpecialOffersSection />
       <GallerySection />
       <TestimonialsSection />
+      <ReservationContact />
     </div>
   );
 }

@@ -35,7 +35,7 @@ export function HeroSection() {
             <a className="public-button public-button--primary" href="#menu">
               Explore Our Menu <ArrowRight size={17} aria-hidden="true" />
             </a>
-            <a id="contact" className="public-button public-button--secondary" href="#contact">
+            <a className="public-button public-button--secondary" href="#reservation">
               Reserve a Table <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           </div>

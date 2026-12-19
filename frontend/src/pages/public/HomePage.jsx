@@ -6,19 +6,23 @@ import { StoryAndBenefits } from '../../features/public/components/StoryAndBenef
 import { GallerySection } from '../../features/public/components/GallerySection';
 import { TestimonialsSection } from '../../features/public/components/TestimonialsSection';
 import { ReservationContact } from '../../features/public/components/ReservationContact';
+import { PublicFooter } from '../../features/public/components/PublicFooter';
 import './home-page.css';
 
 export function HomePage() {
   return (
     <div className="public-site public-home">
       <PublicHeader />
-      <HeroSection />
-      <StoryAndBenefits />
-      <MenuShowcase />
-      <SpecialOffersSection />
-      <GallerySection />
-      <TestimonialsSection />
-      <ReservationContact />
+      <main>
+        <HeroSection />
+        <StoryAndBenefits />
+        <MenuShowcase />
+        <SpecialOffersSection />
+        <GallerySection />
+        <TestimonialsSection />
+        <ReservationContact />
+      </main>
+      <PublicFooter />
     </div>
   );
 }

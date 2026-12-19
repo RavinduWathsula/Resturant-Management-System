@@ -50,11 +50,15 @@
 }
 
 .public-brand__name {
+  max-width: 13rem;
+  overflow: hidden;
   color: var(--public-color-burgundy);
   font-family: var(--public-font-display);
   font-size: 1.45rem;
   font-weight: 700;
   line-height: 0.95;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .public-brand__descriptor {

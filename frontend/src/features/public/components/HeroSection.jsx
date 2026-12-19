@@ -8,7 +8,7 @@ export function HeroSection() {
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <main id="home" className="public-hero">
+    <section id="home" className="public-hero" aria-labelledby="hero-title">
       <div className="public-hero__ornament public-hero__ornament--top" aria-hidden="true" />
       <div className="public-hero__inner public-container">
         <section className="public-hero__copy public-reveal" aria-labelledby="hero-title">
@@ -45,8 +45,8 @@ export function HeroSection() {
               <Sparkles size={17} />
             </span>
             <span>
-              <strong>A little something extra</strong>
-              <small>Join us for a welcome drink on your first visit.</small>
+              <strong>Rooted in Ceylon</strong>
+              <small>Island flavours, made for sharing.</small>
             </span>
           </div>
 
@@ -93,6 +93,6 @@ export function HeroSection() {
       </div>
 
       <div className="public-hero__ornament public-hero__ornament--bottom" aria-hidden="true" />
-    </main>
+    </section>
   );
 }

@@ -1,6 +1,7 @@
 .public-reservation {
   position: relative;
   overflow: hidden;
+  scroll-margin-top: 6rem;
   background: #f4e9dc;
 }
 
@@ -56,7 +57,7 @@
 .public-reservation__notice--success { border: 1px solid #9bd2ae; color: #165b2d; background: #effaf2; }
 .public-reservation__notice--error { border: 1px solid #e8b4b4; color: #8f101c; background: #fff3f1; }
 
-.public-contact { background: var(--public-color-cream); }
+.public-contact { scroll-margin-top: 6rem; background: var(--public-color-cream); }
 .public-contact__heading { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 3rem; }
 .public-contact__heading h2 { margin-top: 1rem; font-size: clamp(2.8rem, 5.5vw, 5rem); }
 .public-contact__heading > p { max-width: 25rem; padding-bottom: 0.45rem; color: var(--public-color-muted); }

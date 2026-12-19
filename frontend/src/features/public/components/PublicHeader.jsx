@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Flame, Menu, X } from 'lucide-react';
+import { publicContactApi } from '../../../api/endpoints';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
@@ -13,6 +14,7 @@ const NAV_LINKS = [
 export function PublicHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [restaurantName, setRestaurantName] = useState('Ceylon Spice');
 
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 24);
@@ -29,17 +31,25 @@ export function PublicHeader() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    publicContactApi.get().then((response) => {
+      if (active && response?.data?.name) setRestaurantName(response.data.name);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
     <header className={`public-header${isScrolled ? ' public-header--scrolled' : ''}`}>
       <div className="public-header__inner public-container">
-        <a className="public-brand" href="#home" onClick={closeMenu} aria-label="Ceylon Spice home">
+        <a className="public-brand" href="#home" onClick={closeMenu} aria-label={`${restaurantName} home`}>
           <span className="public-brand__mark" aria-hidden="true">
             <Flame size={22} strokeWidth={1.65} />
           </span>
           <span className="public-brand__wordmark">
-            <span className="public-brand__name">Ceylon Spice</span>
+            <span className="public-brand__name">{restaurantName}</span>
             <span className="public-brand__descriptor">Kitchen &amp; Grill</span>
           </span>
         </a>

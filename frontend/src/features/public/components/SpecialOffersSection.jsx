@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowRight, CalendarDays, Flame, RefreshCw, Sparkles, UtensilsCrossed } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, CalendarDays, Check, Copy, Flame, RefreshCw, Sparkles, UtensilsCrossed } from 'lucide-react';
 import { getErrorMessage } from '../../../api/axios';
 import { publicMenuApi, publicOffersApi } from '../../../api/endpoints';
 import { formatCurrency } from '../../../utils/formatters';
+import { use3DTilt } from '../hooks/use3DTilt';
 import './special-offers.css';
+import './offers-3d.css';
 
 const PROMO_IMAGE = 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1900&q=85';
 const MENU_IMAGE = 'https://images.unsplash.com/photo-1743525700011-afac212694d7?auto=format&fit=crop&w=1200&q=82';
@@ -65,31 +67,60 @@ function makeSuggestedPairings(items) {
 
 function OfferCard({ offer, index }) {
   const terms = offerTerms(offer);
+  const tiltRef = use3DTilt({ maxTilt: 7.5, smoothness: 0.13 });
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(offer.code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
-    <article className={`public-offer-card public-offer-card--${index % 3}`}>
-      <div className="public-offer-card__topline">
-        <span className="public-offer-card__icon"><Sparkles size={17} aria-hidden="true" /></span>
-        <span className="public-offer-card__kind">Current offer</span>
-      </div>
-      <div className="public-offer-card__amount">
-        <strong>{currentOfferValue(offer)}</strong>
-        <span>OFF</span>
-      </div>
-      <h3>{offer.name}</h3>
-      <p className="public-offer-card__description">{offerDescription(offer)}</p>
-      <div className="public-offer-card__code">
-        <span>Use offer code</span>
-        <strong>{offer.code}</strong>
-      </div>
-      {!!terms.length && (
-        <ul className="public-offer-card__terms">
-          {terms.map((term) => <li key={term}><CalendarDays size={13} aria-hidden="true" /> {term}</li>)}
-        </ul>
-      )}
-      <a className="public-offer-card__link" href="#menu">
-        Explore the menu <ArrowRight size={15} aria-hidden="true" />
-      </a>
-    </article>
+    <div className="public-offer-3d-stage">
+      <article ref={tiltRef} className={`public-offer-card public-offer-card--3d public-offer-card--${index % 3}`}>
+        <div className="public-offer-3d__foil" aria-hidden="true" />
+        <div className="public-offer-card__topline">
+          <span className="public-offer-card__icon"><Sparkles size={17} aria-hidden="true" /></span>
+          <span className="public-offer-card__kind">VIP Dining Pass</span>
+        </div>
+        <div className="public-offer-card__amount">
+          <strong>{currentOfferValue(offer)}</strong>
+          <span>OFF</span>
+        </div>
+        <h3>{offer.name}</h3>
+        <p className="public-offer-card__description">{offerDescription(offer)}</p>
+        <div className="public-offer-card__code">
+          <div className="public-offer-card__code-row">
+            <div>
+              <span>Use offer code</span>
+              <strong>{offer.code}</strong>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyCode}
+              className={`public-offer-card__copy-btn${copied ? ' is-copied' : ''}`}
+              aria-label={`Copy offer code ${offer.code}`}
+            >
+              {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+        </div>
+        {!!terms.length && (
+          <ul className="public-offer-card__terms">
+            {terms.map((term) => <li key={term}><CalendarDays size={13} aria-hidden="true" /> {term}</li>)}
+          </ul>
+        )}
+        <a className="public-offer-card__link" href="#menu">
+          Explore the menu <ArrowRight size={15} aria-hidden="true" />
+        </a>
+      </article>
+    </div>
   );
 }
 

@@ -27,10 +27,24 @@ const DEMONSTRATION_REVIEWS = [
 ];
 
 export function TestimonialsSection() {
+  const sectionRef = useRef(null);
   const trackRef = useRef(null);
   const [canGoPrevious, setCanGoPrevious] = useState(false);
   const [canGoNext, setCanGoNext] = useState(true);
   const [currentCard, setCurrentCard] = useState(0);
+
+  const handleCandleMove = (e) => {
+    const el = sectionRef.current;
+    if (!el || e.pointerType === 'touch') return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--candle-x', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--candle-y', `${e.clientY - rect.top}px`);
+    el.setAttribute('data-candle-active', 'true');
+  };
+
+  const handleCandleLeave = () => {
+    sectionRef.current?.removeAttribute('data-candle-active');
+  };
 
   const updatePosition = () => {
     const track = trackRef.current;
@@ -57,7 +71,14 @@ export function TestimonialsSection() {
   };
 
   return (
-    <section className="public-testimonials" aria-labelledby="testimonials-title">
+    <section
+      ref={sectionRef}
+      onPointerMove={handleCandleMove}
+      onPointerLeave={handleCandleLeave}
+      className="public-testimonials public-testimonials--candlelight"
+      aria-labelledby="testimonials-title"
+    >
+      <div className="public-testimonials__candle-glow" aria-hidden="true" />
       <div className="public-testimonials__container public-container">
         <div className="public-testimonials__heading">
           <div>

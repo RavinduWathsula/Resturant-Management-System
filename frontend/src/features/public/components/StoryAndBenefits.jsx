@@ -8,7 +8,9 @@ import {
   Sparkles,
   UtensilsCrossed,
 } from 'lucide-react';
+import { use3DTilt } from '../hooks/use3DTilt';
 import './story-and-benefits.css';
+import './gallery-story-3d.css';
 
 const INTERIOR_IMAGE =
   'https://images.unsplash.com/photo-1744242540661-19880b2f9691?auto=format&fit=crop&fm=jpg&q=85&w=1800';
@@ -80,6 +82,7 @@ export function StoryAndBenefits() {
   const [aboutRef, aboutVisible] = useScrollReveal();
   const [benefitsRef, benefitsVisible] = useScrollReveal();
   const [imageFailed, setImageFailed] = useState(false);
+  const storyTiltRef = use3DTilt({ maxTilt: 6, smoothness: 0.12 });
 
   return (
     <>
@@ -93,7 +96,7 @@ export function StoryAndBenefits() {
               flavours that make a meal memorable.
             </p>
 
-            <div className="public-story__principles">
+            <div className="public-story__principles public-story__principles--threaded">
               <article>
                 <span className="public-story__principle-mark" aria-hidden="true"><Leaf size={17} /></span>
                 <div>
@@ -115,30 +118,32 @@ export function StoryAndBenefits() {
             </a>
           </div>
 
-          <div className="public-story__visual">
-            <div className="public-story__image-frame">
-              {!imageFailed ? (
-                <img
-                  className="public-story__image"
-                  src={INTERIOR_IMAGE}
-                  alt="Warmly lit restaurant interior with intimate dining tables"
-                  loading="lazy"
-                  decoding="async"
-                  onError={() => setImageFailed(true)}
-                />
-              ) : (
-                <div className="public-story__image-fallback" role="img" aria-label="Warm restaurant inspired interior colors">
-                  <Armchair size={36} aria-hidden="true" />
-                  <span>A place to gather</span>
-                </div>
-              )}
-              <div className="public-story__image-overlay" aria-hidden="true" />
+          <div className="public-story__visual-stage">
+            <div ref={storyTiltRef} className="public-story__visual public-story__visual--3d">
+              <div className="public-story__image-frame">
+                {!imageFailed ? (
+                  <img
+                    className="public-story__image"
+                    src={INTERIOR_IMAGE}
+                    alt="Warmly lit restaurant interior with intimate dining tables"
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setImageFailed(true)}
+                  />
+                ) : (
+                  <div className="public-story__image-fallback" role="img" aria-label="Warm restaurant inspired interior colors">
+                    <Armchair size={36} aria-hidden="true" />
+                    <span>A place to gather</span>
+                  </div>
+                )}
+                <div className="public-story__image-overlay" aria-hidden="true" />
+              </div>
+              <div className="public-story__image-caption">
+                <span className="public-story__caption-symbol" aria-hidden="true">C</span>
+                <span><strong>Gather. Share. Savour.</strong><small>A little Ceylon warmth, at every table.</small></span>
+              </div>
+              <div className="public-story__image-ornament" aria-hidden="true" />
             </div>
-            <div className="public-story__image-caption">
-              <span className="public-story__caption-symbol" aria-hidden="true">C</span>
-              <span><strong>Gather. Share. Savour.</strong><small>A little Ceylon warmth, at every table.</small></span>
-            </div>
-            <div className="public-story__image-ornament" aria-hidden="true" />
           </div>
         </div>
       </section>

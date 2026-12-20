@@ -3,6 +3,7 @@ import { ArrowUpRight, Clock3, Mail, MapPin, Phone, Send, Globe2 } from 'lucide-
 import { getErrorMessage } from '../../../api/axios';
 import { publicReservationsApi } from '../../../api/endpoints';
 import { usePublicRestaurant } from '../PublicRestaurantContext';
+import { DiningZone3D } from './DiningZone3D';
 import './reservation-contact.css';
 
 const INITIAL_FORM = {
@@ -42,6 +43,7 @@ function safeWebsite(value) {
 
 export function ReservationContact() {
   const [form, setForm] = useState(INITIAL_FORM);
+  const [selectedZone, setSelectedZone] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -55,6 +57,21 @@ export function ReservationContact() {
   const update = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
+    setSuccess(false);
+    setSubmitError('');
+  };
+
+  const handleSelectZone = (zoneName) => {
+    setSelectedZone(zoneName);
+    setForm((current) => {
+      const stripped = current.specialRequests.replace(/^Preferred seating:\s*[^|•\n]+(\s*\|\s*)?/i, '').trim();
+      const nextNotes = zoneName
+        ? stripped
+          ? `Preferred seating: ${zoneName} | ${stripped}`
+          : `Preferred seating: ${zoneName}`
+        : stripped;
+      return { ...current, specialRequests: nextNotes.slice(0, 255) };
+    });
     setSuccess(false);
     setSubmitError('');
   };
@@ -91,6 +108,7 @@ export function ReservationContact() {
       });
       setSuccess(true);
       setForm(INITIAL_FORM);
+      setSelectedZone('');
     } catch (error) {
       setSubmitError(getErrorMessage(error, 'We could not send your request. Please try again.'));
     } finally {
@@ -111,6 +129,7 @@ export function ReservationContact() {
               <span className="public-reservation__aside-mark" aria-hidden="true">“</span>
               <span>Good food is even better<br />when shared.</span>
             </div>
+            <DiningZone3D selectedZone={selectedZone} onSelectZone={handleSelectZone} />
           </div>
 
           <form className="public-reservation__form" onSubmit={submit}>

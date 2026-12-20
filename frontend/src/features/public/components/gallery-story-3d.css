@@ -1,0 +1,199 @@
+/* ==========================================================================
+   Step 5: 3D Coverflow Gallery Stage & Scroll-Depth Story Polish
+   ========================================================================== */
+
+.public-gallery__mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.public-gallery__toggle {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(217 164 65 / 40%);
+  background: rgb(255 255 255 / 72%);
+  gap: 0.25rem;
+}
+
+.public-gallery__toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.95rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--public-color-muted, #6f625c);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.public-gallery__toggle button.is-active {
+  background: var(--public-color-burgundy, #7c1821);
+  color: #fff8f0;
+}
+
+/* 3D Coverflow Stage */
+.public-coverflow {
+  position: relative;
+  perspective: 1400px;
+  padding: 1.25rem 0 2.25rem;
+  overflow: hidden;
+}
+
+.public-coverflow__stage {
+  position: relative;
+  height: clamp(21rem, 42vw, 31rem);
+  transform-style: preserve-3d;
+  display: grid;
+  place-items: center;
+}
+
+.public-coverflow__slide {
+  position: absolute;
+  width: min(74vw, 36rem);
+  height: 100%;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  border: 1px solid rgb(217 164 65 / 45%);
+  background: #221413;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 420ms ease,
+    filter 420ms ease,
+    box-shadow 420ms ease;
+}
+
+.public-coverflow__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.public-coverflow__slide.is-center {
+  box-shadow:
+    0 2.2rem 4.6rem rgb(42 15 12 / 34%),
+    0 0 0 1px rgb(217 164 65 / 65%);
+}
+
+.public-coverflow__slide:not(.is-center) {
+  filter: brightness(0.76) saturate(0.88);
+}
+
+.public-coverflow__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.public-coverflow__nav {
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 50%;
+  border: 1px solid rgb(217 164 65 / 50%);
+  background: rgb(255 255 255 / 88%);
+  color: var(--public-color-burgundy, #7c1821);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.public-coverflow__nav:hover {
+  background: var(--public-color-burgundy, #7c1821);
+  color: #fff8f0;
+  transform: scale(1.06);
+}
+
+.public-coverflow__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.public-coverflow__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  border: 0;
+  padding: 0;
+  background: rgb(124 24 33 / 24%);
+  cursor: pointer;
+  transition: width 220ms ease, background-color 220ms ease;
+}
+
+.public-coverflow__dot.is-active {
+  width: 1.8rem;
+  background: var(--public-color-burgundy, #7c1821);
+}
+
+/* Story 3D Depth Stage & Golden Spice Thread */
+.public-story__visual-stage {
+  perspective: 1300px;
+}
+
+.public-story__visual--3d {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  will-change: transform;
+  transition: transform 140ms ease-out;
+}
+
+.public-story__visual--3d .public-story__image-caption {
+  transform: translateZ(42px);
+}
+
+.public-story__visual--3d .public-story__image-ornament {
+  transform: translateZ(-22px);
+}
+
+.public-story__principles--threaded {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.public-story__principles--threaded::before {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 0;
+  width: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #d9a441 0%, #8f101c 65%, rgb(217 164 65 / 20%) 100%);
+  content: '';
+}
+
+.public-benefit-card {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    border-color 240ms ease;
+}
+
+.public-benefit-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 1.4rem 2.8rem rgb(65 20 18 / 12%);
+  border-color: rgb(217 164 65 / 55%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-story__visual--3d,
+  .public-coverflow__slide {
+    transform: none !important;
+  }
+}

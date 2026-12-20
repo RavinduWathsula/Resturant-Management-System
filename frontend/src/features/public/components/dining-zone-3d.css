@@ -1,0 +1,176 @@
+/* ==========================================================================
+   Step 4: 3D Isometric Dining Room Zone Selector
+   ========================================================================== */
+
+.public-zones {
+  margin-top: 2rem;
+}
+
+.public-zones__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.public-zones__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--public-color-burgundy, #7c1821);
+}
+
+.public-zones__hint {
+  font-size: 0.72rem;
+  color: var(--public-color-muted, #6f625c);
+}
+
+.public-zones__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  perspective: 1000px;
+}
+
+.public-zone-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0.95rem 0.9rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(217 164 65 / 35%);
+  background: linear-gradient(155deg, rgb(255 255 255 / 92%), rgb(255 248 240 / 82%));
+  color: var(--public-color-charcoal, #211b19);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform: rotateX(11deg) rotateY(-5deg);
+  box-shadow:
+    0 0.85rem 1.8rem rgb(54 19 16 / 8%),
+    0 2px 0 rgb(217 164 65 / 22%);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms ease,
+    border-color 240ms ease,
+    background 240ms ease;
+}
+
+.public-zone-card:hover {
+  transform: rotateX(0deg) rotateY(0deg) translateY(-6px) scale(1.02);
+  border-color: rgb(217 164 65 / 80%);
+  box-shadow:
+    0 1.45rem 2.6rem rgb(70 22 18 / 16%),
+    0 0 0 1px rgb(217 164 65 / 35%);
+}
+
+.public-zone-card.is-selected {
+  transform: rotateX(0deg) rotateY(0deg) translateY(-5px);
+  border-color: var(--public-color-gold, #d9a441);
+  background: linear-gradient(155deg, #321316 0%, #59161d 60%, #241312 100%);
+  color: #fff8f0;
+  box-shadow:
+    0 1.6rem 3rem rgb(65 16 20 / 28%),
+    0 0 0 2px rgb(217 164 65 / 65%);
+}
+
+/* Miniature 3D architectural floor plan SVG stage */
+.public-zone-card__plan {
+  width: 100%;
+  height: 4.1rem;
+  margin-bottom: 0.7rem;
+  border-radius: 0.65rem;
+  background: rgb(217 164 65 / 10%);
+  border: 1px dashed rgb(217 164 65 / 35%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: background-color 220ms ease;
+}
+
+.public-zone-card.is-selected .public-zone-card__plan {
+  background: rgb(255 248 240 / 8%);
+  border-color: rgb(217 164 65 / 55%);
+}
+
+.public-zone-card__plan svg {
+  width: 84%;
+  height: 84%;
+  transform: rotateX(24deg) rotateZ(-8deg);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-zone-card:hover .public-zone-card__plan svg,
+.public-zone-card.is-selected .public-zone-card__plan svg {
+  transform: rotateX(10deg) rotateZ(0deg) scale(1.06);
+}
+
+.public-zone-card__title {
+  font-family: var(--public-font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.public-zone-card__vibe {
+  margin-top: 0.25rem;
+  font-size: 0.69rem;
+  line-height: 1.35;
+  color: var(--public-color-muted, #6f625c);
+}
+
+.public-zone-card.is-selected .public-zone-card__vibe {
+  color: rgb(255 248 240 / 78%);
+}
+
+.public-zone-card__cap {
+  margin-top: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+  background: rgb(217 164 65 / 16%);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--public-color-burgundy, #7c1821);
+}
+
+.public-zone-card.is-selected .public-zone-card__cap {
+  background: rgb(217 164 65 / 26%);
+  color: #fde68a;
+}
+
+.public-zone-card__check {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--public-color-gold, #d9a441);
+  color: #211513;
+}
+
+@media (max-width: 640px) {
+  .public-zones__grid {
+    grid-template-columns: 1fr;
+  }
+  .public-zone-card {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-zone-card,
+  .public-zone-card__plan svg {
+    transform: none !important;
+  }
+}

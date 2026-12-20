@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownLeft, ArrowLeft, ArrowRight, Expand, Images, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowRight, Box, Expand, Images, LayoutGrid, X } from 'lucide-react';
 import { publicMenuApi } from '../../../api/endpoints';
 import './gallery-section.css';
+import './gallery-story-3d.css';
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(/\/api\/v1\/?$/, '');
 const GALLERY_IMAGES = {
@@ -96,6 +97,8 @@ export function GallerySection() {
   const [items, setItems] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [failedImages, setFailedImages] = useState({});
+  const [viewMode, setViewMode] = useState('3d');
+  const [coverIndex, setCoverIndex] = useState(1);
   const tileRefs = useRef([]);
   const openerIndex = useRef(0);
 
@@ -155,40 +158,163 @@ export function GallerySection() {
           <p>From the first spark in the kitchen to a table full of good company, take a closer look.</p>
         </div>
 
-        <div className="public-gallery__grid">
-          {galleryImages.map((image, index) => (
+        <div className="public-gallery__mode-bar">
+          <div className="public-gallery__toggle" role="tablist" aria-label="Gallery view mode">
             <button
-              className={`public-gallery__tile public-gallery__tile--${index + 1}`}
               type="button"
-              key={image.id}
-              ref={(element) => { tileRefs.current[index] = element; }}
-              onClick={() => openLightbox(index)}
-              aria-label={`Open photo: ${image.title}`}
+              role="tab"
+              aria-selected={viewMode === '3d'}
+              className={viewMode === '3d' ? 'is-active' : ''}
+              onClick={() => setViewMode('3d')}
             >
-              {!failedImages[image.id] ? (
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  loading="lazy"
-                  decoding="async"
-                  width="1200"
-                  height="900"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  onError={() => setFailedImages((current) => ({ ...current, [image.id]: true }))}
-                />
-              ) : (
-                <span className="public-gallery__fallback" role="img" aria-label={image.alt}><Images size={27} /><span>Ceylon Spice</span></span>
-              )}
-              <span className="public-gallery__shade" aria-hidden="true" />
-              <span className="public-gallery__caption">
-                <span>{image.type}</span>
-                <strong>{image.title}</strong>
-                <small>{image.description}</small>
-              </span>
-              <span className="public-gallery__expand" aria-hidden="true"><Expand size={17} /></span>
+              <Box size={14} aria-hidden="true" /> 3D Stage
             </button>
-          ))}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'grid'}
+              className={viewMode === 'grid' ? 'is-active' : ''}
+              onClick={() => setViewMode('grid')}
+            >
+              <LayoutGrid size={14} aria-hidden="true" /> Grid View
+            </button>
+          </div>
+          <span className="text-xs text-slate-500">
+            {viewMode === '3d' ? 'Click side frames to spin • Click center frame to expand' : 'Tap any photo to expand'}
+          </span>
         </div>
+
+        {viewMode === '3d' ? (
+          <div className="public-coverflow" aria-label="3D photo coverflow showcase">
+            <div className="public-coverflow__stage">
+              {galleryImages.map((image, index) => {
+                const len = galleryImages.length;
+                let offset = index - coverIndex;
+                if (offset > len / 2) offset -= len;
+                if (offset < -len / 2) offset += len;
+                const abs = Math.abs(offset);
+                const isCenter = offset === 0;
+                const visible = abs <= 2;
+
+                const transform = isCenter
+                  ? 'translateX(0%) translateZ(90px) scale(1) rotateY(0deg)'
+                  : `translateX(${offset * 52}%) translateZ(${-abs * 110}px) scale(${1 - abs * 0.14}) rotateY(${
+                      offset > 0 ? -32 : 32
+                    }deg)`;
+
+                return (
+                  <button
+                    key={image.id}
+                    type="button"
+                    ref={(el) => {
+                      tileRefs.current[index] = el;
+                    }}
+                    onClick={() => (isCenter ? openLightbox(index) : setCoverIndex(index))}
+                    className={`public-coverflow__slide${isCenter ? ' is-center' : ''}`}
+                    style={{
+                      transform,
+                      zIndex: 10 - abs,
+                      opacity: visible ? 1 - abs * 0.22 : 0,
+                      pointerEvents: visible ? 'auto' : 'none',
+                    }}
+                    aria-label={isCenter ? `Expand photo: ${image.title}` : `Focus photo: ${image.title}`}
+                  >
+                    {!failedImages[image.id] ? (
+                      <img
+                        src={image.src}
+                        alt={image.alt}
+                        loading="lazy"
+                        decoding="async"
+                        onError={() => setFailedImages((current) => ({ ...current, [image.id]: true }))}
+                      />
+                    ) : (
+                      <span className="public-gallery__fallback" role="img" aria-label={image.alt}>
+                        <Images size={27} />
+                        <span>Ceylon Spice</span>
+                      </span>
+                    )}
+                    <span className="public-gallery__shade" aria-hidden="true" />
+                    <span className="public-gallery__caption">
+                      <span>{image.type}</span>
+                      <strong>{image.title}</strong>
+                      <small>{image.description}</small>
+                    </span>
+                    {isCenter && (
+                      <span className="public-gallery__expand" aria-hidden="true">
+                        <Expand size={17} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="public-coverflow__controls">
+              <button
+                type="button"
+                className="public-coverflow__nav"
+                aria-label="Previous gallery photo"
+                onClick={() => setCoverIndex((i) => (i - 1 + galleryImages.length) % galleryImages.length)}
+              >
+                <ArrowLeft size={18} />
+              </button>
+              <div className="public-coverflow__dots" role="tablist" aria-label="Select gallery photo">
+                {galleryImages.map((img, idx) => (
+                  <button
+                    key={img.id}
+                    type="button"
+                    className={`public-coverflow__dot${idx === coverIndex ? ' is-active' : ''}`}
+                    onClick={() => setCoverIndex(idx)}
+                    aria-label={`Show ${img.title}`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className="public-coverflow__nav"
+                aria-label="Next gallery photo"
+                onClick={() => setCoverIndex((i) => (i + 1) % galleryImages.length)}
+              >
+                <ArrowRight size={18} />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="public-gallery__grid">
+            {galleryImages.map((image, index) => (
+              <button
+                className={`public-gallery__tile public-gallery__tile--${index + 1}`}
+                type="button"
+                key={image.id}
+                ref={(element) => { tileRefs.current[index] = element; }}
+                onClick={() => openLightbox(index)}
+                aria-label={`Open photo: ${image.title}`}
+              >
+                {!failedImages[image.id] ? (
+                  <img
+                    src={image.src}
+                    alt={image.alt}
+                    loading="lazy"
+                    decoding="async"
+                    width="1200"
+                    height="900"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    onError={() => setFailedImages((current) => ({ ...current, [image.id]: true }))}
+                  />
+                ) : (
+                  <span className="public-gallery__fallback" role="img" aria-label={image.alt}><Images size={27} /><span>Ceylon Spice</span></span>
+                )}
+                <span className="public-gallery__shade" aria-hidden="true" />
+                <span className="public-gallery__caption">
+                  <span>{image.type}</span>
+                  <strong>{image.title}</strong>
+                  <small>{image.description}</small>
+                </span>
+                <span className="public-gallery__expand" aria-hidden="true"><Expand size={17} /></span>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="public-gallery__footnote"><ArrowDownLeft size={15} aria-hidden="true" /> Tap any photo to take a closer look</div>
       </div>
 

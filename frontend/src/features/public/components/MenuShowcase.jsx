@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Flame, Leaf, RefreshCw, UtensilsCrossed } from 'lucide-react';
+import { ArrowRight, ChefHat, Clock, Flame, Leaf, RefreshCw, RotateCcw, Sparkles, UtensilsCrossed } from 'lucide-react';
 import { getErrorMessage } from '../../../api/axios';
 import { publicMenuApi } from '../../../api/endpoints';
 import { formatCurrency } from '../../../utils/formatters';
+import { use3DTilt } from '../hooks/use3DTilt';
+import './menu-3d.css';
 
 const CATEGORY_PHOTOS = [
   { test: /rice|curry|kottu|ceylon|lankan/i, src: 'https://images.unsplash.com/photo-1743525700011-afac212694d7?auto=format&fit=crop&w=1000&q=82' },
@@ -76,6 +78,115 @@ function MenuError({ message, onRetry }) {
       <button className="public-button public-button--secondary" type="button" onClick={onRetry}>
         <RefreshCw size={15} aria-hidden="true" /> Try again
       </button>
+    </div>
+  );
+}
+
+function DishCard3D({ item }) {
+  const [flipped, setFlipped] = useState(false);
+  const tiltRef = use3DTilt({ maxTilt: 6.5, smoothness: 0.14 });
+
+  const defaultVariant = item.variants?.find((variant) => variant.isDefault);
+  const price = defaultVariant?.price ?? item.basePrice;
+  const prepMins = item.prepTimeMins || 15;
+
+  return (
+    <div className="public-dish-3d-stage">
+      <div ref={tiltRef} className="public-dish-3d-tilt">
+        <div className={`public-dish-3d-flipper${flipped ? ' is-flipped' : ''}`}>
+          {/* FRONT FACE */}
+          <article className="public-dish-card public-dish-3d-face public-dish-3d-face--front">
+            <div className="public-dish-3d-glare" aria-hidden="true" />
+            <div className="public-dish-card__media">
+              <FoodImage src={menuItemPhoto(item)} alt={item.name} className="public-dish-card__photo" />
+              {item.isPopular && (
+                <span className="public-dish-card__popular">
+                  <Flame size={13} fill="currentColor" aria-hidden="true" /> Popular
+                </span>
+              )}
+              {item.isVeg && (
+                <span className="public-dish-card__vegetarian" title="Vegetarian">
+                  <Leaf size={15} aria-label="Vegetarian" />
+                </span>
+              )}
+            </div>
+            <div className="public-dish-card__body">
+              <div className="public-dish-card__meta">{item.categoryName}</div>
+              <h3>{item.name}</h3>
+              <p>{item.description || 'Prepared fresh in our kitchen with the flavours of the island.'}</p>
+              <div className="public-dish-card__footer">
+                <div>
+                  <span className="public-dish-card__price">{formatCurrency(price, 'LKR', 0)}</span>
+                  <span className="public-dish-card__price-caption"> per serving</span>
+                </div>
+                <button
+                  type="button"
+                  className="public-dish-card__flip-btn"
+                  onClick={() => setFlipped(true)}
+                  aria-label={`View chef's note for ${item.name}`}
+                >
+                  <ChefHat size={13} aria-hidden="true" /> Chef’s Note
+                </button>
+              </div>
+            </div>
+          </article>
+
+          {/* BACK FACE — CHEF'S NOTE */}
+          <div className="public-dish-3d-face public-dish-3d-face--back" aria-hidden={!flipped}>
+            <div className="public-dish-3d-back__header">
+              <div>
+                <span className="public-dish-3d-back__eyebrow">
+                  <Sparkles size={12} aria-hidden="true" /> Chef’s Tasting Note
+                </span>
+                <h3 className="public-dish-3d-back__title">{item.name}</h3>
+              </div>
+              <button
+                type="button"
+                className="public-dish-3d-back__close"
+                onClick={() => setFlipped(false)}
+                aria-label={`Flip back ${item.name}`}
+              >
+                <RotateCcw size={12} aria-hidden="true" /> Back
+              </button>
+            </div>
+
+            <div className="public-dish-3d-back__body">
+              <p className="public-dish-3d-back__note">
+                {item.description || 'Slow-crafted with roasted Ceylon spices and fresh local produce, plated to order.'}
+              </p>
+
+              <div className="public-dish-3d-back__pills">
+                <span className="public-dish-3d-back__pill">
+                  <Clock size={12} aria-hidden="true" /> ~{prepMins} mins fresh
+                </span>
+                <span className="public-dish-3d-back__pill">
+                  {item.isVeg ? <Leaf size={12} aria-hidden="true" /> : <Flame size={12} aria-hidden="true" />}
+                  {item.isVeg ? 'Vegetarian' : 'House Special'}
+                </span>
+              </div>
+
+              {item.variants?.length > 0 && (
+                <div className="public-dish-3d-back__variants">
+                  <span className="public-dish-3d-back__variants-label">Available Portions</span>
+                  {item.variants.slice(0, 3).map((v) => (
+                    <div className="public-dish-3d-back__variant-row" key={v.id || v.name}>
+                      <span>{v.name}</span>
+                      <strong>{formatCurrency(v.price, 'LKR', 0)}</strong>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="public-dish-3d-back__footer">
+              <span className="text-xs text-amber-200/80">{item.categoryName}</span>
+              <a className="public-dish-3d-back__cta" href="#reservation">
+                Reserve a Table <ArrowRight size={13} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -207,28 +318,9 @@ export function MenuShowcase() {
             <MenuLoadingState />
           ) : !error && visibleItems.length ? (
             <div className="public-menu__cards">
-              {visibleItems.map((item) => {
-                const defaultVariant = item.variants?.find((variant) => variant.isDefault);
-                const price = defaultVariant?.price ?? item.basePrice;
-                return (
-                  <article className="public-dish-card" key={item.id}>
-                    <div className="public-dish-card__media">
-                      <FoodImage src={menuItemPhoto(item)} alt={item.name} className="public-dish-card__photo" />
-                      {item.isPopular && <span className="public-dish-card__popular"><Flame size={13} fill="currentColor" aria-hidden="true" /> Popular</span>}
-                      {item.isVeg && <span className="public-dish-card__vegetarian" title="Vegetarian"><Leaf size={15} aria-label="Vegetarian" /></span>}
-                    </div>
-                    <div className="public-dish-card__body">
-                      <div className="public-dish-card__meta">{item.categoryName}</div>
-                      <h3>{item.name}</h3>
-                      <p>{item.description || 'Prepared fresh in our kitchen with the flavours of the island.'}</p>
-                      <div className="public-dish-card__footer">
-                        <span className="public-dish-card__price">{formatCurrency(price, 'LKR', 0)}</span>
-                        <span className="public-dish-card__price-caption">per serving</span>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+              {visibleItems.map((item) => (
+                <DishCard3D key={item.id} item={item} />
+              ))}
             </div>
           ) : !error ? (
             <div className="public-menu__empty public-menu__empty--dishes" role="status">

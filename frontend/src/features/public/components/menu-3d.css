@@ -1,0 +1,270 @@
+/* ==========================================================================
+   Step 2: 3D Perspective Tilt & Flip-to-Chef-Notes Menu Cards
+   ========================================================================== */
+
+.public-dish-3d-stage {
+  perspective: 1200px;
+  height: 100%;
+}
+
+.public-dish-3d-tilt {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  will-change: transform;
+  transition: transform 120ms ease-out;
+}
+
+.public-dish-3d-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 27rem;
+  transform-style: preserve-3d;
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-dish-3d-flipper.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.public-dish-3d-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 1.25rem;
+}
+
+.public-dish-3d-face--front {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: rotateY(0deg);
+}
+
+/* Cursor-tracking golden glare across the front dish card */
+.public-dish-3d-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--glare-x, 50%) var(--glare-y, 30%),
+    rgb(255 245 218 / 26%),
+    rgb(217 164 65 / 9%) 40%,
+    transparent 72%
+  );
+  transition: opacity 260ms ease;
+}
+
+.public-dish-3d-tilt[data-tilt-active='true'] .public-dish-3d-glare {
+  opacity: 1;
+}
+
+.public-dish-card__flip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.72rem;
+  border: 1px solid rgb(217 164 65 / 45%);
+  border-radius: 9999px;
+  background: rgb(255 248 240 / 85%);
+  color: var(--public-color-burgundy, #7c1821);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.public-dish-card__flip-btn:hover {
+  background: var(--public-color-burgundy, #7c1821);
+  color: #fff8f0;
+  transform: translateY(-1px);
+}
+
+/* Back Face: Luxury Dark Burgundy-Charcoal Chef's Note */
+.public-dish-3d-face--back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  color: #fff8f0;
+  background:
+    radial-gradient(circle at 85% 15%, rgb(217 164 65 / 18%), transparent 50%),
+    linear-gradient(155deg, #2b1315 0%, #4b141a 52%, #1d1413 100%);
+  border: 1px solid rgb(217 164 65 / 45%);
+  box-shadow: 0 1.5rem 3.5rem rgb(33 17 15 / 26%);
+  overflow: hidden;
+}
+
+.public-dish-3d-back__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgb(217 164 65 / 24%);
+}
+
+.public-dish-3d-back__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--public-color-gold, #d9a441);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.public-dish-3d-back__title {
+  margin-top: 0.35rem;
+  font-family: var(--public-font-display);
+  font-size: 1.35rem;
+  line-height: 1.15;
+  color: #fff8f0;
+}
+
+.public-dish-3d-back__close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 248 240 / 28%);
+  background: rgb(255 248 240 / 8%);
+  color: #fff8f0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 160ms ease;
+}
+
+.public-dish-3d-back__close:hover {
+  background: rgb(255 248 240 / 18%);
+}
+
+.public-dish-3d-back__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin-block: 1rem;
+  flex: 1;
+}
+
+.public-dish-3d-back__note {
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: rgb(255 248 240 / 84%);
+}
+
+.public-dish-3d-back__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.public-dish-3d-back__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.65rem;
+  border-radius: 9999px;
+  background: rgb(255 248 240 / 10%);
+  border: 1px solid rgb(217 164 65 / 26%);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fde68a;
+}
+
+.public-dish-3d-back__variants {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.public-dish-3d-back__variants-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 248 240 / 58%);
+}
+
+.public-dish-3d-back__variant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.6rem;
+  background: rgb(255 248 240 / 7%);
+  font-size: 0.76rem;
+}
+
+.public-dish-3d-back__variant-row strong {
+  color: var(--public-color-gold, #d9a441);
+  font-variant-numeric: tabular-nums;
+}
+
+.public-dish-3d-back__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgb(217 164 65 / 24%);
+}
+
+.public-dish-3d-back__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border-radius: 9999px;
+  background: var(--public-color-gold, #d9a441);
+  color: #211513;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.public-dish-3d-back__cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+/* Subtle 3D lift on category cards too */
+.public-category-card {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease;
+}
+
+.public-category-card:hover {
+  transform: translateY(-6px) scale(1.012);
+  box-shadow: 0 1.4rem 2.8rem rgb(44 17 15 / 18%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-dish-3d-tilt {
+    transform: none !important;
+  }
+  .public-dish-3d-flipper {
+    transition-duration: 180ms;
+  }
+}

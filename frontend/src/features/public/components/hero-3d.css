@@ -1,0 +1,186 @@
+/* ==========================================================================
+   Step 1: 3D Parallax Hero Stage, Ember Atmosphere & Live Kitchen Pill
+   ========================================================================== */
+
+.public-ember-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+
+.public-hero__stage {
+  position: relative;
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+  width: 100%;
+}
+
+/* Soft volumetric 3D floor shadow beneath the floating arch */
+.public-hero__floor-shadow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -1.75rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgb(65 22 18 / 28%) 0%, rgb(65 22 18 / 0%) 72%);
+  filter: blur(12px);
+  pointer-events: none;
+  transition: transform 280ms ease-out;
+}
+
+.public-hero__visual--3d {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  will-change: transform;
+  transition: box-shadow 300ms ease;
+}
+
+.public-hero__visual--3d[data-tilt-active='true'] {
+  box-shadow:
+    0 2.75rem 6rem rgb(70 27 20 / 24%),
+    0 0 0 1px rgb(217 164 65 / 35%);
+}
+
+/* Specular cursor-tracking golden light sheen */
+.public-hero__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--glare-x, 50%) var(--glare-y, 30%),
+    rgb(255 244 214 / 24%),
+    rgb(217 164 65 / 8%) 38%,
+    transparent 70%
+  );
+  transition: opacity 320ms ease;
+  mix-blend-mode: soft-light;
+}
+
+.public-hero__visual--3d[data-tilt-active='true'] .public-hero__glare {
+  opacity: 1;
+}
+
+/* Elevated 3D layers inside the arched frame */
+.public-hero__visual--3d .public-hero__offer-badge {
+  transform: translateZ(56px) rotate(-9deg);
+  transform-style: preserve-3d;
+  box-shadow:
+    0 1.4rem 3rem rgb(33 27 25 / 26%),
+    0 0 24px rgb(217 164 65 / 22%);
+}
+
+/* Slowly spinning gold orbital seal ring around the badge */
+.public-hero__badge-orbit {
+  position: absolute;
+  inset: -0.45rem;
+  border: 1px dashed rgb(217 164 65 / 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: public-orbit-spin 22s linear infinite;
+}
+
+@keyframes public-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.public-hero__visual--3d .public-hero__image-caption {
+  transform: translateZ(34px);
+}
+
+/* Floating 3D Glassmorphic Live Kitchen Pill */
+.public-hero__live-pill {
+  position: absolute;
+  z-index: 4;
+  top: 11%;
+  right: -1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid rgb(255 248 240 / 55%);
+  border-radius: 9999px;
+  background: rgb(26 18 16 / 74%);
+  color: var(--public-color-cream, #fff8f0);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1.25rem 2.75rem rgb(24 14 12 / 28%);
+  transform: translateZ(48px);
+}
+
+.public-hero__live-dot {
+  position: relative;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+  flex-shrink: 0;
+}
+
+.public-hero__live-dot::after {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid #34d399;
+  content: '';
+  animation: public-live-pulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes public-live-pulse {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.public-hero__live-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.public-hero__live-text strong {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff8f0;
+}
+
+.public-hero__live-text small {
+  font-size: 0.62rem;
+  color: rgb(255 248 240 / 72%);
+}
+
+@media (max-width: 1024px) {
+  .public-hero__live-pill {
+    right: 0.75rem;
+    top: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-hero__badge-orbit,
+  .public-hero__live-dot::after {
+    animation: none;
+  }
+  .public-hero__visual--3d {
+    transform: none !important;
+  }
+}

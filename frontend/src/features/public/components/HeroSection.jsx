@@ -1,14 +1,23 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Flame, Sparkles } from 'lucide-react';
+import { usePublicRestaurant } from '../PublicRestaurantContext';
+import { use3DTilt } from '../hooks/use3DTilt';
+import { EmberCanvas } from './EmberCanvas';
+import './hero-3d.css';
 
 const HERO_IMAGE =
   'https://images.unsplash.com/photo-1743525700011-afac212694d7?auto=format&fit=crop&fm=jpg&q=85&w=2200';
 
 export function HeroSection() {
   const [imageFailed, setImageFailed] = useState(false);
+  const { contact } = usePublicRestaurant();
+  const tiltRef = use3DTilt({ maxTilt: 8, smoothness: 0.11 });
+
+  const cityLabel = contact?.address ? contact.address.split(',').slice(-2).join(',').trim() : 'Colombo, Sri Lanka';
 
   return (
     <section id="home" className="public-hero" aria-labelledby="hero-title">
+      <EmberCanvas count={34} />
       <div className="public-hero__ornament public-hero__ornament--top" aria-hidden="true" />
       <div className="public-hero__inner public-container">
         <section className="public-hero__copy public-reveal" aria-labelledby="hero-title">
@@ -56,40 +65,65 @@ export function HeroSection() {
           </a>
         </section>
 
-        <figure className={`public-hero__visual${imageFailed ? ' public-hero__visual--fallback' : ''}`}>
-          {!imageFailed && (
-            <img
-              className="public-hero__image"
-              src={HERO_IMAGE}
-              alt="A colorful spread of Sri Lankan curries, rice, and fresh accompaniments"
-              fetchPriority="high"
-              decoding="async"
-              onError={() => setImageFailed(true)}
-            />
-          )}
-          {imageFailed && (
-            <div className="public-hero__image-fallback" role="img" aria-label="Warm illustrated Ceylon spice colors">
-              <span>Gather around</span>
-              <strong>Flavour lives here.</strong>
+        <div className="public-hero__stage">
+          <div className="public-hero__floor-shadow" aria-hidden="true" />
+          <figure
+            ref={tiltRef}
+            className={`public-hero__visual public-hero__visual--3d${
+              imageFailed ? ' public-hero__visual--fallback' : ''
+            }`}
+          >
+            {!imageFailed && (
+              <img
+                className="public-hero__image"
+                src={HERO_IMAGE}
+                alt="A colorful spread of Sri Lankan curries, rice, and fresh accompaniments"
+                fetchPriority="high"
+                decoding="async"
+                onError={() => setImageFailed(true)}
+              />
+            )}
+            {imageFailed && (
+              <div className="public-hero__image-fallback" role="img" aria-label="Warm illustrated Ceylon spice colors">
+                <span>Gather around</span>
+                <strong>Flavour lives here.</strong>
+              </div>
+            )}
+            <div className="public-hero__image-wash" aria-hidden="true" />
+            <div className="public-hero__glare" aria-hidden="true" />
+
+            <div className="public-hero__offer-badge">
+              <span className="public-hero__badge-orbit" aria-hidden="true" />
+              <span>Made with</span>
+              <strong>
+                island
+                <br />
+                spice
+              </strong>
+              <Sparkles size={15} aria-hidden="true" />
             </div>
-          )}
-          <div className="public-hero__image-wash" aria-hidden="true" />
 
-          <div className="public-hero__offer-badge">
-            <span>Made with</span>
-            <strong>island<br />spice</strong>
-            <Sparkles size={15} aria-hidden="true" />
-          </div>
+            <div className="public-hero__live-pill" aria-label="Kitchen status">
+              <span className="public-hero__live-dot" aria-hidden="true" />
+              <span className="public-hero__live-text">
+                <strong>Wood-Fire Grill Live</strong>
+                <small>{cityLabel}</small>
+              </span>
+              <Flame size={15} className="text-amber-400 shrink-0" aria-hidden="true" />
+            </div>
 
-          <figcaption className="public-hero__image-caption">
-            <span className="public-hero__caption-mark" aria-hidden="true">C</span>
-            <span>
-              <strong>Rooted in Ceylon</strong>
-              <small>Made to be shared</small>
-            </span>
-            <span className="public-hero__caption-line" aria-hidden="true" />
-          </figcaption>
-        </figure>
+            <figcaption className="public-hero__image-caption">
+              <span className="public-hero__caption-mark" aria-hidden="true">
+                C
+              </span>
+              <span>
+                <strong>Rooted in Ceylon</strong>
+                <small>Made to be shared</small>
+              </span>
+              <span className="public-hero__caption-line" aria-hidden="true" />
+            </figcaption>
+          </figure>
+        </div>
       </div>
 
       <div className="public-hero__ornament public-hero__ornament--bottom" aria-hidden="true" />

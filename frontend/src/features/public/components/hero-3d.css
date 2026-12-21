@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Step 1: 3D Parallax Hero Stage, Ember Atmosphere & Live Kitchen Pill
+   Advanced 3D Interactive Home Hero — Ceylon Spice Kitchen & Grill
    ========================================================================== */
 
 .public-ember-canvas {
@@ -9,28 +9,154 @@
   height: 100%;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
+.public-hero--advanced {
+  padding-top: clamp(6.5rem, 10vw, 8.25rem) !important;
+  padding-bottom: 0 !important;
+  overflow: hidden;
+}
+
+/* Shimmering editorial highlight on hero title italic */
+.public-hero--advanced .public-hero__title span {
+  background: linear-gradient(120deg, #7c1821 0%, #b4232d 42%, #d9a441 60%, #7c1821 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: public-gold-text-shimmer 7s linear infinite;
+}
+
+@keyframes public-gold-text-shimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+/* Editorial 3-metric craft strip */
+.public-hero__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+  padding: 0.9rem 1.05rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(217 164 65 / 30%);
+  background: rgb(255 255 255 / 60%);
+  backdrop-filter: blur(10px);
+  max-width: 31rem;
+}
+
+.public-hero__metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.public-hero__metric + .public-hero__metric {
+  padding-left: 0.75rem;
+  border-left: 1px solid rgb(217 164 65 / 26%);
+}
+
+.public-hero__metric strong {
+  font-family: var(--public-font-display);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--public-color-burgundy, #7c1821);
+}
+
+.public-hero__metric span {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--public-color-muted, #6f625c);
+  letter-spacing: 0.02em;
+}
+
+/* Instant Hero Quick-Reserve Glass Bar */
+.public-hero__quickbook {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.45rem;
+  padding: 0.55rem;
+  border-radius: 1.15rem;
+  border: 1px solid rgb(217 164 65 / 42%);
+  background: rgb(255 255 255 / 86%);
+  box-shadow: 0 1.25rem 2.75rem rgb(65 22 18 / 10%);
+  backdrop-filter: blur(14px);
+  max-width: 33rem;
+}
+
+.public-hero__qb-field {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1 1 8.5rem;
+  padding: 0.48rem 0.7rem;
+  border-radius: 0.8rem;
+  background: rgb(255 248 240 / 85%);
+  border: 1px solid rgb(217 164 65 / 22%);
+  color: var(--public-color-burgundy, #7c1821);
+}
+
+.public-hero__qb-field input,
+.public-hero__qb-field select {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--public-color-charcoal, #211b19);
+  font-size: 0.78rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.public-hero__qb-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.68rem 1.15rem;
+  border: 0;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, #8f101c 0%, #610b14 100%);
+  color: #fff8f0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 0.65rem 1.5rem rgb(124 24 33 / 26%);
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.public-hero__qb-submit:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+/* 3D Parallax Stage */
 .public-hero__stage {
   position: relative;
-  perspective: 1400px;
+  perspective: 1450px;
   perspective-origin: 50% 45%;
   width: 100%;
 }
 
-/* Soft volumetric 3D floor shadow beneath the floating arch */
 .public-hero__floor-shadow {
   position: absolute;
   left: 10%;
   right: 10%;
   bottom: -1.75rem;
-  height: 2.5rem;
+  height: 2.6rem;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgb(65 22 18 / 28%) 0%, rgb(65 22 18 / 0%) 72%);
-  filter: blur(12px);
+  background: radial-gradient(ellipse at center, rgb(65 22 18 / 30%) 0%, rgb(65 22 18 / 0%) 72%);
+  filter: blur(13px);
   pointer-events: none;
-  transition: transform 280ms ease-out;
 }
 
 .public-hero__visual--3d {
@@ -42,11 +168,25 @@
 
 .public-hero__visual--3d[data-tilt-active='true'] {
   box-shadow:
-    0 2.75rem 6rem rgb(70 27 20 / 24%),
-    0 0 0 1px rgb(217 164 65 / 35%);
+    0 2.9rem 6.2rem rgb(70 27 20 / 26%),
+    0 0 0 1px rgb(217 164 65 / 45%);
 }
 
-/* Specular cursor-tracking golden light sheen */
+.public-hero__image--animated {
+  animation: public-hero-kenburns 7s ease-out both;
+}
+
+@keyframes public-hero-kenburns {
+  from {
+    opacity: 0.35;
+    transform: scale(1.07);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .public-hero__glare {
   position: absolute;
   inset: 0;
@@ -55,9 +195,9 @@
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    420px circle at var(--glare-x, 50%) var(--glare-y, 30%),
-    rgb(255 244 214 / 24%),
-    rgb(217 164 65 / 8%) 38%,
+    440px circle at var(--glare-x, 50%) var(--glare-y, 30%),
+    rgb(255 244 214 / 26%),
+    rgb(217 164 65 / 9%) 38%,
     transparent 70%
   );
   transition: opacity 320ms ease;
@@ -68,20 +208,18 @@
   opacity: 1;
 }
 
-/* Elevated 3D layers inside the arched frame */
 .public-hero__visual--3d .public-hero__offer-badge {
-  transform: translateZ(56px) rotate(-9deg);
+  transform: translateZ(60px) rotate(-9deg);
   transform-style: preserve-3d;
   box-shadow:
     0 1.4rem 3rem rgb(33 27 25 / 26%),
-    0 0 24px rgb(217 164 65 / 22%);
+    0 0 24px rgb(217 164 65 / 24%);
 }
 
-/* Slowly spinning gold orbital seal ring around the badge */
 .public-hero__badge-orbit {
   position: absolute;
   inset: -0.45rem;
-  border: 1px dashed rgb(217 164 65 / 70%);
+  border: 1px dashed rgb(217 164 65 / 72%);
   border-radius: 50%;
   pointer-events: none;
   animation: public-orbit-spin 22s linear infinite;
@@ -96,28 +234,24 @@
   }
 }
 
-.public-hero__visual--3d .public-hero__image-caption {
-  transform: translateZ(34px);
-}
-
 /* Floating 3D Glassmorphic Live Kitchen Pill */
 .public-hero__live-pill {
   position: absolute;
   z-index: 4;
-  top: 11%;
-  right: -1.5rem;
+  top: 10%;
+  right: -1.4rem;
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
   padding: 0.65rem 1rem;
   border: 1px solid rgb(255 248 240 / 55%);
   border-radius: 9999px;
-  background: rgb(26 18 16 / 74%);
-  color: var(--public-color-cream, #fff8f0);
+  background: rgb(26 18 16 / 78%);
+  color: #fff8f0;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 1.25rem 2.75rem rgb(24 14 12 / 28%);
-  transform: translateZ(48px);
+  box-shadow: 0 1.25rem 2.75rem rgb(24 14 12 / 30%);
+  transform: translateZ(52px);
 }
 
 .public-hero__live-dot {
@@ -159,13 +293,143 @@
 .public-hero__live-text strong {
   font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
   color: #fff8f0;
 }
 
 .public-hero__live-text small {
   font-size: 0.62rem;
   color: rgb(255 248 240 / 72%);
+}
+
+/* Floating 3D Spotlight Course Card (Bottom of Arch) */
+.public-hero__spotlight-dock {
+  position: absolute;
+  z-index: 4;
+  left: 1.35rem;
+  right: 1.35rem;
+  bottom: 1.35rem;
+  padding: 1rem 1.15rem;
+  border-radius: 1.15rem;
+  border: 1px solid rgb(217 164 65 / 42%);
+  background: rgb(24 14 13 / 78%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #fff8f0;
+  transform: translateZ(44px);
+  box-shadow: 0 1.4rem 3rem rgb(18 9 8 / 38%);
+}
+
+.public-hero__spotlight-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.public-hero__spotlight-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f4c86a;
+}
+
+.public-hero__spotlight-title {
+  margin-top: 0.2rem;
+  font-family: var(--public-font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #fff8f0;
+}
+
+.public-hero__spotlight-desc {
+  margin-top: 0.2rem;
+  font-size: 0.73rem;
+  color: rgb(255 248 240 / 76%);
+  line-height: 1.4;
+}
+
+.public-hero__spotlight-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgb(255 248 240 / 12%);
+}
+
+.public-hero__spotlight-tab {
+  flex: 1;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.6rem;
+  border: 1px solid transparent;
+  background: rgb(255 248 240 / 7%);
+  color: rgb(255 248 240 / 72%);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.public-hero__spotlight-tab:hover {
+  background: rgb(255 248 240 / 14%);
+  color: #fff8f0;
+}
+
+.public-hero__spotlight-tab.is-active {
+  background: rgb(217 164 65 / 20%);
+  border-color: rgb(217 164 65 / 65%);
+  color: #fde68a;
+}
+
+/* Infinite Luxury Editorial Marquee Ticker */
+.public-hero__marquee {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(3rem, 5vw, 4.5rem);
+  padding-block: 0.95rem;
+  border-top: 1px solid rgb(217 164 65 / 32%);
+  border-bottom: 1px solid rgb(217 164 65 / 32%);
+  background: linear-gradient(90deg, #2b1214 0%, #5e131b 50%, #2b1214 100%);
+  overflow: hidden;
+  user-select: none;
+}
+
+.public-hero__marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 2.25rem;
+  animation: public-marquee-scroll 30s linear infinite;
+}
+
+.public-hero__marquee:hover .public-hero__marquee-track {
+  animation-play-state: paused;
+}
+
+.public-hero__marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #fff8f0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.public-hero__marquee-star {
+  color: #f4c86a;
+}
+
+@keyframes public-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @media (max-width: 1024px) {
@@ -175,9 +439,22 @@
   }
 }
 
+@media (max-width: 640px) {
+  .public-hero__metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0.75rem;
+  }
+  .public-hero__spotlight-tabs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .public-hero__badge-orbit,
-  .public-hero__live-dot::after {
+  .public-hero__live-dot::after,
+  .public-hero__marquee-track,
+  .public-hero--advanced .public-hero__title span {
     animation: none;
   }
   .public-hero__visual--3d {

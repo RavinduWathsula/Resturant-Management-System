@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Clock3, Mail, MapPin, Phone, Send, Globe2 } from 'lucide-react';
 import { getErrorMessage } from '../../../api/axios';
 import { publicReservationsApi } from '../../../api/endpoints';
@@ -53,6 +53,21 @@ export function ReservationContact() {
   const minimumDate = `${today.year}-${today.month}-${today.day}`;
   const hours = formatOpeningHours(contact?.openingHours);
   const website = safeWebsite(contact?.website);
+
+  useEffect(() => {
+    const onHeroPrefill = (event) => {
+      const { date, partySize } = event.detail || {};
+      setForm((current) => ({
+        ...current,
+        ...(date ? { date } : {}),
+        ...(partySize ? { partySize: String(partySize) } : {}),
+      }));
+      setSuccess(false);
+      setSubmitError('');
+    };
+    window.addEventListener('rms:hero-prefill-reservation', onHeroPrefill);
+    return () => window.removeEventListener('rms:hero-prefill-reservation', onHeroPrefill);
+  }, []);
 
   const update = (event) => {
     const { name, value } = event.target;

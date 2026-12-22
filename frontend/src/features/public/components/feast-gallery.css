@@ -1,0 +1,657 @@
+/* ==========================================================================
+   Interactive Photography Gallery — "A FEAST FOR YOUR EYES."
+   Asymmetric magazine-editorial mosaic + optional horizontal scrolling
+   strip, scroll reveal, subtle parallax, hover zoom, captions, and
+   full-screen lightbox. Strictly scoped to .public-site .feast-gallery.
+   ========================================================================== */
+
+.public-site .feast-gallery {
+  position: relative;
+  overflow-x: clip;
+  padding: clamp(5rem, 9vw, 8.5rem) 0;
+  background: var(--public-color-white);
+  color: var(--public-color-charcoal);
+}
+
+.public-site .feast-gallery__container {
+  width: min(var(--public-container-width), calc(100% - var(--public-container-gutter) * 2));
+  margin: 0 auto;
+}
+
+/* ---------- Editorial Header & Controls ---------- */
+.public-site .feast-gallery__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) auto;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: end;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.public-site .feast-gallery__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.44rem 1rem;
+  border-radius: var(--public-radius-pill);
+  background: var(--public-color-blush);
+  color: var(--public-color-burgundy);
+  font-family: var(--public-font-avant);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 1.1rem;
+}
+
+.public-site .feast-gallery__title {
+  font-family: var(--public-font-avant);
+  font-weight: 800;
+  font-size: clamp(2.65rem, 6.4vw, 5.75rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--public-color-charcoal);
+}
+
+.public-site .feast-gallery__title em {
+  display: block;
+  font-family: var(--public-font-display);
+  font-style: italic;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  font-size: 1.12em;
+  color: var(--public-color-burgundy);
+  margin-top: 0.12rem;
+}
+
+/* View Mode Switcher (Magazine vs Horizontal Strip) */
+.public-site .feast-gallery__mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem;
+  border-radius: var(--public-radius-pill);
+  background: var(--public-color-cream);
+  border: 1px solid rgb(133 13 53 / 16%);
+  gap: 0.25rem;
+  justify-self: end;
+}
+
+.public-site .feast-gallery__mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.62rem 1.1rem;
+  border-radius: var(--public-radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--public-color-muted);
+  font-family: var(--public-font-avant);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
+}
+
+.public-site .feast-gallery__mode-btn.is-active {
+  background: var(--public-color-burgundy);
+  color: var(--public-color-white);
+  box-shadow: 0 0.5rem 1.25rem rgb(133 13 53 / 24%);
+}
+
+/* Category Filter Row */
+.public-site .feast-gallery__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: clamp(2rem, 3.8vw, 3rem);
+}
+
+.public-site .feast-filter-pill {
+  padding: 0.5rem 1.05rem;
+  border-radius: var(--public-radius-pill);
+  border: 1px solid rgb(32 23 27 / 13%);
+  background: var(--public-color-white);
+  color: var(--public-color-muted);
+  font-family: var(--public-font-avant);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 220ms var(--public-ease-out);
+}
+
+.public-site .feast-filter-pill:hover {
+  border-color: var(--public-color-burgundy);
+  color: var(--public-color-burgundy);
+}
+
+.public-site .feast-filter-pill.is-active {
+  background: var(--public-color-charcoal);
+  border-color: var(--public-color-charcoal);
+  color: var(--public-color-cream);
+}
+
+/* ---------- Asymmetric Magazine Editorial Mosaic ---------- */
+.public-site .feast-mosaic {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(9.5rem, auto);
+  gap: clamp(1rem, 2vw, 1.6rem);
+  align-items: stretch;
+}
+
+/* Distinct Magazine Spans & Varied Dimensions */
+.public-site .feast-tile--hero {
+  grid-column: span 7;
+  grid-row: span 3;
+  min-height: 29rem;
+  border-radius: 2.25rem;
+}
+
+.public-site .feast-tile--tall {
+  grid-column: span 5;
+  grid-row: span 3;
+  min-height: 29rem;
+  border-radius: 14rem 14rem 2rem 2rem;
+}
+
+.public-site .feast-tile--square {
+  grid-column: span 4;
+  grid-row: span 2;
+  min-height: 21rem;
+  border-radius: 2rem;
+}
+
+.public-site .feast-tile--wide {
+  grid-column: span 8;
+  grid-row: span 2;
+  min-height: 21rem;
+  border-radius: 2.25rem;
+}
+
+.public-site .feast-tile--feature-left {
+  grid-column: span 5;
+  grid-row: span 2;
+  min-height: 22rem;
+  border-radius: 2rem 8rem 2rem 2rem;
+}
+
+.public-site .feast-tile--feature-mid {
+  grid-column: span 4;
+  grid-row: span 2;
+  min-height: 22rem;
+  border-radius: 2rem;
+}
+
+.public-site .feast-tile--feature-right {
+  grid-column: span 3;
+  grid-row: span 2;
+  min-height: 22rem;
+  border-radius: 9rem;
+}
+
+.public-site .feast-tile {
+  position: relative;
+  overflow: hidden;
+  background: var(--public-color-blush);
+  border: 1px solid rgb(32 23 27 / 8%);
+  box-shadow: var(--public-shadow-card);
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(34px) scale(0.97);
+  transition:
+    opacity 720ms var(--public-ease-out),
+    transform 820ms var(--public-ease-out),
+    box-shadow 340ms ease;
+}
+
+.public-site .feast-tile.is-inview {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.public-site .feast-tile:hover {
+  box-shadow: 0 2rem 4.2rem rgb(133 13 53 / 18%);
+}
+
+.public-site .feast-tile__media {
+  position: absolute;
+  inset: -6% 0;
+  will-change: transform;
+}
+
+.public-site .feast-tile__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 780ms var(--public-ease-out);
+}
+
+.public-site .feast-tile:hover .feast-tile__media img {
+  transform: scale(1.075);
+}
+
+.public-site .feast-tile__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(20 12 16 / 4%) 0%,
+    rgb(20 12 16 / 14%) 48%,
+    rgb(20 12 16 / 84%) 100%
+  );
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+
+.public-site .feast-tile__expand {
+  position: absolute;
+  top: 1.15rem;
+  right: 1.15rem;
+  z-index: 3;
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 90%);
+  backdrop-filter: blur(8px);
+  color: var(--public-color-burgundy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 260ms ease, transform 280ms var(--public-ease-spring);
+}
+
+.public-site .feast-tile:hover .feast-tile__expand,
+.public-site .feast-tile:focus-visible .feast-tile__expand {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.public-site .feast-tile__caption {
+  position: absolute;
+  left: 1.35rem;
+  right: 1.35rem;
+  bottom: 1.3rem;
+  z-index: 3;
+  color: var(--public-color-white);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.public-site .feast-tile__tag {
+  font-family: var(--public-font-avant);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff99be;
+}
+
+.public-site .feast-tile__title {
+  font-family: var(--public-font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+  font-weight: 500;
+  line-height: 1.08;
+  color: var(--public-color-white);
+}
+
+.public-site .feast-tile__desc {
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: rgb(255 249 243 / 82%);
+  max-width: 30rem;
+}
+
+/* ---------- Optional Horizontal Scrolling Gallery ---------- */
+.public-site .feast-strip-wrap {
+  position: relative;
+}
+
+.public-site .feast-strip-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.public-site .feast-strip-hint {
+  font-family: var(--public-font-avant);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--public-color-muted);
+}
+
+.public-site .feast-strip-arrows {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.public-site .feast-strip-arrow {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid rgb(133 13 53 / 22%);
+  background: var(--public-color-cream);
+  color: var(--public-color-burgundy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.public-site .feast-strip-arrow:hover {
+  background: var(--public-color-burgundy);
+  color: var(--public-color-white);
+  transform: scale(1.06);
+}
+
+.public-site .feast-strip {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 0.5rem 0.25rem 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--public-color-burgundy) var(--public-color-blush);
+}
+
+.public-site .feast-strip__card {
+  position: relative;
+  flex: 0 0 clamp(18rem, 34vw, 28rem);
+  height: clamp(22rem, 36vw, 29rem);
+  border-radius: 2rem;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  background: var(--public-color-blush);
+  box-shadow: var(--public-shadow-card);
+}
+
+.public-site .feast-strip__card--arch {
+  flex-basis: clamp(16rem, 26vw, 22rem);
+  border-radius: 13rem 13rem 2rem 2rem;
+}
+
+.public-site .feast-strip__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 720ms var(--public-ease-out);
+}
+
+.public-site .feast-strip__card:hover img {
+  transform: scale(1.07);
+}
+
+/* ---------- Full-Screen Editorial Lightbox ---------- */
+.public-site .feast-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgb(18 10 14 / 92%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  animation: feastFadeIn 220ms var(--public-ease-out);
+}
+
+.public-site .feast-lightbox__topbar {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 5;
+}
+
+.public-site .feast-lightbox__counter {
+  font-family: var(--public-font-avant);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--public-color-cream);
+}
+
+.public-site .feast-lightbox__close {
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 50%;
+  border: 1px solid rgb(255 249 243 / 24%);
+  background: rgb(255 255 255 / 10%);
+  color: var(--public-color-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 220ms ease;
+}
+
+.public-site .feast-lightbox__close:hover {
+  background: var(--public-color-magenta);
+  border-color: transparent;
+  transform: rotate(90deg);
+}
+
+.public-site .feast-lightbox__stage {
+  position: relative;
+  width: min(72rem, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.public-site .feast-lightbox__nav {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 1px solid rgb(255 249 243 / 22%);
+  background: rgb(255 255 255 / 10%);
+  color: var(--public-color-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+
+.public-site .feast-lightbox__nav:hover {
+  background: var(--public-color-burgundy);
+  border-color: transparent;
+  transform: scale(1.08);
+}
+
+.public-site .feast-lightbox__figure {
+  margin: 0;
+  max-width: min(56rem, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.public-site .feast-lightbox__figure img {
+  max-height: 66vh;
+  max-width: 100%;
+  width: auto;
+  border-radius: 1.5rem;
+  object-fit: contain;
+  box-shadow: 0 2.5rem 6rem rgb(0 0 0 / 55%);
+  border: 1px solid rgb(255 249 243 / 16%);
+}
+
+.public-site .feast-lightbox__caption {
+  text-align: center;
+  color: var(--public-color-cream);
+}
+
+.public-site .feast-lightbox__caption span {
+  display: block;
+  font-family: var(--public-font-avant);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ff99be;
+  margin-bottom: 0.3rem;
+}
+
+.public-site .feast-lightbox__caption strong {
+  display: block;
+  font-family: var(--public-font-display);
+  font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+  font-weight: 500;
+}
+
+.public-site .feast-lightbox__caption small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.92rem;
+  color: rgb(255 249 243 / 74%);
+}
+
+.public-site .feast-lightbox__thumbs {
+  margin-top: 1.35rem;
+  display: flex;
+  gap: 0.6rem;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.25rem;
+}
+
+.public-site .feast-lightbox__thumb {
+  width: 3.8rem;
+  height: 2.8rem;
+  border-radius: 0.65rem;
+  overflow: hidden;
+  border: 2px solid transparent;
+  padding: 0;
+  background: transparent;
+  opacity: 0.55;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+.public-site .feast-lightbox__thumb.is-active,
+.public-site .feast-lightbox__thumb:hover {
+  opacity: 1;
+  border-color: var(--public-color-magenta);
+  transform: translateY(-2px);
+}
+
+.public-site .feast-lightbox__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@keyframes feastFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .public-site .feast-gallery__header {
+    grid-template-columns: 1fr;
+  }
+
+  .public-site .feast-gallery__mode-switch {
+    justify-self: start;
+  }
+
+  .public-site .feast-tile--hero,
+  .public-site .feast-tile--tall,
+  .public-site .feast-tile--wide,
+  .public-site .feast-tile--feature-left {
+    grid-column: span 6;
+    grid-row: span 2;
+    min-height: 22rem;
+  }
+
+  .public-site .feast-tile--square,
+  .public-site .feast-tile--feature-mid,
+  .public-site .feast-tile--feature-right {
+    grid-column: span 6;
+    grid-row: span 2;
+    min-height: 20rem;
+    border-radius: 1.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .public-site .feast-mosaic {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+  }
+
+  .public-site .feast-tile--hero,
+  .public-site .feast-tile--tall,
+  .public-site .feast-tile--square,
+  .public-site .feast-tile--wide,
+  .public-site .feast-tile--feature-left,
+  .public-site .feast-tile--feature-mid,
+  .public-site .feast-tile--feature-right {
+    grid-column: span 1;
+    grid-row: span 1;
+    min-height: 18.5rem;
+    border-radius: 1.5rem;
+  }
+
+  .public-site .feast-lightbox__nav {
+    position: absolute;
+    bottom: 5.5rem;
+    z-index: 6;
+  }
+
+  .public-site .feast-lightbox__nav--prev {
+    left: 1rem;
+  }
+
+  .public-site .feast-lightbox__nav--next {
+    right: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-site .feast-tile,
+  .public-site .feast-tile__media img,
+  .public-site .feast-strip__card img {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

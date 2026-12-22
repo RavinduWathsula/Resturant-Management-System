@@ -1,18 +1,49 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Clock3, Mail, MapPin, Phone, Send, Globe2 } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Globe2,
+  Instagram,
+  Loader2,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Phone,
+  Send,
+  Sparkles,
+  User,
+  Users,
+} from 'lucide-react';
 import { getErrorMessage } from '../../../api/axios';
 import { publicReservationsApi } from '../../../api/endpoints';
 import { usePublicRestaurant } from '../PublicRestaurantContext';
 import { DiningZone3D } from './DiningZone3D';
-import './reservation-contact.css';
+import './reservation-editorial.css';
+
+const RESERVATION_PHOTO =
+  'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=85';
+
+const SUGGESTED_TIMES = ['12:30', '13:30', '18:30', '19:30', '20:30'];
 
 const INITIAL_FORM = {
-  customerName: '', customerPhone: '', customerEmail: '', date: '', time: '', partySize: '2', specialRequests: '',
+  customerName: '',
+  customerPhone: '',
+  customerEmail: '',
+  date: '',
+  time: '',
+  partySize: '2',
+  specialRequests: '',
 };
 
 function colomboDateTime() {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit',
+    timeZone: 'Asia/Colombo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).formatToParts(new Date());
   return Object.fromEntries(parts.map(({ type, value }) => [type, value]));
 }
@@ -45,25 +76,31 @@ export function ReservationContact() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [selectedZone, setSelectedZone] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [submitError, setSubmitError] = useState('');
   const { contact, loading: contactLoading, unavailable: contactUnavailable } = usePublicRestaurant();
   const requestLock = useRef(false);
+
   const today = colomboDateTime();
   const minimumDate = `${today.year}-${today.month}-${today.day}`;
   const hours = formatOpeningHours(contact?.openingHours);
   const website = safeWebsite(contact?.website);
+  const mapsUrl = contact?.address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`
+    : null;
 
+  // Listen for prefill events from Hero, Interactive Menu, Signature Dishes, and Offers
   useEffect(() => {
     const onHeroPrefill = (event) => {
-      const { date, partySize, preOrderSummary } = event.detail || {};
+      const { date, partySize, preOrderSummary, note } = event.detail || {};
+      const incomingNote = preOrderSummary || note;
       setForm((current) => ({
         ...current,
         ...(date ? { date } : {}),
         ...(partySize ? { partySize: String(partySize) } : {}),
-        ...(preOrderSummary ? { specialRequests: preOrderSummary.slice(0, 255) } : {}),
+        ...(incomingNote ? { specialRequests: String(incomingNote).slice(0, 255) } : {}),
       }));
-      setSuccess(false);
+      setConfirmedBooking(null);
       setSubmitError('');
     };
     window.addEventListener('rms:hero-prefill-reservation', onHeroPrefill);
@@ -73,14 +110,16 @@ export function ReservationContact() {
   const update = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
-    setSuccess(false);
+    setConfirmedBooking(null);
     setSubmitError('');
   };
 
   const handleSelectZone = (zoneName) => {
     setSelectedZone(zoneName);
     setForm((current) => {
-      const stripped = current.specialRequests.replace(/^Preferred seating:\s*[^|•\n]+(\s*\|\s*)?/i, '').trim();
+      const stripped = current.specialRequests
+        .replace(/^Preferred seating:\s*[^|•\n]+(\s*\|\s*)?/i, '')
+        .trim();
       const nextNotes = zoneName
         ? stripped
           ? `Preferred seating: ${zoneName} | ${stripped}`
@@ -88,41 +127,68 @@ export function ReservationContact() {
         : stripped;
       return { ...current, specialRequests: nextNotes.slice(0, 255) };
     });
-    setSuccess(false);
+    setConfirmedBooking(null);
     setSubmitError('');
   };
 
   const submit = async (event) => {
     event.preventDefault();
     if (requestLock.current) return;
+
+    const cleanName = form.customerName.trim();
+    if (cleanName.length < 2) {
+      setSubmitError('Please enter your full name (at least 2 characters).');
+      return;
+    }
+
     const digits = form.customerPhone.replace(/\D/g, '');
     if (digits.length < 9 || digits.length > 15) {
       setSubmitError('Please enter a valid phone number with 9 to 15 digits.');
       return;
     }
-    if (form.date < minimumDate) {
-      setSubmitError('Please choose a date from today onward.');
+
+    const emailVal = form.customerEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      setSubmitError('Please enter a valid email address.');
       return;
     }
+
+    if (!form.date || form.date < minimumDate) {
+      setSubmitError('Please choose a reservation date from today onward.');
+      return;
+    }
+
+    if (!form.time) {
+      setSubmitError('Please select a preferred reservation time.');
+      return;
+    }
+
     const reservationTime = new Date(`${form.date}T${form.time}:00+05:30`);
     if (Number.isNaN(reservationTime.getTime()) || reservationTime <= new Date()) {
-      setSubmitError('Please choose a future reservation time.');
+      setSubmitError('Please choose a future reservation date and time.');
       return;
     }
 
     requestLock.current = true;
     setSubmitting(true);
     setSubmitError('');
+
     try {
       await publicReservationsApi.create({
-        customerName: form.customerName.trim(),
+        customerName: cleanName,
         customerPhone: form.customerPhone.trim(),
-        customerEmail: form.customerEmail.trim(),
+        customerEmail: emailVal,
         reservationTime: reservationTime.toISOString(),
         partySize: Number(form.partySize),
         specialRequests: form.specialRequests.trim(),
       });
-      setSuccess(true);
+
+      setConfirmedBooking({
+        name: cleanName,
+        date: form.date,
+        time: form.time,
+        partySize: form.partySize,
+      });
       setForm(INITIAL_FORM);
       setSelectedZone('');
     } catch (error) {
@@ -135,77 +201,376 @@ export function ReservationContact() {
 
   return (
     <>
-      <section id="reservation" className="public-reservation public-section" aria-labelledby="reservation-title">
-        <div className="public-container public-reservation__layout">
-          <div className="public-reservation__intro">
-            <span className="public-eyebrow">Make it an occasion</span>
-            <h2 id="reservation-title">Your table<br /><em>is waiting.</em></h2>
-            <p>Tell us when you’d like to join us. Our team will review your request and get in touch to confirm your table.</p>
-            <div className="public-reservation__aside">
-              <span className="public-reservation__aside-mark" aria-hidden="true">“</span>
-              <span>Good food is even better<br />when shared.</span>
+      {/* SECTION 1 — "YOUR TABLE IS WAITING." */}
+      <section
+        id="reservation"
+        className="res-editorial"
+        aria-labelledby="reservation-title"
+      >
+        <div className="res-editorial__container">
+          <header className="res-editorial__header">
+            <div>
+              <span className="res-editorial__kicker">
+                <Sparkles size={13} />
+                Table Reservations • Live Desk
+              </span>
+              <h2 id="reservation-title" className="res-editorial__title">
+                YOUR TABLE
+                <em>is Waiting.</em>
+              </h2>
             </div>
-            <DiningZone3D selectedZone={selectedZone} onSelectZone={handleSelectZone} />
+
+            <p className="res-editorial__lead">
+              Reserve your preferred evening with us. Select a date, time, and seating ambiance —
+              our hospitality team will confirm your table promptly.
+            </p>
+          </header>
+
+          <div className="res-editorial__grid">
+            {/* Left: Editorial Restaurant Photography + Floating Labels + 3D Zone Picker */}
+            <div className="res-visual-col">
+              <div className="res-photo-stage">
+                <div className="res-photo-main">
+                  <img
+                    src={RESERVATION_PHOTO}
+                    alt={`Warm candlelit dining tables at ${contact?.name || 'our restaurant'}`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <span className="res-float-badge res-float-badge--top public-float-slow">
+                  <CalendarDays size={13} />
+                  Direct Table Request
+                </span>
+                <span className="res-float-badge res-float-badge--burgundy res-float-badge--bottom public-float-reverse">
+                  <Clock3 size={13} />
+                  Asia / Colombo Time
+                </span>
+              </div>
+
+              <DiningZone3D selectedZone={selectedZone} onSelectZone={handleSelectZone} />
+            </div>
+
+            {/* Right: Premium Booking Form */}
+            <form className="res-form-card" onSubmit={submit} noValidate>
+              <div className="res-form-card__top">
+                <div>
+                  <h3 className="res-form-card__title">Book Your Table</h3>
+                  <p className="res-form-card__sub">
+                    Fields marked <b>*</b> are required
+                  </p>
+                </div>
+              </div>
+
+              {confirmedBooking && (
+                <div className="res-confirmation" role="status">
+                  <div className="res-confirmation__head">
+                    <CheckCircle2 size={22} />
+                    <span>Reservation Request Received</span>
+                  </div>
+                  <p>
+                    Thank you, <strong>{confirmedBooking.name}</strong>. Our team has received your
+                    request and will confirm your table shortly.
+                  </p>
+                  <div className="res-confirmation__meta">
+                    <span className="res-confirmation__chip">{confirmedBooking.date}</span>
+                    <span className="res-confirmation__chip">{confirmedBooking.time}</span>
+                    <span className="res-confirmation__chip">
+                      {confirmedBooking.partySize}{' '}
+                      {Number(confirmedBooking.partySize) === 1 ? 'Guest' : 'Guests'}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {submitError && (
+                <div className="res-notice res-notice--error" role="alert">
+                  <AlertCircle size={18} className="shrink-0 mt-0.5" />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
+              <div className="res-fields">
+                <label className="res-field res-field--wide">
+                  <span className="res-field__label">
+                    <User size={13} /> Full Name <b>*</b>
+                  </span>
+                  <input
+                    name="customerName"
+                    value={form.customerName}
+                    onChange={update}
+                    autoComplete="name"
+                    required
+                    minLength="2"
+                    maxLength="120"
+                    placeholder="Enter your full name"
+                  />
+                </label>
+
+                <label className="res-field">
+                  <span className="res-field__label">
+                    <Phone size={13} /> Phone Number <b>*</b>
+                  </span>
+                  <input
+                    name="customerPhone"
+                    type="tel"
+                    value={form.customerPhone}
+                    onChange={update}
+                    autoComplete="tel"
+                    required
+                    maxLength="30"
+                    placeholder="+94 77 123 4567"
+                  />
+                </label>
+
+                <label className="res-field">
+                  <span className="res-field__label">
+                    <Mail size={13} /> Email Address <b>*</b>
+                  </span>
+                  <input
+                    name="customerEmail"
+                    type="email"
+                    value={form.customerEmail}
+                    onChange={update}
+                    autoComplete="email"
+                    required
+                    maxLength="160"
+                    placeholder="you@example.com"
+                  />
+                </label>
+
+                <label className="res-field">
+                  <span className="res-field__label">
+                    <CalendarDays size={13} /> Reservation Date <b>*</b>
+                  </span>
+                  <input
+                    name="date"
+                    type="date"
+                    value={form.date}
+                    onChange={update}
+                    min={minimumDate}
+                    required
+                  />
+                </label>
+
+                <label className="res-field">
+                  <span className="res-field__label">
+                    <Users size={13} /> Number of Guests <b>*</b>
+                  </span>
+                  <select name="partySize" value={form.partySize} onChange={update} required>
+                    {Array.from({ length: 12 }, (_, idx) => idx + 1).map((count) => (
+                      <option key={count} value={count}>
+                        {count} {count === 1 ? 'Guest' : 'Guests'}
+                      </option>
+                    ))}
+                    <option value="15">13–15 Guests</option>
+                    <option value="20">16–20 Guests</option>
+                    <option value="25">20+ Guests</option>
+                  </select>
+                </label>
+
+                <div className="res-field res-field--wide">
+                  <label className="res-field__label" htmlFor="res-time-input">
+                    <Clock3 size={13} /> Reservation Time <b>*</b>
+                  </label>
+                  <input
+                    id="res-time-input"
+                    name="time"
+                    type="time"
+                    value={form.time}
+                    onChange={update}
+                    required
+                  />
+                  <div className="res-time-slots" aria-label="Popular dining times">
+                    {SUGGESTED_TIMES.map((slot) => (
+                      <button
+                        key={slot}
+                        type="button"
+                        className={`res-time-slot ${form.time === slot ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setForm((curr) => ({ ...curr, time: slot }));
+                          setSubmitError('');
+                        }}
+                      >
+                        {slot}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label className="res-field res-field--wide">
+                  <span className="res-field__label">
+                    <MessageSquare size={13} /> Special Requests <span>(optional)</span>
+                  </span>
+                  <textarea
+                    name="specialRequests"
+                    value={form.specialRequests}
+                    onChange={update}
+                    maxLength="255"
+                    rows="3"
+                    placeholder="Allergies, celebration notes, promo codes, or seating preferences"
+                  />
+                </label>
+              </div>
+
+              <button className="res-submit" type="submit" disabled={submitting}>
+                {submitting ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Sending Request…
+                  </>
+                ) : (
+                  <>
+                    Confirm Table Request
+                    <Send size={15} />
+                  </>
+                )}
+              </button>
+
+              <p className="res-privacy">
+                Your contact information is used solely to confirm and coordinate your reservation.
+              </p>
+            </form>
           </div>
-
-          <form className="public-reservation__form" onSubmit={submit}>
-            <div className="public-reservation__form-heading">
-              <span className="public-eyebrow">Reserve with us</span>
-              <p>Fields marked <b>*</b> are required</p>
-            </div>
-            {success && <div className="public-reservation__notice public-reservation__notice--success" role="status">Your request has been received. Our team will be in touch to confirm it.</div>}
-            {submitError && <div className="public-reservation__notice public-reservation__notice--error" role="alert">{submitError}</div>}
-
-            <div className="public-reservation__fields">
-              <label className="public-reservation__field public-reservation__field--wide">Full name <b>*</b>
-                <input name="customerName" value={form.customerName} onChange={update} autoComplete="name" required minLength="2" maxLength="120" placeholder="Your full name" />
-              </label>
-              <label className="public-reservation__field">Phone number <b>*</b>
-                <input name="customerPhone" type="tel" value={form.customerPhone} onChange={update} autoComplete="tel" required maxLength="30" placeholder="+94 77 123 4567" />
-              </label>
-              <label className="public-reservation__field">Email address <b>*</b>
-                <input name="customerEmail" type="email" value={form.customerEmail} onChange={update} autoComplete="email" required maxLength="160" placeholder="you@example.com" />
-              </label>
-              <label className="public-reservation__field">Date <b>*</b>
-                <input name="date" type="date" value={form.date} onChange={update} min={minimumDate} required />
-              </label>
-              <label className="public-reservation__field">Time <b>*</b>
-                <input name="time" type="time" value={form.time} onChange={update} required />
-              </label>
-              <label className="public-reservation__field">Guests <b>*</b>
-                <select name="partySize" value={form.partySize} onChange={update} required>
-                  {Array.from({ length: 12 }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count} {count === 1 ? 'guest' : 'guests'}</option>)}
-                  <option value="15">13–15 guests</option>
-                  <option value="20">16–20 guests</option>
-                  <option value="25">More than 20 guests</option>
-                </select>
-              </label>
-              <label className="public-reservation__field public-reservation__field--wide">Special requests <span>(optional)</span>
-                <textarea name="specialRequests" value={form.specialRequests} onChange={update} maxLength="255" rows="3" placeholder="Dietary needs, occasion, or anything we should know" />
-              </label>
-            </div>
-            <button className="public-button public-button--primary public-reservation__submit" type="submit" disabled={submitting}>
-              {submitting ? 'Sending request…' : 'Request a Table'} <Send size={16} aria-hidden="true" />
-            </button>
-            <p className="public-reservation__privacy">Your details are used only to manage this reservation request.</p>
-          </form>
         </div>
       </section>
 
-      <section id="contact" className="public-contact public-section" aria-labelledby="contact-title">
-        <div className="public-container">
-          <div className="public-contact__heading">
-            <div><span className="public-eyebrow">Come find us</span><h2 id="contact-title">A seat at <em>our table.</em></h2></div>
-            <p>{contact?.tagline || 'Questions, plans, or simply craving something good? We’d love to hear from you.'}</p>
-          </div>
-          {contactUnavailable && <p className="public-contact__empty">Restaurant contact details are temporarily unavailable.</p>}
-          {!contactLoading && !contactUnavailable && !contact?.address && !contact?.phone && !contact?.email && !hours.length && !website && <p className="public-contact__empty">Contact information has not been added yet.</p>}
-          <div className="public-contact__grid">
-            {contact?.address && <article className="public-contact__card"><span className="public-contact__icon"><MapPin size={20} /></span><h3>Visit us</h3><p>{contact.address}</p></article>}
-            {contact?.phone && <a className="public-contact__card" href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}><span className="public-contact__icon"><Phone size={20} /></span><h3>Call us</h3><p>{contact.phone}</p></a>}
-            {contact?.email && <a className="public-contact__card" href={`mailto:${contact.email}`}><span className="public-contact__icon"><Mail size={20} /></span><h3>Email us</h3><p>{contact.email}</p></a>}
-            {hours.length > 0 && <article className="public-contact__card public-contact__card--hours"><span className="public-contact__icon"><Clock3 size={20} /></span><h3>Opening hours</h3><dl>{hours.map(([day, value]) => <div key={day}><dt>{day}</dt><dd>{value}</dd></div>)}</dl></article>}
-            {website && <a className="public-contact__card" href={website} target="_blank" rel="noreferrer"><span className="public-contact__icon"><Globe2 size={20} /></span><h3>Our website</h3><p>{new URL(website).hostname}</p><ArrowUpRight className="public-contact__arrow" size={18} /></a>}
+      {/* SECTION 2 — CONTACT DETAILS, LOCATION, OPENING HOURS & SOCIAL LINKS */}
+      <section id="contact" className="contact-editorial" aria-labelledby="contact-title">
+        <div className="contact-editorial__container">
+          <header className="contact-editorial__head">
+            <div>
+              <span className="contact-editorial__kicker">
+                <MapPin size={13} />
+                Visit &amp; Connect
+              </span>
+              <h2 id="contact-title" className="contact-editorial__title">
+                Come Find Us at <em>{contact?.name || 'Our Table'}.</em>
+              </h2>
+            </div>
+            <p className="contact-editorial__sub">
+              {contact?.tagline ||
+                'Reach out for private dining, group gatherings, or any questions before your visit.'}
+            </p>
+          </header>
+
+          {contactUnavailable && (
+            <p className="contact-empty">Restaurant contact details are temporarily unavailable.</p>
+          )}
+
+          {!contactLoading &&
+            !contactUnavailable &&
+            !contact?.address &&
+            !contact?.phone &&
+            !contact?.email &&
+            !hours.length &&
+            !website && (
+              <p className="contact-empty">
+                Restaurant contact details have not been configured in Settings yet.
+              </p>
+            )}
+
+          <div className="contact-grid">
+            {contact?.address && (
+              <article className="contact-card">
+                <span className="contact-card__icon">
+                  <MapPin size={20} />
+                </span>
+                <h3>Location</h3>
+                <p>{contact.address}</p>
+                {mapsUrl && (
+                  <a
+                    className="contact-card__link"
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open in Google Maps <ArrowUpRight size={14} />
+                  </a>
+                )}
+              </article>
+            )}
+
+            {contact?.phone && (
+              <article className="contact-card">
+                <span className="contact-card__icon">
+                  <Phone size={20} />
+                </span>
+                <h3>Phone</h3>
+                <p>{contact.phone}</p>
+                <a
+                  className="contact-card__link"
+                  href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}
+                >
+                  Call Restaurant <ArrowUpRight size={14} />
+                </a>
+              </article>
+            )}
+
+            {contact?.email && (
+              <article className="contact-card">
+                <span className="contact-card__icon">
+                  <Mail size={20} />
+                </span>
+                <h3>Email</h3>
+                <p>{contact.email}</p>
+                <a className="contact-card__link" href={`mailto:${contact.email}`}>
+                  Send an Email <ArrowUpRight size={14} />
+                </a>
+              </article>
+            )}
+
+            {hours.length > 0 && (
+              <article className="contact-card contact-card--hours">
+                <span className="contact-card__icon">
+                  <Clock3 size={20} />
+                </span>
+                <h3>Opening Hours</h3>
+                <dl className="contact-hours-list">
+                  {hours.map(([day, value]) => (
+                    <div className="contact-hours-row" key={day}>
+                      <dt>{day}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
+            )}
+
+            {(website || contact?.phone || contact?.email) && (
+              <article className="contact-card">
+                <span className="contact-card__icon">
+                  <Globe2 size={20} />
+                </span>
+                <h3>Online &amp; Social</h3>
+                <p>Follow updates or connect directly with {contact?.name || 'our restaurant'}.</p>
+                <div className="contact-socials">
+                  {website && (
+                    <a
+                      className="contact-social-pill"
+                      href={website}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <Globe2 size={14} />
+                      {new URL(website).hostname}
+                    </a>
+                  )}
+                  {website && (
+                    <a
+                      className="contact-social-pill"
+                      href={website}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="Restaurant social updates"
+                    >
+                      <Instagram size={14} />
+                      Social Updates
+                    </a>
+                  )}
+                </div>
+              </article>
+            )}
           </div>
         </div>
       </section>

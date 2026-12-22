@@ -2,419 +2,344 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Armchair,
   ArrowUpRight,
-  Award,
   ChefHat,
-  Clock3,
   Flame,
-  HeartHandshake,
+  Heart,
   Leaf,
-  Quote,
+  MapPin,
   Sparkles,
   UtensilsCrossed,
 } from 'lucide-react';
-import { use3DTilt } from '../hooks/use3DTilt';
-import './story-and-benefits.css';
-import './gallery-story-3d.css';
-import './story-advanced.css';
+import { usePublicRestaurant } from '../PublicRestaurantContext';
+import { useRevealInView } from '../hooks/useRevealInView';
+import './story-editorial.css';
 
-const STORY_CHAPTERS = [
-  {
-    id: 'roots',
-    number: '01',
-    label: 'Our Roots',
-    title: 'Born from Ceylon’s coastal spice kitchens',
-    text: 'Every dish begins before dawn — whole cinnamon quills, black pepper, cardamom, and curry leaves toasted slowly over clay hearths to unlock layers of warmth without ever overpowering fresh local produce.',
-    quote: 'True Ceylonese cooking is never rushed; it is built layer by layer with patience and generosity.',
-    author: 'Chef Nimal Fernando • Head Chef',
-    mainImage:
-      'https://images.unsplash.com/photo-1744242540661-19880b2f9691?auto=format&fit=crop&fm=jpg&q=85&w=1800',
-    insetImage:
-      'https://images.unsplash.com/photo-1556911220-dabc1f02913a?auto=format&fit=crop&w=900&q=82',
-    badgeTitle: 'Roasted Whole Daily',
-    badgeSub: 'Authentic Island Spices',
-  },
-  {
-    id: 'fire',
-    number: '02',
-    label: 'Wood-Fire Craft',
-    title: 'Live embers, iron griddles & clay pots',
-    text: 'Our open-flame grill and traditional iron kottu station bring theatre and depth to every plate — from char-seared Lankan seer fish to smoky hot butter cuttlefish served straight from the fire.',
-    quote: 'Fire gives food a heartbeat. You can taste the difference in the very first bite.',
-    author: 'Culinary Grill Station • Colombo Flagship',
-    mainImage:
-      'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&fm=jpg&q=85&w=1800',
-    insetImage:
-      'https://images.unsplash.com/photo-1764408182167-043042cb086e?auto=format&fit=crop&w=900&q=82',
-    badgeTitle: '6 Kitchen Stations',
-    badgeSub: 'Cooked Fresh to Order',
-  },
-  {
-    id: 'table',
-    number: '03',
-    label: 'The Table',
-    title: 'Designed for lingering evenings & celebration',
-    text: 'Whether you gather in our candlelit Main Dining Hall, unwind in the tropical Garden Terrace, or host family in the private VIP Lounge, every table is set for unhurried conversation and shared plates.',
-    quote: 'A great restaurant feels like the warmest home in the city — only with better food.',
-    author: 'Ceylon Spice Hospitality Team',
-    mainImage:
-      'https://images.unsplash.com/photo-1768508947996-254fae7aefc6?auto=format&fit=crop&fm=jpg&q=85&w=1800',
-    insetImage:
-      'https://images.unsplash.com/photo-1743525700011-afac212694d7?auto=format&fit=crop&w=900&q=82',
-    badgeTitle: '3 Signature Zones',
-    badgeSub: 'Hall • Terrace • VIP',
-  },
-];
+// Editable storytelling photography & narrative placeholders (no invented history, awards, or chef credentials)
+const STORY_PHOTOS = {
+  interior:
+    'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1500&q=85',
+  foodPrimary:
+    'https://images.unsplash.com/photo-1743525700011-afac212694d7?auto=format&fit=crop&w=900&q=84',
+  foodSecondary:
+    'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=84',
+};
 
-const BENEFITS = [
+const PASSION_STRIP_MOMENTS = [
   {
-    icon: Leaf,
-    title: 'Fresh Island Produce',
-    description: 'Daily market seafood, crisp greens, and freshly roasted whole Ceylon spices in every dish.',
+    id: 'prep-spices',
+    tag: '01 • Preparation',
+    title: 'Freshly Measured Spices & Daily Mise en Place',
+    shape: 'passion-frame--arch',
+    image:
+      'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1000&q=82',
   },
   {
-    icon: ChefHat,
-    title: 'Master Culinary Team',
-    description: 'Six dedicated kitchen stations led by seasoned chefs who craft every plate to order.',
+    id: 'prep-flame',
+    tag: '02 • Live Kitchen',
+    title: 'Cooked Fresh to Order Over High Heat',
+    shape: 'passion-frame--wide',
+    image:
+      'https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=1100&q=82',
   },
   {
-    icon: UtensilsCrossed,
-    title: 'Balanced Signature Flavours',
-    description: 'Layered heritage recipes refined for modern palates without losing authentic island soul.',
+    id: 'prep-plating',
+    tag: '03 • Craftsmanship',
+    title: 'Thoughtful Plating Before Every Serve',
+    shape: 'passion-frame--square',
+    image:
+      'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=82',
   },
   {
-    icon: Clock3,
-    title: 'Seamless Live Service',
-    description: 'Real-time kitchen coordination keeps courses flowing smoothly from grill to table.',
+    id: 'exp-drinks',
+    tag: '04 • Refreshments',
+    title: 'Handcrafted Beverages & Table Pairings',
+    shape: 'passion-frame--pill',
+    image:
+      'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=1000&q=82',
   },
   {
-    icon: Armchair,
-    title: 'Three Distinct Dining Vibes',
-    description: 'Choose the candlelit Main Hall, breezy Garden Terrace, or our private VIP Lounge.',
+    id: 'exp-table',
+    tag: '05 • Shared Moments',
+    title: 'Tables Set for Unhurried Conversation',
+    shape: 'passion-frame--wide',
+    image:
+      'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1100&q=82',
   },
   {
-    icon: HeartHandshake,
-    title: 'Warm Sri Lankan Hospitality',
-    description: 'Attentive, genuine care from the moment you step through the doors to the final pour.',
+    id: 'exp-ambience',
+    tag: '06 • Atmosphere',
+    title: 'Warm Lighting & Welcoming Dining Spaces',
+    shape: 'passion-frame--arch',
+    image:
+      'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=82',
   },
 ];
-
-function useScrollReveal() {
-  const ref = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-
-    if (!('IntersectionObserver' in window)) {
-      setIsVisible(true);
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  return [ref, isVisible];
-}
-
-function BentoCard3D({ spanClass, variantClass, children }) {
-  const tiltRef = use3DTilt({ maxTilt: 5.5, smoothness: 0.13 });
-  return (
-    <div className={`public-bento-stage ${spanClass}`}>
-      <article ref={tiltRef} className={`public-bento-card ${variantClass}`}>
-        <div className="public-bento-card__glare" aria-hidden="true" />
-        {children}
-      </article>
-    </div>
-  );
-}
 
 export function StoryAndBenefits() {
-  const [aboutRef, aboutVisible] = useScrollReveal();
-  const [benefitsRef, benefitsVisible] = useScrollReveal();
-  const [activeChapterIdx, setActiveChapterIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [failedImages, setFailedImages] = useState({});
-  const collageTiltRef = use3DTilt({ maxTilt: 6.5, smoothness: 0.12 });
+  const { contact } = usePublicRestaurant();
+  const [aboutRef, aboutInView] = useRevealInView({ threshold: 0.12 });
+  const [stripRef, stripInView] = useRevealInView({ threshold: 0.12 });
+  const collageRef = useRef(null);
+  const [parallaxOffset, setParallaxOffset] = useState(0);
 
-  // Automatically cycle story chapters & photos every 5 seconds (pauses on hover)
+  const restaurantName = contact?.name || 'Our Restaurant';
+  const restaurantTagline =
+    contact?.tagline ||
+    'A welcoming table where fresh ingredients, attentive cooking, and good company come together.';
+
+  // Lightweight GPU-friendly scroll parallax for the overlapping food images
   useEffect(() => {
-    if (paused) return undefined;
-    const timer = setInterval(() => {
-      setActiveChapterIdx((idx) => (idx + 1) % STORY_CHAPTERS.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [paused]);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return undefined;
 
-  const chapter = STORY_CHAPTERS[activeChapterIdx];
+    let rafId = null;
+    const updateParallax = () => {
+      rafId = null;
+      const el = collageRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const viewportH = window.innerHeight || 800;
+      const progress = (viewportH * 0.5 - (rect.top + rect.height * 0.5)) / viewportH;
+      const clamped = Math.max(-1, Math.min(1, progress));
+      setParallaxOffset(clamped * 22);
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const pillars = [
+    {
+      num: '01',
+      icon: Heart,
+      title: 'Restaurant Story',
+      text: `${restaurantName} was created as a gathering place for honest food and warm hospitality — a space where guests can slow down and enjoy every course together.`,
+    },
+    {
+      num: '02',
+      icon: UtensilsCrossed,
+      title: 'Food Philosophy',
+      text: 'We focus on balanced flavours, generous portions, and recipes cooked fresh to order rather than rushed shortcuts.',
+    },
+    {
+      num: '03',
+      icon: Leaf,
+      title: 'Fresh Ingredients',
+      text: 'Every service starts with carefully sourced produce, aromatic whole spices, and quality ingredients prepared fresh in our kitchen.',
+    },
+    {
+      num: '04',
+      icon: ChefHat,
+      title: 'Chef Expertise',
+      text: 'Our dedicated kitchen team coordinates across specialized prep, grill, and plating stations to keep every dish consistent from first bite to last.',
+    },
+    {
+      num: '05',
+      icon: Armchair,
+      title: 'Restaurant Atmosphere',
+      text: 'Designed for relaxed lunches, intimate dinners, and family celebrations — with comfortable seating, warm lighting, and attentive table service.',
+    },
+  ];
 
   return (
     <>
-      <section id="about" className="public-story public-story--advanced" aria-labelledby="about-title">
-        <div
-          ref={aboutRef}
-          className={`public-story__inner public-container${aboutVisible ? ' is-visible' : ''}`}
-        >
-          {/* Left Editorial Narrative & Interactive 3-Chapter Switcher */}
-          <div className="public-story__copy">
-            <span className="public-eyebrow">Our culinary heritage</span>
-            <h2 id="about-title">
-              The warmth of Ceylon,
-              <br />
-              <em>served with heart.</em>
-            </h2>
-            <p className="public-story__lead">
-              Ceylon Spice Kitchen &amp; Grill is a place to slow down, pass a plate, and savour
-              the craft behind every spice, flame, and gathering.
-            </p>
+      {/* SECTION 1 — "MORE THAN JUST A MEAL." */}
+      <section
+        id="about"
+        ref={aboutRef}
+        className={`story-editorial ${aboutInView ? 'is-inview' : ''}`}
+        aria-labelledby="story-editorial-title"
+      >
+        <div className="story-editorial__shape-blob" aria-hidden="true" />
+        <div className="story-editorial__shape-ring" aria-hidden="true" />
 
-            {/* Active Chapter Narrative Panel (auto-cycles smoothly) */}
-            <div key={chapter.id} className="public-story__chapter-panel">
-              <div className="public-story__chapter-heading">
-                <span className="public-story__chapter-num">{chapter.number}</span>
-                <h3>{chapter.title}</h3>
-              </div>
-              <p className="public-story__chapter-text">{chapter.text}</p>
-              <div className="public-story__chef-quote">
-                <Quote size={18} className="text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <blockquote>“{chapter.quote}”</blockquote>
-                  <cite>{chapter.author}</cite>
-                </div>
-              </div>
+        <div className="story-editorial__container">
+          <header className="story-editorial__header story-reveal">
+            <div>
+              <span className="story-editorial__kicker">
+                <Sparkles size={13} />
+                Our Story • About Us
+              </span>
+              <h2 id="story-editorial-title" className="story-editorial__title">
+                MORE THAN
+                <em>Just a Meal.</em>
+              </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 mt-6">
-              <a className="public-button public-button--primary" href="#reservation">
-                Reserve Your Evening <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-              <a className="public-button public-button--secondary" href="#why-us">
-                Why Guests Love Us <Sparkles size={15} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
-          {/* Right Multi-Plane 3D Editorial Photo Collage */}
-          <div
-            className="public-story__collage-stage"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-          >
-            <div ref={collageTiltRef} className="public-story__collage">
-              <div className="public-story__collage-main">
-                {!failedImages[chapter.mainImage] ? (
-                  <img
-                    key={chapter.mainImage}
-                    src={chapter.mainImage}
-                    alt={chapter.title}
-                    loading="lazy"
-                    decoding="async"
-                    onError={() =>
-                      setFailedImages((prev) => ({ ...prev, [chapter.mainImage]: true }))
-                    }
-                  />
-                ) : (
-                  <div className="public-story__image-fallback" role="img" aria-label={chapter.title}>
-                    <Flame size={36} aria-hidden="true" />
-                    <span>Ceylon Spice Kitchen</span>
-                  </div>
-                )}
-                <div className="public-story__image-overlay" aria-hidden="true" />
-                <div className="public-story__collage-glare" aria-hidden="true" />
-              </div>
-
-              {/* Floating 3D Inset Detail Frame */}
-              {!failedImages[chapter.insetImage] && (
-                <div className="public-story__collage-inset" aria-hidden="true">
-                  <img
-                    key={chapter.insetImage}
-                    src={chapter.insetImage}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    onError={() =>
-                      setFailedImages((prev) => ({ ...prev, [chapter.insetImage]: true }))
-                    }
-                  />
-                </div>
+            <div className="story-editorial__intro">
+              <p className="story-editorial__lead">{restaurantTagline}</p>
+              {contact?.address && (
+                <span className="story-editorial__location">
+                  <MapPin size={14} />
+                  {contact.address}
+                </span>
               )}
+            </div>
+          </header>
 
-              {/* Floating 3D Heritage Badge */}
-              <div className="public-story__heritage-pill">
-                <Award size={18} className="text-amber-400 shrink-0" aria-hidden="true" />
-                <div>
-                  <strong>{chapter.badgeTitle}</strong>
-                  <small>{chapter.badgeSub}</small>
-                </div>
+          <div className="story-stage">
+            {/* Left: Large Photographic Composition with Overlapping Food & Parallax */}
+            <div ref={collageRef} className="story-collage story-reveal">
+              <div className="story-collage__accent-panel" aria-hidden="true" />
+
+              <div className="story-collage__interior">
+                <img
+                  src={STORY_PHOTOS.interior}
+                  alt={`Warm dining interior at ${restaurantName}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+
+              <div
+                className="story-collage__food-arch"
+                style={{ transform: `translate3d(0, ${-parallaxOffset}px, 0)` }}
+                aria-hidden="true"
+              >
+                <img
+                  src={STORY_PHOTOS.foodSecondary}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+
+              <div
+                className="story-collage__food-orb"
+                style={{ transform: `translate3d(0, ${parallaxOffset}px, 0)` }}
+                aria-hidden="true"
+              >
+                <img
+                  src={STORY_PHOTOS.foodPrimary}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+
+              <span className="story-float-label story-float-label--top public-float-slow">
+                <Flame size={13} />
+                Cooked Fresh to Order
+              </span>
+
+              <span className="story-float-label story-float-label--burgundy story-float-label--bottom public-float-reverse">
+                <Sparkles size={13} />
+                Warm Dining Atmosphere
+              </span>
+            </div>
+
+            {/* Right: 5 Storytelling Pillars */}
+            <div className="story-reveal story-reveal--delay">
+              <div className="story-pillars">
+                {pillars.map((pillar) => {
+                  const Icon = pillar.icon;
+                  return (
+                    <article key={pillar.num} className="story-pillar">
+                      <span className="story-pillar__icon" aria-hidden="true">
+                        <Icon size={20} />
+                      </span>
+                      <div>
+                        <div className="story-pillar__meta">
+                          <span className="story-pillar__num">{pillar.num}</span>
+                          <h3 className="story-pillar__title">{pillar.title}</h3>
+                        </div>
+                        <p className="story-pillar__text">{pillar.text}</p>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <div className="story-editorial__actions">
+                <a className="public-button public-button--primary" href="#reservation">
+                  Reserve Your Table <ArrowUpRight size={16} />
+                </a>
+                <a className="public-button public-button--secondary" href="#menu">
+                  Explore the Menu
+                </a>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="why-us" className="public-benefits" aria-labelledby="benefits-title">
-        <div
-          ref={benefitsRef}
-          className={`public-benefits__inner public-container${benefitsVisible ? ' is-visible' : ''}`}
-        >
-          <div className="public-benefits__heading">
-            <span className="public-eyebrow">The little things matter</span>
-            <h2 id="benefits-title">
-              Good reasons to <em>stay awhile.</em>
+      {/* SECTION 2 — "MADE WITH LOVE. SERVED WITH PASSION." */}
+      <section
+        id="why-us"
+        ref={stripRef}
+        className={`passion-strip-section ${stripInView ? 'is-inview' : ''}`}
+        aria-labelledby="passion-strip-title"
+      >
+        <header className="passion-strip__header story-reveal">
+          <div>
+            <span className="passion-strip__eyebrow">
+              <Heart size={13} />
+              Inside the Kitchen &amp; Dining Room
+            </span>
+            <h2 id="passion-strip-title" className="passion-strip__title">
+              MADE WITH LOVE.
+              <em>Served with Passion.</em>
             </h2>
-            <p>Thoughtful food, live kitchen precision, and warm Sri Lankan hospitality come together at every table.</p>
           </div>
 
-          <div className="public-bento-grid">
-            {/* 01: Wide Culinary Photo Feature */}
-            <BentoCard3D spanClass="public-bento-stage--span-7" variantClass="public-bento-card--photo">
-              <img
-                className="public-bento-card__bg-img"
-                src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1400&q=82"
-                alt="Freshly ground Ceylon whole spices and herbs"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="public-bento-card__bg-shade" aria-hidden="true" />
-              <div className="public-bento-card__top">
-                <span className="public-bento-card__icon" aria-hidden="true">
-                  <Leaf size={22} />
-                </span>
-                <span className="public-bento-card__pill">
-                  <Sparkles size={11} aria-hidden="true" /> Market Fresh Daily
-                </span>
-              </div>
-              <div className="public-bento-card__content">
-                <h3>Fresh Island Produce</h3>
-                <p>
-                  Daily coastal seafood, crisp local greens, and whole Ceylon spices toasted fresh every morning
-                  before the first flame is lit.
-                </p>
-              </div>
-              <div className="public-bento-card__tags">
-                <span className="public-bento-card__tag">Ceylon Cinnamon</span>
-                <span className="public-bento-card__tag">Coastal Seafood</span>
-                <span className="public-bento-card__tag">Organic Herbs</span>
-              </div>
-              <span className="public-bento-card__watermark" aria-hidden="true">01</span>
-            </BentoCard3D>
+          <p className="passion-strip__sub">
+            From careful morning prep to the warmth of the evening dining room, every detail is
+            shaped around genuine hospitality and memorable food.
+          </p>
+        </header>
 
-            {/* 02: Deep Burgundy Velvet Feature */}
-            <BentoCard3D spanClass="public-bento-stage--span-5" variantClass="public-bento-card--burgundy">
-              <div className="public-bento-card__top">
-                <span className="public-bento-card__icon" aria-hidden="true">
-                  <ChefHat size={22} />
-                </span>
-                <span className="public-bento-card__pill">6 Kitchen Stations</span>
+        {/* Horizontal Image Strip — Food Preparation & Restaurant Experiences */}
+        <div
+          className="passion-marquee"
+          aria-label="Food preparation and restaurant experience gallery"
+        >
+          <div className="passion-marquee__track">
+            {[0, 1].map((dup) => (
+              <div className="passion-marquee__group" key={dup} aria-hidden={dup === 1}>
+                {PASSION_STRIP_MOMENTS.map((moment) => (
+                  <figure key={`${dup}-${moment.id}`} className={`passion-frame ${moment.shape}`}>
+                    <img
+                      src={moment.image}
+                      alt={moment.title}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="passion-frame__shade" aria-hidden="true" />
+                    <figcaption className="passion-frame__caption">
+                      <span className="passion-frame__tag">{moment.tag}</span>
+                      <div className="passion-frame__title">{moment.title}</div>
+                    </figcaption>
+                  </figure>
+                ))}
               </div>
-              <div className="public-bento-card__content">
-                <h3>Master Culinary Team</h3>
-                <p>
-                  Dedicated wok, open-flame grill, curry hearth, bakery, dessert, and beverage stations crafting
-                  every order fresh — never reheated.
-                </p>
-              </div>
-              <div className="public-bento-card__tags">
-                <span className="public-bento-card__tag">Wood-Fire Grill</span>
-                <span className="public-bento-card__tag">Live Kottu Iron</span>
-              </div>
-              <span className="public-bento-card__watermark" aria-hidden="true">02</span>
-            </BentoCard3D>
+            ))}
+          </div>
+        </div>
 
-            {/* 03: Ivory Sculptural Card */}
-            <BentoCard3D spanClass="public-bento-stage--span-4" variantClass="public-bento-card--ivory">
-              <div className="public-bento-card__top">
-                <span className="public-bento-card__icon" aria-hidden="true">
-                  <UtensilsCrossed size={21} />
-                </span>
-                <span className="public-bento-card__pill">Heritage Craft</span>
-              </div>
-              <div className="public-bento-card__content">
-                <h3>Balanced Signature Flavours</h3>
-                <p>
-                  Layered Sri Lankan recipes refined for modern palates — bold spice balanced with rich coconut
-                  warmth.
-                </p>
-              </div>
-              <a className="public-bento-card__link" href="#menu">
-                Explore signature dishes <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-              <span className="public-bento-card__watermark" aria-hidden="true">03</span>
-            </BentoCard3D>
-
-            {/* 04: Obsidian Charcoal & Gold Card */}
-            <BentoCard3D spanClass="public-bento-stage--span-4" variantClass="public-bento-card--charcoal">
-              <div className="public-bento-card__top">
-                <span className="public-bento-card__icon" aria-hidden="true">
-                  <Clock3 size={21} />
-                </span>
-                <span className="public-bento-card__pill">Live Kitchen Sync</span>
-              </div>
-              <div className="public-bento-card__content">
-                <h3>Seamless Live Service</h3>
-                <p>
-                  Real-time table-to-kitchen coordination ensures piping-hot dishes arrive together at the exact
-                  right moment.
-                </p>
-              </div>
-              <div className="public-bento-card__tags">
-                <span className="public-bento-card__tag">Zero-Delay Pacing</span>
-                <span className="public-bento-card__tag">Piping Hot</span>
-              </div>
-              <span className="public-bento-card__watermark" aria-hidden="true">04</span>
-            </BentoCard3D>
-
-            {/* 05: Ivory Sculptural Card — 3 Dining Zones */}
-            <BentoCard3D spanClass="public-bento-stage--span-4" variantClass="public-bento-card--ivory">
-              <div className="public-bento-card__top">
-                <span className="public-bento-card__icon" aria-hidden="true">
-                  <Armchair size={21} />
-                </span>
-                <span className="public-bento-card__pill">3 Ambiances</span>
-              </div>
-              <div className="public-bento-card__content">
-                <h3>Three Distinct Dining Vibes</h3>
-                <p>
-                  Choose the candlelit Main Hall, breezy tropical Garden Terrace, or our private VIP family suite.
-                </p>
-              </div>
-              <a className="public-bento-card__link" href="#reservation">
-                Preview &amp; pick your zone <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-              <span className="public-bento-card__watermark" aria-hidden="true">05</span>
-            </BentoCard3D>
-
-            {/* 06: Full-Width Signature Hospitality Strip */}
-            <div className="public-bento-stage public-bento-stage--span-12">
-              <article className="public-bento-card public-bento-card--banner">
-                <div className="flex items-start gap-4 max-w-2xl">
-                  <span className="public-bento-card__icon" aria-hidden="true">
-                    <HeartHandshake size={23} />
-                  </span>
-                  <div className="public-bento-card__content">
-                    <h3>Warm Sri Lankan Hospitality — From Welcome to Final Pour</h3>
-                    <p>
-                      Whether it’s an intimate dinner for two or a family celebration for ten, our team prepares your
-                      table with genuine warmth and attention to every detail.
-                    </p>
-                  </div>
-                </div>
-                <a className="public-button public-button--primary shrink-0" href="#reservation">
-                  Book Your Table Now <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </article>
-            </div>
+        <div className="passion-strip__footer">
+          <p className="passion-strip__note">
+            Every plate is prepared fresh — every table is set for you.
+          </p>
+          <div className="passion-strip__ctas">
+            <a className="public-button public-button--primary" href="#reservation">
+              Book an Experience <ArrowUpRight size={16} />
+            </a>
+            <a className="public-button public-button--light" href="#signature-dishes">
+              View Signature Dishes
+            </a>
           </div>
         </div>
       </section>

@@ -1,0 +1,599 @@
+/* ==========================================================================
+   Premium Reservation & Contact Experience — "YOUR TABLE IS WAITING."
+   Cream background, massive burgundy editorial typography, layered
+   restaurant photography, floating labels, luxury booking form, and
+   editorial contact showcase. Strictly scoped to .public-site.
+   ========================================================================== */
+
+/* ---------- 1. Reservation Section (Cream Surface) ---------- */
+.public-site .res-editorial {
+  position: relative;
+  overflow-x: clip;
+  padding: clamp(5.5rem, 9.5vw, 8.5rem) 0;
+  background:
+    radial-gradient(circle at 8% 12%, rgb(247 230 236 / 95%) 0%, transparent 45%),
+    radial-gradient(circle at 92% 88%, rgb(247 230 236 / 80%) 0%, transparent 42%),
+    var(--public-color-cream);
+  color: var(--public-color-charcoal);
+}
+
+.public-site .res-editorial__container {
+  position: relative;
+  z-index: 2;
+  width: min(var(--public-container-width), calc(100% - var(--public-container-gutter) * 2));
+  margin: 0 auto;
+}
+
+/* Massive Burgundy Header */
+.public-site .res-editorial__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: end;
+  margin-bottom: clamp(3rem, 5.5vw, 4.5rem);
+}
+
+.public-site .res-editorial__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 1rem;
+  border-radius: var(--public-radius-pill);
+  background: var(--public-color-white);
+  border: 1px solid rgb(133 13 53 / 18%);
+  color: var(--public-color-burgundy);
+  font-family: var(--public-font-avant);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 1.15rem;
+}
+
+.public-site .res-editorial__title {
+  font-family: var(--public-font-avant);
+  font-weight: 800;
+  font-size: clamp(2.8rem, 6.8vw, 6.1rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--public-color-burgundy);
+}
+
+.public-site .res-editorial__title em {
+  display: block;
+  font-family: var(--public-font-display);
+  font-style: italic;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  font-size: 1.12em;
+  color: var(--public-color-charcoal);
+  margin-top: 0.12rem;
+}
+
+.public-site .res-editorial__lead {
+  font-size: 1.05rem;
+  line-height: 1.72;
+  color: var(--public-color-muted);
+  padding-bottom: 0.35rem;
+}
+
+/* Main Split Grid: Photography + Zone Selector (Left) | Luxury Form (Right) */
+.public-site .res-editorial__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.08fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+/* Left Column: Restaurant Photography + Floating Labels */
+.public-site .res-visual-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.public-site .res-photo-stage {
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+
+.public-site .res-photo-main {
+  position: relative;
+  border-radius: 15rem 15rem 2.25rem 2.25rem;
+  overflow: hidden;
+  aspect-ratio: 4 / 4.25;
+  border: 7px solid var(--public-color-white);
+  box-shadow: var(--public-shadow-editorial);
+  background: var(--public-color-blush);
+}
+
+.public-site .res-photo-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 800ms var(--public-ease-out);
+}
+
+.public-site .res-photo-main:hover img {
+  transform: scale(1.045);
+}
+
+.public-site .res-float-badge {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.05rem;
+  border-radius: var(--public-radius-pill);
+  background: rgb(255 255 255 / 94%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgb(133 13 53 / 18%);
+  box-shadow: 0 1.1rem 2.4rem rgb(32 23 27 / 14%);
+  font-family: var(--public-font-avant);
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--public-color-charcoal);
+  white-space: nowrap;
+}
+
+.public-site .res-float-badge--burgundy {
+  background: var(--public-color-burgundy);
+  border-color: rgb(255 255 255 / 22%);
+  color: var(--public-color-white);
+}
+
+.public-site .res-float-badge--top {
+  top: 1.5rem;
+  left: -0.75rem;
+}
+
+.public-site .res-float-badge--bottom {
+  bottom: 0;
+  right: 0.75rem;
+}
+
+/* Right Column: Premium Booking Platform Card */
+.public-site .res-form-card {
+  position: relative;
+  border-radius: 2.25rem;
+  background: var(--public-color-white);
+  border: 1px solid rgb(133 13 53 / 14%);
+  box-shadow: 0 2.4rem 5.5rem rgb(133 13 53 / 10%);
+  padding: clamp(1.85rem, 4vw, 3rem);
+}
+
+.public-site .res-form-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-bottom: 1.35rem;
+  margin-bottom: 1.65rem;
+  border-bottom: 1px solid rgb(32 23 27 / 9%);
+}
+
+.public-site .res-form-card__title {
+  font-family: var(--public-font-display);
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--public-color-burgundy);
+}
+
+.public-site .res-form-card__sub {
+  font-size: 0.84rem;
+  color: var(--public-color-muted);
+}
+
+.public-site .res-form-card__sub b {
+  color: var(--public-color-magenta);
+}
+
+/* Notices (Success / Error) */
+.public-site .res-notice {
+  border-radius: 1.25rem;
+  padding: 1.15rem 1.3rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.public-site .res-notice--error {
+  background: #fff1f5;
+  border: 1px solid rgb(212 20 90 / 32%);
+  color: var(--public-color-burgundy);
+}
+
+.public-site .res-confirmation {
+  border-radius: 1.5rem;
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(145deg, #fff9f3, #f7e6ec);
+  border: 1.5px solid rgb(133 13 53 / 24%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.public-site .res-confirmation__head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--public-color-burgundy);
+  font-family: var(--public-font-display);
+  font-size: 1.65rem;
+  font-weight: 600;
+}
+
+.public-site .res-confirmation__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.public-site .res-confirmation__chip {
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--public-radius-pill);
+  background: var(--public-color-white);
+  border: 1px solid rgb(133 13 53 / 16%);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--public-color-charcoal);
+}
+
+/* Form Fields */
+.public-site .res-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.public-site .res-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.public-site .res-field--wide {
+  grid-column: span 2;
+}
+
+.public-site .res-field__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--public-font-avant);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--public-color-charcoal);
+}
+
+.public-site .res-field__label b {
+  color: var(--public-color-magenta);
+}
+
+.public-site .res-field__label span {
+  font-family: var(--public-font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--public-color-muted);
+}
+
+.public-site .res-field input,
+.public-site .res-field select,
+.public-site .res-field textarea {
+  width: 100%;
+  border-radius: 1rem;
+  border: 1.5px solid rgb(32 23 27 / 13%);
+  background: var(--public-color-cream);
+  color: var(--public-color-charcoal);
+  padding: 0.85rem 1rem;
+  font-size: 0.96rem;
+  transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.public-site .res-field input:focus,
+.public-site .res-field select:focus,
+.public-site .res-field textarea:focus {
+  outline: none;
+  background: var(--public-color-white);
+  border-color: var(--public-color-burgundy);
+  box-shadow: 0 0 0 4px rgb(133 13 53 / 10%);
+}
+
+/* Quick Time Pills */
+.public-site .res-time-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.15rem;
+}
+
+.public-site .res-time-slot {
+  padding: 0.32rem 0.72rem;
+  border-radius: var(--public-radius-pill);
+  border: 1px solid rgb(133 13 53 / 20%);
+  background: var(--public-color-white);
+  color: var(--public-color-burgundy);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.public-site .res-time-slot:hover,
+.public-site .res-time-slot.is-active {
+  background: var(--public-color-burgundy);
+  border-color: var(--public-color-burgundy);
+  color: var(--public-color-white);
+}
+
+/* Submit CTA */
+.public-site .res-submit {
+  margin-top: 1.5rem;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1.05rem 1.75rem;
+  border-radius: var(--public-radius-pill);
+  border: 0;
+  background: linear-gradient(110deg, var(--public-color-burgundy), var(--public-color-magenta));
+  color: var(--public-color-white);
+  font-family: var(--public-font-avant);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 1.1rem 2.4rem rgb(133 13 53 / 28%);
+  transition: transform 260ms var(--public-ease-spring), box-shadow 260ms ease, opacity 200ms ease;
+}
+
+.public-site .res-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 1.4rem 2.8rem rgb(212 20 90 / 34%);
+}
+
+.public-site .res-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.public-site .res-privacy {
+  margin-top: 0.9rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--public-color-muted);
+}
+
+/* ---------- 2. Contact Section (Editorial Burgundy & Charcoal) ---------- */
+.public-site .contact-editorial {
+  position: relative;
+  overflow-x: clip;
+  padding: clamp(5rem, 9vw, 7.5rem) 0;
+  background:
+    radial-gradient(circle at 82% 18%, rgb(212 20 90 / 30%) 0%, transparent 48%),
+    var(--public-color-charcoal);
+  color: var(--public-color-cream);
+}
+
+.public-site .contact-editorial__container {
+  width: min(var(--public-container-width), calc(100% - var(--public-container-gutter) * 2));
+  margin: 0 auto;
+}
+
+.public-site .contact-editorial__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.8fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: end;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.public-site .contact-editorial__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--public-radius-pill);
+  background: rgb(212 20 90 / 24%);
+  border: 1px solid rgb(247 230 236 / 24%);
+  color: var(--public-color-blush);
+  font-family: var(--public-font-avant);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.public-site .contact-editorial__title {
+  font-family: var(--public-font-display);
+  font-size: clamp(2.5rem, 5.2vw, 4.4rem);
+  font-weight: 500;
+  line-height: 0.96;
+  color: var(--public-color-white);
+}
+
+.public-site .contact-editorial__title em {
+  font-style: italic;
+  color: #ff99be;
+}
+
+.public-site .contact-editorial__sub {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgb(255 249 243 / 78%);
+}
+
+.public-site .contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
+}
+
+.public-site .contact-card {
+  position: relative;
+  border-radius: 1.75rem;
+  padding: 1.65rem 1.75rem;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 249 243 / 14%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  transition: transform 280ms var(--public-ease-out), border-color 240ms ease, background-color 240ms ease;
+}
+
+.public-site .contact-card:hover {
+  transform: translateY(-4px);
+  border-color: rgb(255 153 190 / 48%);
+  background: rgb(255 255 255 / 9%);
+}
+
+.public-site .contact-card--hours {
+  grid-column: span 2;
+}
+
+.public-site .contact-card__icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 1rem;
+  background: rgb(212 20 90 / 24%);
+  color: #ff99be;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.public-site .contact-card h3 {
+  font-family: var(--public-font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--public-color-white);
+}
+
+.public-site .contact-card p,
+.public-site .contact-card a {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: rgb(255 249 243 / 82%);
+}
+
+.public-site .contact-card__link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--public-font-avant);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ff99be !important;
+}
+
+.public-site .contact-hours-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1.75rem;
+}
+
+.public-site .contact-hours-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed rgb(255 249 243 / 14%);
+  font-size: 0.9rem;
+}
+
+.public-site .contact-hours-row dt {
+  text-transform: capitalize;
+  color: rgb(255 249 243 / 72%);
+}
+
+.public-site .contact-hours-row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--public-color-cream);
+}
+
+.public-site .contact-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.public-site .contact-social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: var(--public-radius-pill);
+  border: 1px solid rgb(255 249 243 / 22%);
+  background: rgb(255 255 255 / 7%);
+  color: var(--public-color-cream) !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.public-site .contact-social-pill:hover {
+  background: var(--public-color-magenta);
+  border-color: transparent;
+}
+
+.public-site .contact-empty {
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px dashed rgb(255 249 243 / 24%);
+  color: rgb(255 249 243 / 76%);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1040px) {
+  .public-site .res-editorial__header,
+  .public-site .res-editorial__grid,
+  .public-site .contact-editorial__head {
+    grid-template-columns: 1fr;
+  }
+
+  .public-site .contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .public-site .res-fields,
+  .public-site .contact-grid,
+  .public-site .contact-hours-list {
+    grid-template-columns: 1fr;
+  }
+
+  .public-site .res-field--wide,
+  .public-site .contact-card--hours {
+    grid-column: span 1;
+  }
+
+  .public-site .res-float-badge--top {
+    left: 0.5rem;
+  }
+}

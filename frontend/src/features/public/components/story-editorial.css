@@ -1,0 +1,616 @@
+/* ==========================================================================
+   Restaurant Storytelling Experience
+   Section 1: "MORE THAN JUST A MEAL." — Oversized interior + overlapping
+   food parallax composition, floating labels, decorative shapes, and 5
+   editorial storytelling pillars.
+   Section 2: "MADE WITH LOVE. SERVED WITH PASSION." — Dark editorial
+   horizontal image strip of food preparation & dining experiences.
+   Strictly scoped to .public-site.
+   ========================================================================== */
+
+/* ==========================================================================
+   SECTION 1 — "MORE THAN JUST A MEAL."
+   ========================================================================== */
+.public-site .story-editorial {
+  position: relative;
+  overflow-x: clip;
+  padding: clamp(5rem, 9vw, 8.5rem) 0 clamp(4.5rem, 8vw, 7rem);
+  background: var(--public-color-cream);
+  color: var(--public-color-charcoal);
+}
+
+/* Decorative ambient shapes */
+.public-site .story-editorial__shape-blob {
+  position: absolute;
+  top: 4%;
+  right: -8%;
+  width: clamp(20rem, 38vw, 38rem);
+  height: clamp(20rem, 38vw, 38rem);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(247 230 236 / 95%) 0%, rgb(255 249 243 / 0%) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.public-site .story-editorial__shape-ring {
+  position: absolute;
+  bottom: 8%;
+  left: -6%;
+  width: clamp(16rem, 26vw, 26rem);
+  height: clamp(16rem, 26vw, 26rem);
+  border-radius: 50%;
+  border: 1.5px dashed rgb(133 13 53 / 18%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.public-site .story-editorial__container {
+  position: relative;
+  z-index: 2;
+  width: min(var(--public-container-width), calc(100% - var(--public-container-gutter) * 2));
+  margin: 0 auto;
+}
+
+/* Editorial Header */
+.public-site .story-editorial__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
+  gap: clamp(1.75rem, 4.5vw, 4rem);
+  align-items: end;
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.public-site .story-editorial__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.44rem 1rem;
+  border-radius: var(--public-radius-pill);
+  background: var(--public-color-blush);
+  color: var(--public-color-burgundy);
+  font-family: var(--public-font-avant);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+}
+
+.public-site .story-editorial__title {
+  font-family: var(--public-font-avant);
+  font-weight: 800;
+  font-size: clamp(2.8rem, 6.8vw, 6.2rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--public-color-charcoal);
+}
+
+.public-site .story-editorial__title em {
+  display: block;
+  font-family: var(--public-font-display);
+  font-style: italic;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  font-size: 1.12em;
+  color: var(--public-color-burgundy);
+  margin-top: 0.14rem;
+}
+
+.public-site .story-editorial__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding-bottom: 0.35rem;
+}
+
+.public-site .story-editorial__lead {
+  font-size: 1.08rem;
+  line-height: 1.74;
+  color: var(--public-color-muted);
+}
+
+.public-site .story-editorial__location {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--public-font-avant);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--public-color-burgundy);
+}
+
+/* ---------- Large Photographic Composition + Parallax ---------- */
+.public-site .story-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.82fr);
+  gap: clamp(2.5rem, 5.5vw, 5rem);
+  align-items: start;
+}
+
+.public-site .story-collage {
+  position: relative;
+  padding: 2.25rem 2.25rem 4.25rem 2.25rem;
+}
+
+.public-site .story-collage__accent-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72%;
+  height: 76%;
+  border-radius: 2.5rem;
+  background: linear-gradient(145deg, var(--public-color-blush), rgb(255 255 255 / 70%));
+  border: 1px solid rgb(133 13 53 / 12%);
+  z-index: 0;
+}
+
+/* Oversized Restaurant Interior Photograph */
+.public-site .story-collage__interior {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 4 / 4.3;
+  border-radius: 2.25rem;
+  overflow: hidden;
+  border: 7px solid var(--public-color-white);
+  box-shadow: var(--public-shadow-editorial);
+  background: var(--public-color-blush);
+}
+
+.public-site .story-collage__interior img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 1.1s var(--public-ease-out);
+}
+
+.public-site .story-collage__interior:hover img {
+  transform: scale(1.04);
+}
+
+/* Smaller Overlapping Food Image 1 (Bottom Left — Circular Dish Orb) */
+.public-site .story-collage__food-orb {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 0;
+  width: clamp(10.5rem, 22vw, 16.5rem);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 7px solid var(--public-color-white);
+  box-shadow: 0 2rem 4rem rgb(32 23 27 / 24%);
+  background: var(--public-color-cream);
+  will-change: transform;
+}
+
+.public-site .story-collage__food-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Smaller Overlapping Food Image 2 (Top Right — Arched Culinary Detail) */
+.public-site .story-collage__food-arch {
+  position: absolute;
+  z-index: 3;
+  top: 0.75rem;
+  right: 0;
+  width: clamp(9rem, 17vw, 13.25rem);
+  aspect-ratio: 3 / 3.8;
+  border-radius: 10rem 10rem 1.5rem 1.5rem;
+  overflow: hidden;
+  border: 6px solid var(--public-color-white);
+  box-shadow: 0 1.8rem 3.8rem rgb(133 13 53 / 22%);
+  background: var(--public-color-blush);
+  will-change: transform;
+}
+
+.public-site .story-collage__food-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Floating Editorial Text Labels */
+.public-site .story-float-label {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.58rem 1.05rem;
+  border-radius: var(--public-radius-pill);
+  background: rgb(255 255 255 / 94%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgb(133 13 53 / 18%);
+  box-shadow: 0 1rem 2.4rem rgb(32 23 27 / 14%);
+  font-family: var(--public-font-avant);
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--public-color-charcoal);
+  white-space: nowrap;
+}
+
+.public-site .story-float-label--burgundy {
+  background: var(--public-color-burgundy);
+  border-color: rgb(255 255 255 / 22%);
+  color: var(--public-color-white);
+}
+
+.public-site .story-float-label--top {
+  top: 1.65rem;
+  left: 1.5rem;
+}
+
+.public-site .story-float-label--bottom {
+  right: 1.5rem;
+  bottom: 2.25rem;
+}
+
+/* ---------- 5 Editorial Storytelling Pillars ---------- */
+.public-site .story-pillars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.public-site .story-pillar {
+  position: relative;
+  padding: 1.35rem 1.5rem;
+  border-radius: 1.5rem;
+  background: var(--public-color-white);
+  border: 1px solid rgb(32 23 27 / 9%);
+  box-shadow: 0 0.8rem 2rem rgb(32 23 27 / 4%);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+  transition: transform 280ms var(--public-ease-out), border-color 240ms ease, box-shadow 280ms ease;
+}
+
+.public-site .story-pillar:hover {
+  transform: translateX(6px);
+  border-color: rgb(133 13 53 / 28%);
+  box-shadow: 0 1.2rem 2.8rem rgb(133 13 53 / 9%);
+}
+
+.public-site .story-pillar__icon {
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 1rem;
+  background: var(--public-color-blush);
+  color: var(--public-color-burgundy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.public-site .story-pillar__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.3rem;
+}
+
+.public-site .story-pillar__num {
+  font-family: var(--public-font-avant);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--public-color-magenta);
+}
+
+.public-site .story-pillar__title {
+  font-family: var(--public-font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--public-color-charcoal);
+}
+
+.public-site .story-pillar__text {
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--public-color-muted);
+}
+
+.public-site .story-editorial__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 1.5rem;
+}
+
+/* Scroll Reveal Classes */
+.public-site .story-reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 780ms var(--public-ease-out), transform 860ms var(--public-ease-out);
+}
+
+.public-site .story-reveal--delay {
+  transition-delay: 140ms;
+}
+
+.public-site .is-inview .story-reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   SECTION 2 — "MADE WITH LOVE. SERVED WITH PASSION."
+   Dark Editorial Horizontal Image Strip
+   ========================================================================== */
+.public-site .passion-strip-section {
+  position: relative;
+  overflow-x: clip;
+  padding: clamp(5rem, 9vw, 8rem) 0;
+  background:
+    radial-gradient(circle at 20% 15%, rgb(133 13 53 / 42%) 0%, transparent 52%),
+    radial-gradient(circle at 85% 85%, rgb(212 20 90 / 26%) 0%, transparent 50%),
+    var(--public-color-charcoal);
+  color: var(--public-color-cream);
+}
+
+.public-site .passion-strip__header {
+  width: min(var(--public-container-width), calc(100% - var(--public-container-gutter) * 2));
+  margin: 0 auto clamp(3rem, 5.5vw, 4.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: end;
+}
+
+.public-site .passion-strip__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.44rem 1rem;
+  border-radius: var(--public-radius-pill);
+  background: rgb(212 20 90 / 24%);
+  border: 1px solid rgb(247 230 236 / 26%);
+  color: var(--public-color-blush);
+  font-family: var(--public-font-avant);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 1.2rem;
+}
+
+.public-site .passion-strip__title {
+  font-family: var(--public-font-avant);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6.2vw, 5.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: var(--public-color-white);
+}
+
+.public-site .passion-strip__title em {
+  display: block;
+  font-family: var(--public-font-display);
+  font-style: italic;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  font-size: 1.12em;
+  color: #ff99be;
+  margin-top: 0.12rem;
+}
+
+.public-site .passion-strip__sub {
+  font-size: 1rem;
+  line-height: 1.72;
+  color: rgb(255 249 243 / 78%);
+}
+
+/* Horizontal Seamless Filmstrip */
+.public-site .passion-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 1.5rem 0 2rem;
+}
+
+.public-site .passion-marquee__track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: passionStripScroll 42s linear infinite;
+}
+
+.public-site .passion-marquee:hover .passion-marquee__track {
+  animation-play-state: paused;
+}
+
+.public-site .passion-marquee__group {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  padding-right: clamp(1.25rem, 2.5vw, 2rem);
+  flex-shrink: 0;
+}
+
+.public-site .passion-frame {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--public-color-burgundy-deep);
+  border: 1px solid rgb(255 249 243 / 18%);
+  box-shadow: 0 2rem 4.2rem rgb(0 0 0 / 42%);
+  transition: transform 420ms var(--public-ease-spring), border-color 300ms ease;
+}
+
+.public-site .passion-frame:hover {
+  transform: translateY(-8px) scale(1.03);
+  border-color: rgb(255 153 190 / 65%);
+}
+
+/* Varied Editorial Strip Shapes */
+.public-site .passion-frame--wide {
+  width: clamp(19rem, 29vw, 26rem);
+  height: clamp(15rem, 22vw, 19rem);
+  border-radius: 1.85rem;
+}
+
+.public-site .passion-frame--arch {
+  width: clamp(15rem, 21vw, 19.5rem);
+  height: clamp(18.5rem, 26vw, 23.5rem);
+  border-radius: 11rem 11rem 1.75rem 1.75rem;
+}
+
+.public-site .passion-frame--square {
+  width: clamp(16rem, 23vw, 21rem);
+  height: clamp(16rem, 23vw, 21rem);
+  border-radius: 2.25rem;
+}
+
+.public-site .passion-frame--pill {
+  width: clamp(15.5rem, 22vw, 20rem);
+  height: clamp(18rem, 25vw, 22.5rem);
+  border-radius: 10rem;
+}
+
+.public-site .passion-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 720ms var(--public-ease-out);
+}
+
+.public-site .passion-frame:hover img {
+  transform: scale(1.08);
+}
+
+.public-site .passion-frame__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(20 12 16 / 0%) 45%, rgb(20 12 16 / 86%) 100%);
+  pointer-events: none;
+}
+
+.public-site .passion-frame__caption {
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  bottom: 1.2rem;
+  z-index: 2;
+}
+
+.public-site .passion-frame__tag {
+  display: inline-block;
+  font-family: var(--public-font-avant);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff99be;
+  margin-bottom: 0.25rem;
+}
+
+.public-site .passion-frame__title {
+  font-family: var(--public-font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.12;
+  color: var(--public-color-white);
+}
+
+/* Strip Footer CTA */
+.public-site .passion-strip__footer {
+  width: min(var(--public-container-width), calc(100% - var(--public-container-gutter) * 2));
+  margin: clamp(2rem, 4vw, 3.25rem) auto 0;
+  padding-top: 2rem;
+  border-top: 1px solid rgb(255 249 243 / 14%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.public-site .passion-strip__note {
+  font-family: var(--public-font-display);
+  font-style: italic;
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  color: var(--public-color-blush);
+}
+
+.public-site .passion-strip__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes passionStripScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .public-site .story-editorial__header,
+  .public-site .story-stage,
+  .public-site .passion-strip__header {
+    grid-template-columns: 1fr;
+  }
+
+  .public-site .story-collage {
+    padding: 1.5rem 1.25rem 3.5rem 1.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .public-site .story-collage {
+    padding: 0 0 2.75rem 0;
+  }
+
+  .public-site .story-collage__food-arch {
+    width: 7.5rem;
+    top: -0.75rem;
+    right: 0.25rem;
+  }
+
+  .public-site .story-collage__food-orb {
+    width: 8.5rem;
+    left: 0.25rem;
+    bottom: 0;
+  }
+
+  .public-site .story-float-label {
+    font-size: 0.6rem;
+    padding: 0.45rem 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-site .story-reveal,
+  .public-site .passion-marquee__track {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

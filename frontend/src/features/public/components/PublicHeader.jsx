@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Flame, Lock, Menu, X } from 'lucide-react';
+import { Flame, Lock, Menu, ShoppingBag, X } from 'lucide-react';
 import { usePublicRestaurant } from '../PublicRestaurantContext';
 import './public-header-creative.css';
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home', href: '#home' },
-  { id: 'about', label: 'Story', href: '#about' },
   { id: 'menu', label: 'Menu', href: '#menu' },
+  { id: 'about', label: 'Our Story', href: '#about' },
   { id: 'offers', label: 'Offers', href: '#offers' },
-  { id: 'gallery', label: 'Gallery', href: '#gallery' },
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
@@ -42,7 +41,6 @@ export function PublicHeader() {
     };
   }, []);
 
-  // Scroll-spy active section tracking
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return undefined;
     const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(Boolean);
@@ -88,7 +86,7 @@ export function PublicHeader() {
             aria-label={`${restaurantName} home`}
           >
             <span className="public-brand__mark" aria-hidden="true">
-              <Flame size={20} strokeWidth={1.75} />
+              <Flame size={20} strokeWidth={1.85} />
             </span>
             <span className="public-brand__wordmark">
               <span className="public-brand__name">{restaurantName}</span>
@@ -107,7 +105,6 @@ export function PublicHeader() {
                   aria-current={active ? 'page' : undefined}
                 >
                   {label}
-                  {active && <span className="public-nav__dot" aria-hidden="true" />}
                 </a>
               );
             })}
@@ -118,13 +115,13 @@ export function PublicHeader() {
               to="/login"
               className="public-header__staff-link"
               title="Staff Portal Sign In"
+              aria-label="Staff Portal Sign In"
             >
-              <Lock size={13} aria-hidden="true" />
-              <span>Staff</span>
+              <Lock size={14} aria-hidden="true" />
             </Link>
-            <a className="public-header__cta" href="#reservation">
-              <span>Book a Table</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
+            <a className="public-header__cta" href="#menu">
+              <ShoppingBag size={14} aria-hidden="true" />
+              <span>Order Now</span>
             </a>
           </div>
 
@@ -136,7 +133,7 @@ export function PublicHeader() {
             aria-controls="public-mobile-navigation"
             onClick={() => setIsMenuOpen((open) => !open)}
           >
-            {isMenuOpen ? <X size={21} /> : <Menu size={21} />}
+            {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
 
@@ -148,7 +145,7 @@ export function PublicHeader() {
         >
           {NAV_LINKS.map(({ id, label, href }, index) => (
             <a
-              className={`public-mobile-nav__link${activeSection === id ? ' text-brand-700 font-bold' : ''}`}
+              className="public-mobile-nav__link"
               href={href}
               key={id}
               onClick={closeMenu}
@@ -161,17 +158,17 @@ export function PublicHeader() {
           <div className="flex flex-col gap-2.5 pt-2">
             <a
               className="public-button public-button--primary public-mobile-nav__booking"
-              href="#reservation"
+              href="#menu"
               onClick={closeMenu}
               tabIndex={isMenuOpen ? 0 : -1}
             >
-              Book a Table <ArrowUpRight size={16} aria-hidden="true" />
+              <ShoppingBag size={15} aria-hidden="true" /> Order Now
             </a>
             <Link
               to="/login"
               onClick={closeMenu}
               tabIndex={isMenuOpen ? 0 : -1}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-700/25 py-2.5 text-xs font-semibold text-slate-700 hover:bg-white"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-rose-900/20 py-2.5 text-xs font-semibold text-slate-700 hover:bg-white"
             >
               <Lock size={13} aria-hidden="true" /> Staff Portal Sign In
             </Link>

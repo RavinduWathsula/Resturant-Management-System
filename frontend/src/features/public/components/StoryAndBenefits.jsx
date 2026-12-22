@@ -128,6 +128,18 @@ function useScrollReveal() {
   return [ref, isVisible];
 }
 
+function BentoCard3D({ spanClass, variantClass, children }) {
+  const tiltRef = use3DTilt({ maxTilt: 5.5, smoothness: 0.13 });
+  return (
+    <div className={`public-bento-stage ${spanClass}`}>
+      <article ref={tiltRef} className={`public-bento-card ${variantClass}`}>
+        <div className="public-bento-card__glare" aria-hidden="true" />
+        {children}
+      </article>
+    </div>
+  );
+}
+
 export function StoryAndBenefits() {
   const [aboutRef, aboutVisible] = useScrollReveal();
   const [benefitsRef, benefitsVisible] = useScrollReveal();
@@ -264,22 +276,145 @@ export function StoryAndBenefits() {
             <p>Thoughtful food, live kitchen precision, and warm Sri Lankan hospitality come together at every table.</p>
           </div>
 
-          <div className="public-benefits__grid">
-            {BENEFITS.map(({ icon: Icon, title, description }, index) => (
-              <article
-                className="public-benefit-card"
-                key={title}
-                style={{ '--benefit-index': index }}
-              >
-                <span className="public-benefit-card__icon" aria-hidden="true">
-                  <Icon size={23} strokeWidth={1.65} />
+          <div className="public-bento-grid">
+            {/* 01: Wide Culinary Photo Feature */}
+            <BentoCard3D spanClass="public-bento-stage--span-7" variantClass="public-bento-card--photo">
+              <img
+                className="public-bento-card__bg-img"
+                src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1400&q=82"
+                alt="Freshly ground Ceylon whole spices and herbs"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="public-bento-card__bg-shade" aria-hidden="true" />
+              <div className="public-bento-card__top">
+                <span className="public-bento-card__icon" aria-hidden="true">
+                  <Leaf size={22} />
                 </span>
-                <span className="public-benefit-card__number">0{index + 1}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-                <span className="public-benefit-card__accent" aria-hidden="true" />
+                <span className="public-bento-card__pill">
+                  <Sparkles size={11} aria-hidden="true" /> Market Fresh Daily
+                </span>
+              </div>
+              <div className="public-bento-card__content">
+                <h3>Fresh Island Produce</h3>
+                <p>
+                  Daily coastal seafood, crisp local greens, and whole Ceylon spices toasted fresh every morning
+                  before the first flame is lit.
+                </p>
+              </div>
+              <div className="public-bento-card__tags">
+                <span className="public-bento-card__tag">Ceylon Cinnamon</span>
+                <span className="public-bento-card__tag">Coastal Seafood</span>
+                <span className="public-bento-card__tag">Organic Herbs</span>
+              </div>
+              <span className="public-bento-card__watermark" aria-hidden="true">01</span>
+            </BentoCard3D>
+
+            {/* 02: Deep Burgundy Velvet Feature */}
+            <BentoCard3D spanClass="public-bento-stage--span-5" variantClass="public-bento-card--burgundy">
+              <div className="public-bento-card__top">
+                <span className="public-bento-card__icon" aria-hidden="true">
+                  <ChefHat size={22} />
+                </span>
+                <span className="public-bento-card__pill">6 Kitchen Stations</span>
+              </div>
+              <div className="public-bento-card__content">
+                <h3>Master Culinary Team</h3>
+                <p>
+                  Dedicated wok, open-flame grill, curry hearth, bakery, dessert, and beverage stations crafting
+                  every order fresh — never reheated.
+                </p>
+              </div>
+              <div className="public-bento-card__tags">
+                <span className="public-bento-card__tag">Wood-Fire Grill</span>
+                <span className="public-bento-card__tag">Live Kottu Iron</span>
+              </div>
+              <span className="public-bento-card__watermark" aria-hidden="true">02</span>
+            </BentoCard3D>
+
+            {/* 03: Ivory Sculptural Card */}
+            <BentoCard3D spanClass="public-bento-stage--span-4" variantClass="public-bento-card--ivory">
+              <div className="public-bento-card__top">
+                <span className="public-bento-card__icon" aria-hidden="true">
+                  <UtensilsCrossed size={21} />
+                </span>
+                <span className="public-bento-card__pill">Heritage Craft</span>
+              </div>
+              <div className="public-bento-card__content">
+                <h3>Balanced Signature Flavours</h3>
+                <p>
+                  Layered Sri Lankan recipes refined for modern palates — bold spice balanced with rich coconut
+                  warmth.
+                </p>
+              </div>
+              <a className="public-bento-card__link" href="#menu">
+                Explore signature dishes <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+              <span className="public-bento-card__watermark" aria-hidden="true">03</span>
+            </BentoCard3D>
+
+            {/* 04: Obsidian Charcoal & Gold Card */}
+            <BentoCard3D spanClass="public-bento-stage--span-4" variantClass="public-bento-card--charcoal">
+              <div className="public-bento-card__top">
+                <span className="public-bento-card__icon" aria-hidden="true">
+                  <Clock3 size={21} />
+                </span>
+                <span className="public-bento-card__pill">Live Kitchen Sync</span>
+              </div>
+              <div className="public-bento-card__content">
+                <h3>Seamless Live Service</h3>
+                <p>
+                  Real-time table-to-kitchen coordination ensures piping-hot dishes arrive together at the exact
+                  right moment.
+                </p>
+              </div>
+              <div className="public-bento-card__tags">
+                <span className="public-bento-card__tag">Zero-Delay Pacing</span>
+                <span className="public-bento-card__tag">Piping Hot</span>
+              </div>
+              <span className="public-bento-card__watermark" aria-hidden="true">04</span>
+            </BentoCard3D>
+
+            {/* 05: Ivory Sculptural Card — 3 Dining Zones */}
+            <BentoCard3D spanClass="public-bento-stage--span-4" variantClass="public-bento-card--ivory">
+              <div className="public-bento-card__top">
+                <span className="public-bento-card__icon" aria-hidden="true">
+                  <Armchair size={21} />
+                </span>
+                <span className="public-bento-card__pill">3 Ambiances</span>
+              </div>
+              <div className="public-bento-card__content">
+                <h3>Three Distinct Dining Vibes</h3>
+                <p>
+                  Choose the candlelit Main Hall, breezy tropical Garden Terrace, or our private VIP family suite.
+                </p>
+              </div>
+              <a className="public-bento-card__link" href="#reservation">
+                Preview &amp; pick your zone <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+              <span className="public-bento-card__watermark" aria-hidden="true">05</span>
+            </BentoCard3D>
+
+            {/* 06: Full-Width Signature Hospitality Strip */}
+            <div className="public-bento-stage public-bento-stage--span-12">
+              <article className="public-bento-card public-bento-card--banner">
+                <div className="flex items-start gap-4 max-w-2xl">
+                  <span className="public-bento-card__icon" aria-hidden="true">
+                    <HeartHandshake size={23} />
+                  </span>
+                  <div className="public-bento-card__content">
+                    <h3>Warm Sri Lankan Hospitality — From Welcome to Final Pour</h3>
+                    <p>
+                      Whether it’s an intimate dinner for two or a family celebration for ten, our team prepares your
+                      table with genuine warmth and attention to every detail.
+                    </p>
+                  </div>
+                </div>
+                <a className="public-button public-button--primary shrink-0" href="#reservation">
+                  Book Your Table Now <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
               </article>
-            ))}
+            </div>
           </div>
         </div>
       </section>

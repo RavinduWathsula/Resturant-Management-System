@@ -1,19 +1,18 @@
 /* ==========================================================================
-   Creative Luxury Floating Navbar for Ceylon Spice Kitchen & Grill
+   Minimal Floating Editorial Navigation — Burgundy / Magenta / Cream
    ========================================================================== */
 
 .public-header--creative {
   position: fixed;
   z-index: 60;
   inset: 0 0 auto;
-  padding: 0.75rem clamp(0.75rem, 2.5vw, 1.5rem) 0;
+  padding: 0.85rem clamp(0.75rem, 2.5vw, 1.75rem) 0;
   background: transparent !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   pointer-events: none;
 }
 
-/* Razor-thin gold-to-burgundy reading progress bar at the very top of viewport */
 .public-header__progress-track {
   position: fixed;
   top: 0;
@@ -21,7 +20,7 @@
   right: 0;
   height: 2.5px;
   z-index: 70;
-  background: rgb(217 164 65 / 12%);
+  background: rgb(133 13 53 / 8%);
   pointer-events: none;
 }
 
@@ -29,93 +28,72 @@
   height: 100%;
   width: 100%;
   transform-origin: left center;
-  background: linear-gradient(90deg, #d9a441 0%, #c2410c 55%, #8f101c 100%);
+  background: linear-gradient(90deg, #d4145a 0%, #850d35 100%);
   transition: transform 80ms linear;
 }
 
-/* Sculptural floating capsule bar */
 .public-header--creative .public-header__capsule {
   pointer-events: auto;
   max-width: 82rem;
   margin-inline: auto;
-  padding: 0.55rem 0.75rem 0.55rem 1.15rem;
+  padding: 0.55rem 0.7rem 0.55rem 1.2rem;
   border-radius: 9999px;
-  border: 1px solid rgb(217 164 65 / 22%);
-  background: rgb(255 248 240 / 72%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgb(133 13 53 / 14%);
+  background: rgb(255 249 243 / 80%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  box-shadow: 0 0.5rem 1.75rem rgb(44 17 15 / 6%);
+  box-shadow: 0 0.65rem 2rem rgb(32 23 27 / 6%);
   transition:
     background-color 280ms ease,
     border-color 280ms ease,
     box-shadow 280ms ease,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
     padding 280ms ease;
 }
 
 .public-header--creative.public-header--scrolled .public-header__capsule {
-  background: rgb(255 248 240 / 93%);
-  border-color: rgb(217 164 65 / 48%);
-  box-shadow:
-    0 1.25rem 3rem rgb(44 17 15 / 13%),
-    0 0 0 1px rgb(255 255 255 / 55%) inset;
-  padding: 0.45rem 0.65rem 0.45rem 1rem;
+  background: rgb(255 255 255 / 94%);
+  border-color: rgb(212 20 90 / 24%);
+  box-shadow: 0 1.25rem 3rem rgb(133 13 53 / 12%);
+  padding: 0.45rem 0.6rem 0.45rem 1.05rem;
 }
 
-/* Interactive Gold Orbit Brand Mark */
 .public-header--creative .public-brand__mark {
   position: relative;
-  background: linear-gradient(145deg, #2b1315, #6c141d);
-  color: #f4c86a;
-  border-color: rgb(217 164 65 / 70%);
-  box-shadow: 0 0.4rem 1rem rgb(108 20 29 / 22%);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.public-header--creative .public-brand__mark::after {
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1px dashed rgb(217 164 65 / 55%);
-  content: '';
-  transition: transform 600ms ease;
+  background: linear-gradient(135deg, #850d35 0%, #d4145a 100%);
+  color: #ffffff;
+  border: 0;
+  box-shadow: 0 0.45rem 1.1rem rgb(212 20 90 / 28%);
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .public-header--creative .public-brand:hover .public-brand__mark {
-  transform: scale(1.06);
+  transform: rotate(-10deg) scale(1.07);
 }
 
-.public-header--creative .public-brand:hover .public-brand__mark::after {
-  transform: rotate(90deg);
+.public-header--creative .public-brand__name {
+  color: var(--public-color-burgundy, #850d35);
 }
 
-/* Centered Glass Nav Pill Track */
 .public-header--creative .public-nav {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 9999px;
-  background: rgb(44 17 15 / 4%);
-  border: 1px solid rgb(217 164 65 / 18%);
 }
 
 .public-header--creative .public-nav__link {
   position: relative;
-  padding: 0.48rem 0.95rem;
+  padding: 0.5rem 0.95rem;
   border-radius: 9999px;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--public-color-charcoal, #211b19);
+  color: var(--public-color-charcoal, #20171b);
   transition:
     color 180ms ease,
-    background-color 200ms ease,
-    box-shadow 200ms ease;
+    background-color 200ms ease;
 }
 
 .public-header--creative .public-nav__link::after {
@@ -123,27 +101,15 @@
 }
 
 .public-header--creative .public-nav__link:hover {
-  color: var(--public-color-burgundy, #7c1821);
-  background: rgb(255 255 255 / 70%);
+  color: var(--public-color-magenta, #d4145a);
+  background: var(--public-color-blush, #f7e6ec);
 }
 
 .public-header--creative .public-nav__link.is-active {
-  background: var(--public-color-burgundy, #7c1821);
-  color: #fff8f0;
-  box-shadow: 0 0.4rem 1rem rgb(124 24 33 / 26%);
+  background: var(--public-color-burgundy, #850d35);
+  color: #ffffff;
 }
 
-.public-header--creative .public-nav__dot {
-  display: inline-block;
-  width: 0.32rem;
-  height: 0.32rem;
-  border-radius: 50%;
-  background: #f4c86a;
-  margin-left: 0.4rem;
-  vertical-align: middle;
-}
-
-/* Right Actions Group */
 .public-header__actions {
   display: flex;
   align-items: center;
@@ -154,105 +120,80 @@
 .public-header__staff-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.52rem 0.85rem;
-  border-radius: 9999px;
-  border: 1px solid rgb(44 17 15 / 14%);
-  background: rgb(255 255 255 / 65%);
-  color: var(--public-color-charcoal, #211b19);
-  font-size: 0.72rem;
-  font-weight: 600;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  border: 1px solid rgb(133 13 53 / 18%);
+  background: #ffffff;
+  color: var(--public-color-burgundy, #850d35);
   text-decoration: none;
-  transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    color 180ms ease;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
 .public-header__staff-link:hover {
-  border-color: rgb(217 164 65 / 65%);
-  background: #ffffff;
-  color: var(--public-color-burgundy, #7c1821);
+  background: var(--public-color-blush, #f7e6ec);
+  color: var(--public-color-magenta, #d4145a);
+  transform: translateY(-1px);
 }
 
-/* Shimmering Burgundy CTA Button */
 .public-header__cta {
   position: relative;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.58rem 1.15rem;
+  padding: 0.62rem 1.25rem;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #8f101c 0%, #630c15 100%);
-  border: 1px solid rgb(217 164 65 / 55%);
-  color: #fff8f0;
-  font-size: 0.76rem;
+  background: linear-gradient(135deg, #850d35 0%, #d4145a 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-decoration: none;
-  box-shadow: 0 0.6rem 1.4rem rgb(111 16 26 / 26%);
-  transition:
-    transform 180ms ease,
-    box-shadow 200ms ease,
-    filter 180ms ease;
+  box-shadow: 0 0.65rem 1.5rem rgb(212 20 90 / 26%);
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 200ms ease;
 }
 
 .public-header__cta::before {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 25%,
-    rgb(255 236 179 / 28%) 50%,
-    transparent 75%
-  );
+  background: linear-gradient(110deg, transparent 22%, rgb(255 255 255 / 32%) 50%, transparent 78%);
   transform: translateX(-120%);
-  transition: transform 650ms ease;
+  transition: transform 600ms ease;
   content: '';
 }
 
 .public-header__cta:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 0.9rem 1.8rem rgb(111 16 26 / 34%);
-  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow: 0 0.95rem 2rem rgb(212 20 90 / 36%);
 }
 
 .public-header__cta:hover::before {
   transform: translateX(120%);
 }
 
-.public-header__cta svg {
-  transition: transform 180ms ease;
-}
-
-.public-header__cta:hover svg {
-  transform: translate(2px, -2px);
-}
-
-/* Mobile Toggle Button */
 .public-header--creative .public-header__menu-toggle {
   display: none;
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  border: 1px solid rgb(217 164 65 / 40%);
-  background: rgb(255 255 255 / 80%);
-  color: var(--public-color-burgundy, #7c1821);
+  border: 1px solid rgb(133 13 53 / 22%);
+  background: #ffffff;
+  color: var(--public-color-burgundy, #850d35);
   place-items: center;
   cursor: pointer;
 }
 
-/* Mobile Slide-Down Drawer */
 .public-header--creative .public-mobile-nav {
   pointer-events: auto;
   max-width: 82rem;
-  margin: 0.5rem auto 0;
+  margin: 0.55rem auto 0;
   border-radius: 1.5rem;
-  border: 1px solid rgb(217 164 65 / 40%);
-  background: rgb(255 248 240 / 97%);
+  border: 1px solid rgb(133 13 53 / 18%);
+  background: rgb(255 249 243 / 97%);
   backdrop-filter: blur(18px);
-  box-shadow: 0 1.75rem 3.5rem rgb(44 17 15 / 20%);
+  box-shadow: 0 1.75rem 3.5rem rgb(32 23 27 / 18%);
 }
 
 @media (max-width: 1024px) {
@@ -263,12 +204,5 @@
 
   .public-header--creative .public-header__menu-toggle {
     display: grid;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .public-header__cta::before,
-  .public-header__progress-fill {
-    transition: none;
   }
 }

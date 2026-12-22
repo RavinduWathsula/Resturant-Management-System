@@ -54,6 +54,10 @@
 }
 
 @layer base {
+  html:has(.public-site) {
+    scroll-behavior: smooth;
+  }
+
   .public-site {
     min-height: 100vh;
     color: var(--public-color-charcoal);
@@ -64,6 +68,11 @@
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    animation: public-page-enter 560ms var(--public-ease-out) both;
+  }
+
+  .public-site section[id] {
+    scroll-margin-top: 6rem;
   }
 
   .public-site ::selection {
@@ -397,6 +406,15 @@
   }
 }
 
+@keyframes public-page-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes public-rise-in {
   from {
     opacity: 0;
@@ -449,6 +467,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html:has(.public-site) {
+    scroll-behavior: auto !important;
+  }
+
+  .public-site,
   .public-site *,
   .public-site *::before,
   .public-site *::after {

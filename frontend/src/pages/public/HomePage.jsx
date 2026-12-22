@@ -11,6 +11,7 @@ import { ReservationContact } from '../../features/public/components/Reservation
 import { PublicFooter } from '../../features/public/components/PublicFooter';
 import { PublicRestaurantProvider } from '../../features/public/PublicRestaurantContext';
 import './home-page.css';
+import '../../styles/editorial-art-direction.css';
 
 export function HomePage() {
   return (

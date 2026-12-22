@@ -302,7 +302,7 @@ export function MenuShowcase() {
                 )}
               </div>
             ) : (
-              <div className="public-syt__list">
+              <div key={activeTab} className="public-syt__list public-syt__list--animated">
                 {visibleItems.map((item) => {
                   const qty = cart[item.id] || 0;
                   const unitPrice = itemUnitPrice(item);
@@ -409,7 +409,7 @@ export function MenuShowcase() {
               onClick={() => setDockExpanded((o) => !o)}
               aria-expanded={dockExpanded}
             >
-              <span className="public-syt__dock-count">{totalCount}</span>
+              <span key={totalCount} className="public-syt__dock-count">{totalCount}</span>
               <span className="public-syt__dock-total">
                 <strong>{formatCurrency(totalAmount, 'LKR', 0)}</strong>
                 <small>

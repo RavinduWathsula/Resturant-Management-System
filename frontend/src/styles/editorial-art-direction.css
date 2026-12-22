@@ -1,0 +1,402 @@
+/* ==========================================================================
+   Editorial Art-Direction Overhaul — Award-Winning Food Brand Composition
+   Elevates typography scale, oversized edge-bleeding food photography,
+   sculpted section transitions, tilted kinetic ribbons, open whitespace
+   (removing boxy SaaS card clutter), and refined scroll choreography.
+   Strictly scoped to .public-site so the internal RMS stays untouched.
+   ========================================================================== */
+
+/* ---------- 1. Global Editorial Whitespace & Masthead Hairlines ---------- */
+.public-site {
+  --ed-hairline: 1px solid rgb(133 13 53 / 18%);
+  --ed-hairline-dark: 1px solid rgb(255 249 243 / 16%);
+}
+
+/* Replace repetitive SaaS pill kickers with razor-sharp magazine mastheads */
+.public-site .sig-intro__kicker,
+.public-site .deals-hero__eyebrow,
+.public-site .story-editorial__kicker,
+.public-site .feast-gallery__kicker,
+.public-site .res-editorial__kicker {
+  padding: 0 0 0.55rem 0;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1.5px solid var(--public-color-burgundy);
+  background: transparent;
+  letter-spacing: 0.24em;
+  font-size: 0.68rem;
+  color: var(--public-color-burgundy);
+}
+
+.public-site .passion-strip__eyebrow,
+.public-site .contact-editorial__kicker {
+  padding: 0 0 0.55rem 0;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1.5px solid rgb(255 153 190 / 65%);
+  background: transparent;
+  letter-spacing: 0.24em;
+  font-size: 0.68rem;
+  color: #ff99be;
+}
+
+/* ---------- 2. Hero — Monumental Circular Plate & Poster Type ---------- */
+.public-site .public-ed-hero__grid {
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.08fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  padding-top: clamp(0.5rem, 2vw, 1.5rem);
+  padding-bottom: clamp(4.5rem, 7.5vw, 7rem);
+}
+
+.public-site .public-ed-hero__headline {
+  font-size: clamp(3.3rem, 7.2vw, 7.4rem) !important;
+  line-height: 0.87 !important;
+  letter-spacing: -0.052em !important;
+}
+
+.public-site .public-ed-hero__main-orb-wrap {
+  width: clamp(21rem, 42vw, 37rem) !important;
+  max-width: 100%;
+}
+
+.public-site .public-ed-hero__main-orb {
+  border-width: 10px !important;
+  box-shadow:
+    0 3.2rem 7rem rgb(133 13 53 / 24%),
+    0 0 0 1px rgb(133 13 53 / 12%) !important;
+}
+
+/* ---------- 3. Story — Open Hairline Magazine Spread (Zero Card Boxes) ---------- */
+.public-site .story-editorial {
+  padding: clamp(6.5rem, 11vw, 10rem) 0 clamp(6rem, 10vw, 9rem);
+}
+
+.public-site .story-editorial__title {
+  font-size: clamp(3.3rem, 8.2vw, 7.8rem);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+
+.public-site .story-stage {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: clamp(3rem, 6.5vw, 6.5rem);
+  align-items: start;
+}
+
+/* Oversized bleeding interior & dramatic overlapping food frames */
+.public-site .story-collage {
+  padding: 2.5rem 2.75rem 5.5rem 0;
+  margin-left: clamp(-2.5rem, -3vw, 0rem);
+}
+
+.public-site .story-collage__accent-panel {
+  border-radius: 0 3.5rem 3.5rem 0;
+  border-left: 0;
+}
+
+.public-site .story-collage__interior {
+  aspect-ratio: 4 / 4.65;
+  border-radius: 18rem 18rem 2.25rem 2.25rem;
+  border-width: 10px;
+}
+
+.public-site .story-collage__food-orb {
+  width: clamp(12rem, 24vw, 19rem);
+  border-width: 9px;
+  left: -1rem;
+  bottom: -0.5rem;
+}
+
+.public-site .story-collage__food-arch {
+  width: clamp(10rem, 18vw, 15rem);
+  right: -0.5rem;
+  top: 0;
+}
+
+/* Remove boxed SaaS cards — pure editorial hairline chapters on open cream */
+.public-site .story-pillars {
+  gap: 0;
+  border-top: var(--ed-hairline);
+}
+
+.public-site .story-pillar {
+  background: transparent;
+  border: 0;
+  border-bottom: var(--ed-hairline);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 1.65rem 0.25rem;
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  gap: 1.25rem;
+  transition: padding-left 320ms var(--public-ease-out), border-color 260ms ease;
+}
+
+.public-site .story-pillar:hover {
+  transform: none;
+  padding-left: 0.9rem;
+  border-bottom-color: var(--public-color-burgundy);
+  box-shadow: none;
+}
+
+.public-site .story-pillar__icon {
+  display: none;
+}
+
+.public-site .story-pillar__num-display {
+  font-family: var(--public-font-display);
+  font-style: italic;
+  font-size: 2.35rem;
+  font-weight: 500;
+  line-height: 0.9;
+  color: var(--public-color-burgundy);
+  opacity: 0.72;
+  transition: opacity 240ms ease, transform 280ms var(--public-ease-out);
+}
+
+.public-site .story-pillar:hover .story-pillar__num-display {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.public-site .story-pillar__title {
+  font-size: clamp(1.55rem, 2.2vw, 1.95rem);
+  margin-bottom: 0.35rem;
+}
+
+/* Sculpted curved organic transition into the Dark Passion Strip */
+.public-site .passion-strip-section {
+  border-radius: clamp(2.5rem, 6vw, 5.5rem) clamp(2.5rem, 6vw, 5.5rem) 0 0;
+  margin-top: -2rem;
+  padding-top: clamp(6.5rem, 11vw, 9.5rem);
+}
+
+.public-site .passion-strip__title {
+  font-size: clamp(3rem, 7.6vw, 7rem);
+  line-height: 0.88;
+}
+
+.public-site .passion-frame--wide {
+  width: clamp(21rem, 33vw, 30rem);
+  height: clamp(16rem, 24vw, 21.5rem);
+}
+
+.public-site .passion-frame--arch {
+  width: clamp(16.5rem, 23vw, 22rem);
+  height: clamp(20.5rem, 29vw, 26.5rem);
+}
+
+/* ---------- 4. Interactive Menu ("SET YOUR OWN TABLE") — Open Hairlines ---------- */
+.public-site .public-syt__row {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: var(--ed-hairline) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 1.25rem 0.35rem !important;
+}
+
+.public-site .public-syt__row:hover,
+.public-site .public-syt__row.is-selected {
+  background: rgb(247 230 236 / 38%) !important;
+  border-radius: 1.25rem !important;
+  padding-inline: 1rem !important;
+}
+
+/* ---------- 5. Signature Dishes — Full-Bleed Oversized Magazine Spreads ---------- */
+.public-site .sig-intro {
+  padding: clamp(6.5rem, 11vw, 9.5rem) 0 clamp(3.5rem, 6vw, 5rem);
+}
+
+.public-site .sig-intro__title {
+  font-size: clamp(3.3rem, 8.2vw, 7.6rem);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+
+.public-site .sig-band {
+  padding: clamp(5.5rem, 10vw, 9.5rem) 0;
+}
+
+/* Sculpted curved seams between contrasting Signature Dish surfaces */
+.public-site .sig-band--blush {
+  border-radius: clamp(2.5rem, 5.5vw, 5rem) clamp(2.5rem, 5.5vw, 5rem) 0 0;
+  margin-top: -2rem;
+}
+
+.public-site .sig-band--charcoal {
+  border-radius: clamp(2.5rem, 5.5vw, 5rem) clamp(2.5rem, 5.5vw, 5rem) 0 0;
+  margin-top: -2rem;
+  padding: clamp(7rem, 12vw, 11rem) 0;
+}
+
+.public-site .sig-band--white {
+  border-radius: clamp(2.5rem, 5.5vw, 5rem) clamp(2.5rem, 5.5vw, 5rem) 0 0;
+  margin-top: -2rem;
+}
+
+/* Dramatically larger food photography & interlocking typography */
+.public-site .sig-layout-left {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.82fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+
+.public-site .sig-frame-arch__img-wrap {
+  aspect-ratio: 4 / 4.25;
+  border-width: 10px;
+}
+
+.public-site .sig-layout-right {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.35fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+}
+
+.public-site .sig-frame-tilted__img-wrap {
+  aspect-ratio: 16 / 12.5;
+  border-radius: 3rem;
+}
+
+.public-site .sig-dish-name {
+  font-size: clamp(3rem, 6.2vw, 5.8rem);
+  line-height: 0.91;
+  letter-spacing: -0.035em;
+}
+
+/* Centerpiece Dish 03 — Monumental Circular Plate + Ghost Backdrop Text */
+.public-site .sig-center-stage__orb {
+  width: min(88vw, 42rem);
+  border-width: 10px;
+}
+
+.public-site .sig-layout-center__title {
+  font-size: clamp(3.4rem, 8.2vw, 7.6rem);
+  line-height: 0.88;
+}
+
+/* ---------- 6. Promotions ("GOOD FOOD. BETTER DEALS.") — Tilted Ribbon & Poster Type ---------- */
+.public-site .deals-section {
+  padding-top: 1.5rem;
+}
+
+/* Dynamic tilted kinetic ticker ribbon slashing across the top seam */
+.public-site .deals-ticker:not(.deals-ticker--bottom) {
+  transform: rotate(-1.35deg) scale(1.04);
+  margin: 0.75rem 0 1.25rem;
+  box-shadow: 0 1.25rem 3rem rgb(133 13 53 / 24%);
+  padding: 1.1rem 0;
+}
+
+.public-site .deals-hero__title {
+  font-size: clamp(3.3rem, 8.4vw, 7.9rem);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+
+.public-site .deal-card {
+  border-radius: 3rem;
+  padding: clamp(2.5rem, 5.5vw, 4.75rem);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.05fr);
+}
+
+.public-site .deal-card__discount-value {
+  font-size: clamp(4.2rem, 9.2vw, 8.2rem);
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+}
+
+.public-site .deal-card__photo-frame {
+  width: min(100%, 31rem);
+  border-width: 10px;
+}
+
+/* ---------- 7. Photography Gallery ("A FEAST FOR YOUR EYES.") ---------- */
+.public-site .feast-gallery {
+  padding: clamp(6.5rem, 10.5vw, 9.5rem) 0;
+}
+
+.public-site .feast-gallery__title {
+  font-size: clamp(3.2rem, 8vw, 7.4rem);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+
+.public-site .feast-tile--hero,
+.public-site .feast-tile--tall {
+  min-height: 34rem;
+}
+
+.public-site .feast-tile--wide,
+.public-site .feast-tile--square {
+  min-height: 24rem;
+}
+
+/* ---------- 8. Reservation ("YOUR TABLE IS WAITING.") — Architectural Underline Form ---------- */
+.public-site .res-editorial {
+  border-radius: clamp(2.5rem, 5.5vw, 5rem) clamp(2.5rem, 5.5vw, 5rem) 0 0;
+  padding: clamp(6.5rem, 11vw, 9.5rem) 0;
+}
+
+.public-site .res-editorial__title {
+  font-size: clamp(3.3rem, 8.2vw, 7.8rem);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+
+.public-site .res-form-card {
+  border-radius: 2.75rem;
+  padding: clamp(2.25rem, 4.5vw, 3.5rem);
+  box-shadow: 0 3rem 6.5rem rgb(133 13 53 / 11%);
+}
+
+/* Architectural editorial underline fields instead of boxy gray inputs */
+.public-site .res-field input,
+.public-site .res-field select,
+.public-site .res-field textarea {
+  border: 0;
+  border-bottom: 1.5px solid rgb(32 23 27 / 22%);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.78rem 0.15rem;
+}
+
+.public-site .res-field input:focus,
+.public-site .res-field select:focus,
+.public-site .res-field textarea:focus {
+  background: transparent;
+  border-bottom-color: var(--public-color-burgundy);
+  box-shadow: 0 2px 0 0 var(--public-color-burgundy);
+}
+
+.public-site .contact-editorial {
+  border-radius: clamp(2.5rem, 5.5vw, 5rem) clamp(2.5rem, 5.5vw, 5rem) 0 0;
+  margin-top: -2rem;
+}
+
+/* ---------- Mobile Responsive Safeguards ---------- */
+@media (max-width: 1024px) {
+  .public-site .story-collage {
+    margin-left: 0;
+    padding: 1.5rem 1.25rem 4rem 0.5rem;
+  }
+
+  .public-site .sig-layout-left,
+  .public-site .sig-layout-right,
+  .public-site .deal-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .public-site .deals-ticker:not(.deals-ticker--bottom) {
+    transform: rotate(-0.8deg) scale(1.02);
+  }
+
+  .public-site .story-pillar {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.85rem;
+    padding: 1.3rem 0;
+  }
+
+  .public-site .story-pillar__num-display {
+    font-size: 1.85rem;
+  }
+}

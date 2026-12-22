@@ -244,23 +244,17 @@ export function StoryAndBenefits() {
             {/* Right: 5 Storytelling Pillars */}
             <div className="story-reveal story-reveal--delay">
               <div className="story-pillars">
-                {pillars.map((pillar) => {
-                  const Icon = pillar.icon;
-                  return (
-                    <article key={pillar.num} className="story-pillar">
-                      <span className="story-pillar__icon" aria-hidden="true">
-                        <Icon size={20} />
-                      </span>
-                      <div>
-                        <div className="story-pillar__meta">
-                          <span className="story-pillar__num">{pillar.num}</span>
-                          <h3 className="story-pillar__title">{pillar.title}</h3>
-                        </div>
-                        <p className="story-pillar__text">{pillar.text}</p>
-                      </div>
-                    </article>
-                  );
-                })}
+                {pillars.map((pillar) => (
+                  <article key={pillar.num} className="story-pillar">
+                    <span className="story-pillar__num-display" aria-hidden="true">
+                      {pillar.num}
+                    </span>
+                    <div>
+                      <h3 className="story-pillar__title">{pillar.title}</h3>
+                      <p className="story-pillar__text">{pillar.text}</p>
+                    </div>
+                  </article>
+                ))}
               </div>
 
               <div className="story-editorial__actions">

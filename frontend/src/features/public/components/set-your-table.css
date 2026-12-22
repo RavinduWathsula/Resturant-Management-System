@@ -510,6 +510,34 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  animation: sytBadgePop 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.public-syt__list--animated {
+  animation: sytCategoryEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sytCategoryEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sytBadgePop {
+  0% {
+    transform: scale(0.75);
+  }
+  65% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .public-syt__dock-total strong {

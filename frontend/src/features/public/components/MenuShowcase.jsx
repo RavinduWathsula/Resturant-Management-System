@@ -1,200 +1,67 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChefHat, Clock, Flame, Leaf, RefreshCw, RotateCcw, Sparkles, UtensilsCrossed } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  Flame,
+  Leaf,
+  Minus,
+  Plus,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { getErrorMessage } from '../../../api/axios';
 import { publicMenuApi } from '../../../api/endpoints';
 import { formatCurrency } from '../../../utils/formatters';
-import { use3DTilt } from '../hooks/use3DTilt';
-import './menu-3d.css';
+import './set-your-table.css';
 
 const CATEGORY_PHOTOS = [
-  { test: /rice|curry|kottu|ceylon|lankan/i, src: 'https://images.unsplash.com/photo-1743525700011-afac212694d7?auto=format&fit=crop&w=1000&q=82' },
-  { test: /burger/i, src: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1000&q=82' },
-  { test: /pizza/i, src: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=82' },
-  { test: /main|grill|signature|seafood|starter|short eat/i, src: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1000&q=82' },
-  { test: /beverage|drink|tea|juice/i, src: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=1000&q=82' },
-  { test: /dessert|sweet|cake/i, src: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=1000&q=82' },
+  { test: /rice|curry|kottu|ceylon|lankan/i, src: 'https://images.unsplash.com/photo-1743525700011-afac212694d7?auto=format&fit=crop&w=900&q=82' },
+  { test: /burger/i, src: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=82' },
+  { test: /pizza/i, src: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=82' },
+  { test: /main|grill|signature|seafood|starter|short eat/i, src: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=82' },
+  { test: /beverage|drink|tea|juice/i, src: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=900&q=82' },
+  { test: /dessert|sweet|cake/i, src: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=82' },
 ];
 
-const DEFAULT_CATEGORY_PHOTO = 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=82';
+const DEFAULT_FOOD_PHOTO =
+  'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=82';
 const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(/\/api\/v1\/?$/, '');
 
-function categoryPhoto(name = '') {
-  return CATEGORY_PHOTOS.find(({ test }) => test.test(name))?.src || DEFAULT_CATEGORY_PHOTO;
-}
+// Curated filter tabs that intelligently match real MySQL menu categories
+const EDITORIAL_TABS = [
+  { id: 'all', label: 'All', match: () => true },
+  { id: 'starters', label: 'Starters', match: (cat) => /starter|short eat|appetizer|snack/i.test(cat) },
+  { id: 'mains', label: 'Main Course', match: (cat) => /main|signature|grill|seafood|curry|pasta/i.test(cat) },
+  { id: 'rice', label: 'Rice', match: (cat) => /rice|kottu|biryani|nasi/i.test(cat) },
+  { id: 'burgers', label: 'Burgers', match: (cat) => /burger|sandwich|wrap/i.test(cat) },
+  { id: 'desserts', label: 'Desserts', match: (cat) => /dessert|sweet|cake|watalappan/i.test(cat) },
+  { id: 'drinks', label: 'Drinks', match: (cat) => /beverage|drink|juice|tea|coffee|mocktail|cocktail/i.test(cat) },
+];
 
 function menuItemPhoto(item) {
-  const uploadedImage = item.imageUrl;
-  if (uploadedImage) {
-    return uploadedImage.startsWith('http') || uploadedImage.startsWith('data:')
-      ? uploadedImage
-      : `${API_ORIGIN}${uploadedImage}`;
+  if (item?.imageUrl) {
+    return item.imageUrl.startsWith('http') || item.imageUrl.startsWith('data:')
+      ? item.imageUrl
+      : `${API_ORIGIN}${item.imageUrl}`;
   }
-  return categoryPhoto(item.categoryName);
+  const cat = item?.categoryName || '';
+  return CATEGORY_PHOTOS.find(({ test }) => test.test(cat))?.src || DEFAULT_FOOD_PHOTO;
 }
 
-function FoodImage({ src, alt, className = '' }) {
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => setFailed(false), [src]);
-
-  return (
-    <div className={`public-menu__image-wrap ${className}`}>
-      {failed ? (
-        <div className="public-menu__image-fallback" role="img" aria-label={alt}>
-          <UtensilsCrossed size={28} aria-hidden="true" />
-          <span>Fresh from our kitchen</span>
-        </div>
-      ) : (
-        <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} />
-      )}
-    </div>
-  );
-}
-
-function MenuLoadingState() {
-  return (
-    <div className="public-menu__cards" aria-label="Loading menu" aria-busy="true">
-      {Array.from({ length: 3 }).map((_, index) => (
-        <div className="public-menu__skeleton" key={index}>
-          <div className="public-menu__skeleton-image" />
-          <div className="public-menu__skeleton-copy">
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function MenuError({ message, onRetry }) {
-  return (
-    <div className="public-menu__error" role="alert">
-      <div>
-        <strong>We couldn’t load the menu just now.</strong>
-        <p>{message}</p>
-      </div>
-      <button className="public-button public-button--secondary" type="button" onClick={onRetry}>
-        <RefreshCw size={15} aria-hidden="true" /> Try again
-      </button>
-    </div>
-  );
-}
-
-function DishCard3D({ item }) {
-  const [flipped, setFlipped] = useState(false);
-  const tiltRef = use3DTilt({ maxTilt: 6.5, smoothness: 0.14 });
-
-  const defaultVariant = item.variants?.find((variant) => variant.isDefault);
-  const price = defaultVariant?.price ?? item.basePrice;
-  const prepMins = item.prepTimeMins || 15;
-
-  return (
-    <div className="public-dish-3d-stage">
-      <div ref={tiltRef} className="public-dish-3d-tilt">
-        <div className={`public-dish-3d-flipper${flipped ? ' is-flipped' : ''}`}>
-          {/* FRONT FACE */}
-          <article className="public-dish-card public-dish-3d-face public-dish-3d-face--front">
-            <div className="public-dish-3d-glare" aria-hidden="true" />
-            <div className="public-dish-card__media">
-              <FoodImage src={menuItemPhoto(item)} alt={item.name} className="public-dish-card__photo" />
-              {item.isPopular && (
-                <span className="public-dish-card__popular">
-                  <Flame size={13} fill="currentColor" aria-hidden="true" /> Popular
-                </span>
-              )}
-              {item.isVeg && (
-                <span className="public-dish-card__vegetarian" title="Vegetarian">
-                  <Leaf size={15} aria-label="Vegetarian" />
-                </span>
-              )}
-            </div>
-            <div className="public-dish-card__body">
-              <div className="public-dish-card__meta">{item.categoryName}</div>
-              <h3>{item.name}</h3>
-              <p>{item.description || 'Prepared fresh in our kitchen with the flavours of the island.'}</p>
-              <div className="public-dish-card__footer">
-                <div>
-                  <span className="public-dish-card__price">{formatCurrency(price, 'LKR', 0)}</span>
-                  <span className="public-dish-card__price-caption"> per serving</span>
-                </div>
-                <button
-                  type="button"
-                  className="public-dish-card__flip-btn"
-                  onClick={() => setFlipped(true)}
-                  aria-label={`View chef's note for ${item.name}`}
-                >
-                  <ChefHat size={13} aria-hidden="true" /> Chef’s Note
-                </button>
-              </div>
-            </div>
-          </article>
-
-          {/* BACK FACE — CHEF'S NOTE */}
-          <div className="public-dish-3d-face public-dish-3d-face--back" aria-hidden={!flipped}>
-            <div className="public-dish-3d-back__header">
-              <div>
-                <span className="public-dish-3d-back__eyebrow">
-                  <Sparkles size={12} aria-hidden="true" /> Chef’s Tasting Note
-                </span>
-                <h3 className="public-dish-3d-back__title">{item.name}</h3>
-              </div>
-              <button
-                type="button"
-                className="public-dish-3d-back__close"
-                onClick={() => setFlipped(false)}
-                aria-label={`Flip back ${item.name}`}
-              >
-                <RotateCcw size={12} aria-hidden="true" /> Back
-              </button>
-            </div>
-
-            <div className="public-dish-3d-back__body">
-              <p className="public-dish-3d-back__note">
-                {item.description || 'Slow-crafted with roasted Ceylon spices and fresh local produce, plated to order.'}
-              </p>
-
-              <div className="public-dish-3d-back__pills">
-                <span className="public-dish-3d-back__pill">
-                  <Clock size={12} aria-hidden="true" /> ~{prepMins} mins fresh
-                </span>
-                <span className="public-dish-3d-back__pill">
-                  {item.isVeg ? <Leaf size={12} aria-hidden="true" /> : <Flame size={12} aria-hidden="true" />}
-                  {item.isVeg ? 'Vegetarian' : 'House Special'}
-                </span>
-              </div>
-
-              {item.variants?.length > 0 && (
-                <div className="public-dish-3d-back__variants">
-                  <span className="public-dish-3d-back__variants-label">Available Portions</span>
-                  {item.variants.slice(0, 3).map((v) => (
-                    <div className="public-dish-3d-back__variant-row" key={v.id || v.name}>
-                      <span>{v.name}</span>
-                      <strong>{formatCurrency(v.price, 'LKR', 0)}</strong>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="public-dish-3d-back__footer">
-              <span className="text-xs text-amber-200/80">{item.categoryName}</span>
-              <a className="public-dish-3d-back__cta" href="#reservation">
-                Reserve a Table <ArrowRight size={13} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+function itemUnitPrice(item) {
+  const defaultVariant = item?.variants?.find((v) => v.isDefault);
+  return Number(defaultVariant?.price ?? item?.basePrice ?? 0);
 }
 
 export function MenuShowcase() {
-  const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [activeTab, setActiveTab] = useState('all');
+  const [cart, setCart] = useState({}); // { [itemId]: quantity }
+  const [focusedItemId, setFocusedItemId] = useState(null);
+  const [dockExpanded, setDockExpanded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -202,12 +69,12 @@ export function MenuShowcase() {
     setLoading(true);
     setError('');
     try {
-      const [categoryResponse, itemResponse] = await Promise.all([
-        publicMenuApi.listCategories(),
-        publicMenuApi.listItems(),
-      ]);
-      setCategories(categoryResponse?.data || []);
-      setItems(itemResponse?.data || []);
+      const itemResponse = await publicMenuApi.listItems();
+      const loadedItems = itemResponse?.data || [];
+      setItems(loadedItems);
+      if (loadedItems.length > 0) {
+        setFocusedItemId((prev) => prev ?? loadedItems[0].id);
+      }
     } catch (requestError) {
       setError(getErrorMessage(requestError, 'Please check your connection and try again.'));
     } finally {
@@ -219,123 +86,351 @@ export function MenuShowcase() {
     loadMenu();
   }, [loadMenu]);
 
-  const visibleItems = useMemo(() => {
-    const filtered = selectedCategory
-      ? items.filter((item) => item.categoryId === selectedCategory)
-      : items;
-    return filtered.slice(0, 6);
-  }, [items, selectedCategory]);
+  const activeFilter = useMemo(
+    () => EDITORIAL_TABS.find((t) => t.id === activeTab) || EDITORIAL_TABS[0],
+    [activeTab]
+  );
 
-  const exploreCategory = (categoryId) => {
-    setSelectedCategory(categoryId);
-    document.getElementById('popular-dishes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const visibleItems = useMemo(() => {
+    if (activeTab === 'all') return items;
+    return items.filter((item) => activeFilter.match(`${item.categoryName || ''} ${item.name || ''}`));
+  }, [items, activeTab, activeFilter]);
+
+  const selectedEntries = useMemo(() => {
+    return items
+      .filter((item) => (cart[item.id] || 0) > 0)
+      .map((item) => {
+        const qty = cart[item.id];
+        const unitPrice = itemUnitPrice(item);
+        const lineCents = Math.round(unitPrice * 100) * qty;
+        return { item, qty, unitPrice, lineTotal: lineCents / 100 };
+      });
+  }, [items, cart]);
+
+  const totalCount = useMemo(
+    () => selectedEntries.reduce((sum, e) => sum + e.qty, 0),
+    [selectedEntries]
+  );
+
+  const totalAmount = useMemo(() => {
+    const cents = selectedEntries.reduce((sum, e) => sum + Math.round(e.unitPrice * 100) * e.qty, 0);
+    return cents / 100;
+  }, [selectedEntries]);
+
+  const addDish = (item) => {
+    setCart((prev) => ({ ...prev, [item.id]: (prev[item.id] || 0) + 1 }));
+    setFocusedItemId(item.id);
   };
 
-  const selectedCategoryName = categories.find((category) => category.id === selectedCategory)?.name;
+  const removeDish = (item) => {
+    setCart((prev) => {
+      const nextQty = (prev[item.id] || 0) - 1;
+      const copy = { ...prev };
+      if (nextQty <= 0) delete copy[item.id];
+      else copy[item.id] = nextQty;
+      return copy;
+    });
+  };
+
+  const clearCart = () => {
+    setCart({});
+    setDockExpanded(false);
+  };
+
+  const handleContinueToTable = () => {
+    const summaryText = selectedEntries
+      .map((e) => `${e.qty}x ${e.item.name}`)
+      .join(', ');
+    window.dispatchEvent(
+      new CustomEvent('rms:hero-prefill-reservation', {
+        detail: {
+          preOrderSummary: `Table menu selection: ${summaryText} (Est. ${formatCurrency(totalAmount, 'LKR', 0)})`,
+        },
+      })
+    );
+    setDockExpanded(false);
+    document.getElementById('reservation')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // Determine the focal center dish on the plate + orbiting rim dishes
+  const focalDish = useMemo(() => {
+    const match = items.find((i) => i.id === focusedItemId);
+    if (match) return match;
+    if (selectedEntries.length > 0) return selectedEntries[0].item;
+    return visibleItems[0] || items[0] || null;
+  }, [items, focusedItemId, selectedEntries, visibleItems]);
+
+  const orbitingDishes = useMemo(() => {
+    return selectedEntries
+      .filter((e) => !focalDish || e.item.id !== focalDish.id)
+      .slice(0, 6);
+  }, [selectedEntries, focalDish]);
 
   return (
-    <section id="menu" className="public-menu" aria-labelledby="categories-title">
-      <div className="public-menu__container public-container">
-        <div className="public-menu__heading">
-          <span className="public-eyebrow">A taste of the island</span>
-          <h2 id="categories-title">Find your <em>favourite.</em></h2>
-          <p>From familiar comfort to a little culinary adventure, there’s a place at our table for you.</p>
+    <section id="menu" className="public-syt" aria-labelledby="syt-heading">
+      <div className="public-container">
+        <div className="public-syt__header">
+          <div>
+            <span className="public-eyebrow">Interactive Dining Experience</span>
+            <h2 id="syt-heading" className="public-syt__title">
+              SET YOUR OWN <em>Table.</em>
+            </h2>
+          </div>
+          <p className="public-syt__subtitle">
+            Tap <strong>+</strong> on any dish from our live kitchen menu to place it onto your table
+            composition and preview your evening feast in LKR.
+          </p>
         </div>
 
-        {error && <MenuError message={error} onRetry={loadMenu} />}
-
-        {loading ? (
-          <div className="public-category-grid" aria-label="Loading food categories" aria-busy="true">
-            {Array.from({ length: 6 }).map((_, index) => <div className="public-category-skeleton" key={index} />)}
-          </div>
-        ) : categories.length ? (
-          <div className="public-category-grid">
-            {categories.map((category, index) => (
-              <button
-                className={`public-category-card${selectedCategory === category.id ? ' public-category-card--active' : ''}`}
-                type="button"
-                key={category.id}
-                onClick={() => exploreCategory(category.id)}
-                aria-pressed={selectedCategory === category.id}
-              >
-                <FoodImage src={categoryPhoto(category.name)} alt={`${category.name} cuisine`} className="public-category-card__photo" />
-                <span className="public-category-card__shade" aria-hidden="true" />
-                <span className="public-category-card__content">
-                  <span className="public-category-card__count">{String(index + 1).padStart(2, '0')} / {String(categories.length).padStart(2, '0')}</span>
-                  <strong>{category.name}</strong>
-                  <span className="public-category-card__description">
-                    {category.description || `Discover the ${category.name.toLowerCase()} our kitchen loves to make.`}
-                  </span>
-                  <span className="public-category-card__link">Explore category <ArrowRight size={15} aria-hidden="true" /></span>
-                </span>
-                <span className="public-category-card__item-count">{category.itemCount} {category.itemCount === 1 ? 'dish' : 'dishes'}</span>
-              </button>
-            ))}
-          </div>
-        ) : !error ? (
-          <div className="public-menu__empty" role="status">
-            <UtensilsCrossed size={25} aria-hidden="true" />
-            <strong>Our menu is being refreshed.</strong>
-            <p>Please check back soon for the latest from our kitchen.</p>
-          </div>
-        ) : null}
-
-        <section id="popular-dishes" className="public-dishes" aria-labelledby="popular-dishes-title">
-          <div className="public-dishes__heading">
-            <div>
-              <span className="public-eyebrow">Made for sharing</span>
-              <h2 id="popular-dishes-title">Popular <em>dishes.</em></h2>
-              <p>Guest favourites, prepared fresh and served with a little Ceylon warmth.</p>
-            </div>
-            <a className="public-dishes__all-link" href="#categories-title" onClick={() => setSelectedCategory(null)}>
-              Browse all categories <ArrowRight size={16} aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="public-dishes__filters" aria-label="Filter dishes by category">
+        {/* Category Navigation */}
+        <div className="public-syt__categories" role="tablist" aria-label="Menu categories">
+          {EDITORIAL_TABS.map((tab) => (
             <button
+              key={tab.id}
               type="button"
-              className={`public-dishes__filter${selectedCategory === null ? ' is-active' : ''}`}
-              onClick={() => setSelectedCategory(null)}
-              aria-pressed={selectedCategory === null}
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`public-syt__cat-pill${activeTab === tab.id ? ' is-active' : ''}`}
             >
-              All dishes
+              {tab.label}
             </button>
-            {categories.map((category) => (
-              <button
-                type="button"
-                className={`public-dishes__filter${selectedCategory === category.id ? ' is-active' : ''}`}
-                key={category.id}
-                onClick={() => setSelectedCategory(category.id)}
-                aria-pressed={selectedCategory === category.id}
-              >
-                {category.name}
-              </button>
-            ))}
-          </div>
+          ))}
+        </div>
 
-          {loading ? (
-            <MenuLoadingState />
-          ) : !error && visibleItems.length ? (
-            <div className="public-menu__cards">
-              {visibleItems.map((item) => (
-                <DishCard3D key={item.id} item={item} />
-              ))}
+        {error && (
+          <div className="public-menu__error mb-6" role="alert">
+            <div>
+              <strong>We couldn’t load the live menu right now.</strong>
+              <p>{error}</p>
             </div>
-          ) : !error ? (
-            <div className="public-menu__empty public-menu__empty--dishes" role="status">
-              <UtensilsCrossed size={25} aria-hidden="true" />
-              <strong>{selectedCategoryName ? `No available dishes in ${selectedCategoryName} right now.` : 'No dishes are available right now.'}</strong>
-              <p>Our kitchen updates availability throughout the day. Please check back soon.</p>
-              {selectedCategory !== null && (
-                <button type="button" className="public-button public-button--secondary" onClick={() => setSelectedCategory(null)}>
-                  Show all dishes
-                </button>
+            <button className="public-button public-button--secondary" type="button" onClick={loadMenu}>
+              <RefreshCw size={15} aria-hidden="true" /> Try again
+            </button>
+          </div>
+        )}
+
+        <div className="public-syt__split">
+          {/* LEFT SIDE — Interactive Circular Plate Composition */}
+          <div className="public-syt__plate-col">
+            <div className="public-syt__plate-stage" aria-label="Interactive circular food plate preview">
+              <div className="public-syt__plate-orbit" aria-hidden="true" />
+
+              <div className="public-syt__platter">
+                {focalDish ? (
+                  <div key={focalDish.id} className="public-syt__focal">
+                    <img src={menuItemPhoto(focalDish)} alt={focalDish.name} decoding="async" />
+                    <span className="public-syt__focal-badge">
+                      {cart[focalDish.id] ? `×${cart[focalDish.id]} ` : ''}
+                      {focalDish.name}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="text-center text-xs text-slate-400 px-6">
+                    <UtensilsCrossed className="mx-auto mb-2 opacity-60" size={24} />
+                    <span>Select dishes from the menu</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Orbiting Selected Dishes around the Plate Rim */}
+              {orbitingDishes.map((entry, idx) => {
+                const count = Math.max(orbitingDishes.length, 1);
+                const angle = (idx / count) * Math.PI * 2 - Math.PI / 2;
+                const radiusPct = 42; // % of stage width
+                const x = Math.cos(angle) * radiusPct;
+                const y = Math.sin(angle) * radiusPct;
+                return (
+                  <button
+                    key={entry.item.id}
+                    type="button"
+                    onClick={() => setFocusedItemId(entry.item.id)}
+                    className="public-syt__orbit-dish"
+                    style={{
+                      transform: `translate(${x * 3.2}px, ${y * 3.2}px)`,
+                    }}
+                    title={`Focus ${entry.item.name} (×${entry.qty})`}
+                    aria-label={`${entry.item.name}, quantity ${entry.qty}`}
+                  >
+                    <img src={menuItemPhoto(entry.item)} alt={entry.item.name} loading="lazy" />
+                    <span className="public-syt__orbit-qty">×{entry.qty}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="public-syt__plate-caption">
+              <span className="public-syt__plate-pill">
+                <Sparkles size={13} aria-hidden="true" />
+                {totalCount > 0
+                  ? `${totalCount} ${totalCount === 1 ? 'dish' : 'dishes'} on your table • ${formatCurrency(
+                      totalAmount,
+                      'LKR',
+                      0
+                    )}`
+                  : 'Tap + on dishes to build your table'}
+              </span>
+              {focalDish && (
+                <p className="public-syt__plate-hint">
+                  Showing <strong>{focalDish.name}</strong> ({formatCurrency(itemUnitPrice(focalDish), 'LKR', 0)})
+                </p>
               )}
             </div>
-          ) : null}
-        </section>
+          </div>
+
+          {/* RIGHT SIDE — Premium Editorial Menu List */}
+          <div>
+            {loading ? (
+              <div className="space-y-4" aria-busy="true" aria-label="Loading restaurant menu">
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <div key={n} className="h-20 rounded-2xl bg-[#f7e6ec]/60 animate-pulse" />
+                ))}
+              </div>
+            ) : visibleItems.length === 0 ? (
+              <div className="public-menu__empty" role="status">
+                <UtensilsCrossed size={24} aria-hidden="true" />
+                <strong>No dishes in {activeFilter.label} right now.</strong>
+                <p>Browse all dishes to explore our full live kitchen menu.</p>
+                {activeTab !== 'all' && (
+                  <button
+                    type="button"
+                    className="public-button public-button--secondary mt-2"
+                    onClick={() => setActiveTab('all')}
+                  >
+                    Show All Dishes
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="public-syt__list">
+                {visibleItems.map((item) => {
+                  const qty = cart[item.id] || 0;
+                  const unitPrice = itemUnitPrice(item);
+                  return (
+                    <article
+                      key={item.id}
+                      className={`public-syt__row${qty > 0 ? ' is-selected' : ''}`}
+                    >
+                      <button
+                        type="button"
+                        className="public-syt__thumb"
+                        onClick={() => setFocusedItemId(item.id)}
+                        aria-label={`Preview ${item.name} on the plate`}
+                      >
+                        <img src={menuItemPhoto(item)} alt={item.name} loading="lazy" decoding="async" />
+                      </button>
+
+                      <div className="public-syt__info">
+                        <div className="public-syt__info-top">
+                          <span
+                            className="public-syt__dish-name"
+                            onClick={() => setFocusedItemId(item.id)}
+                          >
+                            {item.name}
+                          </span>
+                          {item.isPopular && (
+                            <span className="public-syt__dish-tag">
+                              <Flame size={10} aria-hidden="true" /> Popular
+                            </span>
+                          )}
+                          {item.isVeg && (
+                            <span className="public-syt__dish-tag">
+                              <Leaf size={10} aria-hidden="true" /> Veg
+                            </span>
+                          )}
+                        </div>
+                        <p className="public-syt__dish-desc">
+                          {item.description || 'Prepared fresh to order in our kitchen with roasted island spices.'}
+                        </p>
+                        <div className="public-syt__price">{formatCurrency(unitPrice, 'LKR', 0)}</div>
+                      </div>
+
+                      <div>
+                        {qty === 0 ? (
+                          <button
+                            type="button"
+                            className="public-syt__add-btn"
+                            onClick={() => addDish(item)}
+                            aria-label={`Add ${item.name} to your table`}
+                          >
+                            <Plus size={18} />
+                          </button>
+                        ) : (
+                          <div className="public-syt__stepper" aria-label={`Quantity for ${item.name}`}>
+                            <button
+                              type="button"
+                              onClick={() => removeDish(item)}
+                              aria-label={`Decrease ${item.name}`}
+                            >
+                              <Minus size={14} />
+                            </button>
+                            <span>{qty}</span>
+                            <button
+                              type="button"
+                              onClick={() => addDish(item)}
+                              aria-label={`Increase ${item.name}`}
+                            >
+                              <Plus size={14} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
+
+      {/* Floating Order Summary Dock */}
+      {totalCount > 0 && (
+        <aside className="public-syt__dock" aria-label="Your selected table summary">
+          {dockExpanded && (
+            <div className="public-syt__dock-drawer">
+              {selectedEntries.map(({ item, qty, lineTotal }) => (
+                <div className="public-syt__dock-item" key={item.id}>
+                  <span>
+                    <strong className="text-pink-200">{qty}×</strong> {item.name}
+                  </span>
+                  <span className="tabular-nums font-semibold text-pink-100">
+                    {formatCurrency(lineTotal, 'LKR', 0)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="public-syt__dock-bar">
+            <button
+              type="button"
+              className="public-syt__dock-summary"
+              onClick={() => setDockExpanded((o) => !o)}
+              aria-expanded={dockExpanded}
+            >
+              <span className="public-syt__dock-count">{totalCount}</span>
+              <span className="public-syt__dock-total">
+                <strong>{formatCurrency(totalAmount, 'LKR', 0)}</strong>
+                <small>
+                  {selectedEntries.length} {selectedEntries.length === 1 ? 'dish' : 'dishes'} selected •{' '}
+                  {dockExpanded ? 'Hide items' : 'View items'}
+                </small>
+              </span>
+              {dockExpanded ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+            </button>
+
+            <div className="public-syt__dock-actions">
+              <button type="button" className="public-syt__dock-clear" onClick={clearCart}>
+                <Trash2 size={13} aria-hidden="true" /> Clear
+              </button>
+              <button type="button" className="public-syt__dock-continue" onClick={handleContinueToTable}>
+                Continue <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </aside>
+      )}
     </section>
   );
 }

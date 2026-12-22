@@ -1,0 +1,948 @@
+/* ==========================================================================
+   Signature Dishes Showcase — "THE DISHES YOU'LL DREAM ABOUT"
+   4 distinct magazine-editorial compositions with scroll reveals,
+   smooth background color transitions, and floating decorative labels.
+   Strictly scoped inside .public-site .sig-showcase.
+   ========================================================================== */
+
+.public-site .sig-showcase {
+  position: relative;
+  overflow-x: clip;
+  background: var(--public-color-cream);
+}
+
+/* ---------- Section Intro Header ---------- */
+.public-site .sig-intro {
+  position: relative;
+  padding: clamp(5rem, 9vw, 8rem) 0 clamp(3rem, 5vw, 4.5rem);
+  background: var(--public-color-cream);
+  color: var(--public-color-charcoal);
+}
+
+.public-site .sig-intro__inner {
+  width: min(var(--public-container-width), calc(100% - var(--public-container-gutter) * 2));
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: end;
+}
+
+.public-site .sig-intro__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--public-font-avant);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--public-color-magenta);
+  margin-bottom: 1.15rem;
+}
+
+.public-site .sig-intro__kicker-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--public-color-magenta);
+  box-shadow: 0 0 0 5px rgb(212 20 90 / 16%);
+}
+
+.public-site .sig-intro__title {
+  font-family: var(--public-font-avant);
+  font-weight: 800;
+  font-size: clamp(2.65rem, 6.4vw, 5.8rem);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: var(--public-color-charcoal);
+}
+
+.public-site .sig-intro__title em {
+  display: block;
+  font-family: var(--public-font-display);
+  font-style: italic;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.02em;
+  font-size: 1.12em;
+  color: var(--public-color-burgundy);
+  margin-top: 0.1rem;
+}
+
+.public-site .sig-intro__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-bottom: 0.35rem;
+}
+
+.public-site .sig-intro__lead {
+  font-size: 1.04rem;
+  line-height: 1.72;
+  color: var(--public-color-muted);
+}
+
+.public-site .sig-intro__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  font-family: var(--public-font-avant);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--public-color-burgundy);
+}
+
+/* ---------- Shared Band Foundations & Surface Transitions ---------- */
+.public-site .sig-band {
+  position: relative;
+  padding: clamp(4.5rem, 8.5vw, 8rem) 0;
+  transition: background-color 650ms var(--public-ease-out), color 650ms var(--public-ease-out);
+  overflow-x: clip;
+}
+
+.public-site .sig-band--cream {
+  background: var(--public-color-cream);
+  color: var(--public-color-charcoal);
+}
+
+.public-site .sig-band--blush {
+  background: var(--public-color-blush);
+  color: var(--public-color-charcoal);
+}
+
+.public-site .sig-band--charcoal {
+  background:
+    radial-gradient(circle at 50% 48%, rgb(133 13 53 / 46%) 0%, rgb(32 23 27 / 0%) 62%),
+    var(--public-color-charcoal);
+  color: var(--public-color-white);
+}
+
+.public-site .sig-band--white {
+  background: var(--public-color-white);
+  color: var(--public-color-charcoal);
+}
+
+.public-site .sig-band__container {
+  position: relative;
+  z-index: 2;
+  width: min(var(--public-container-width), calc(100% - var(--public-container-gutter) * 2));
+  margin: 0 auto;
+}
+
+/* Subtle giant background issue numeral */
+.public-site .sig-band__numeral {
+  position: absolute;
+  font-family: var(--public-font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(9rem, 22vw, 22rem);
+  line-height: 0.8;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  opacity: 0.065;
+  color: var(--public-color-burgundy);
+}
+
+.public-site .sig-band--charcoal .sig-band__numeral {
+  color: var(--public-color-white);
+  opacity: 0.055;
+}
+
+/* ---------- Shared Editorial Typography, Badges & Buttons ---------- */
+.public-site .sig-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 1rem;
+  border-radius: var(--public-radius-pill);
+  background: rgb(133 13 53 / 10%);
+  border: 1px solid rgb(133 13 53 / 22%);
+  color: var(--public-color-burgundy);
+  font-family: var(--public-font-avant);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.public-site .sig-band--charcoal .sig-badge {
+  background: rgb(212 20 90 / 24%);
+  border-color: rgb(247 230 236 / 32%);
+  color: var(--public-color-cream);
+}
+
+.public-site .sig-category {
+  font-family: var(--public-font-avant);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--public-color-magenta);
+}
+
+.public-site .sig-band--charcoal .sig-category {
+  color: #ff8fb8;
+}
+
+.public-site .sig-dish-name {
+  font-family: var(--public-font-display);
+  font-weight: 500;
+  font-size: clamp(2.6rem, 5.2vw, 4.9rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  color: inherit;
+}
+
+.public-site .sig-dish-desc {
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
+  line-height: 1.72;
+  color: var(--public-color-muted);
+  max-width: 34rem;
+}
+
+.public-site .sig-band--charcoal .sig-dish-desc {
+  color: rgb(255 249 243 / 78%);
+}
+
+.public-site .sig-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 1.4rem;
+}
+
+.public-site .sig-price {
+  font-family: var(--public-font-avant);
+  font-weight: 800;
+  font-size: clamp(1.55rem, 2.6vw, 2.25rem);
+  letter-spacing: -0.03em;
+  color: var(--public-color-burgundy);
+}
+
+.public-site .sig-band--charcoal .sig-price {
+  color: var(--public-color-cream);
+}
+
+.public-site .sig-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--public-color-muted);
+}
+
+.public-site .sig-band--charcoal .sig-meta-pill {
+  color: rgb(255 249 243 / 70%);
+}
+
+.public-site .sig-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.95rem 1.75rem;
+  border-radius: var(--public-radius-pill);
+  border: 1.5px solid var(--public-color-burgundy);
+  background: var(--public-color-burgundy);
+  color: var(--public-color-white);
+  font-family: var(--public-font-avant);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  width: fit-content;
+  box-shadow: var(--public-shadow-button);
+  transition: transform 280ms var(--public-ease-spring), background-color 240ms ease, box-shadow 280ms ease;
+}
+
+.public-site .sig-cta:hover {
+  background: var(--public-color-magenta);
+  border-color: var(--public-color-magenta);
+  transform: translateY(-3px);
+  box-shadow: 0 1rem 2.2rem rgb(212 20 90 / 32%);
+}
+
+.public-site .sig-cta__icon {
+  transition: transform 260ms var(--public-ease-spring);
+}
+
+.public-site .sig-cta:hover .sig-cta__icon {
+  transform: translateX(4px);
+}
+
+.public-site .sig-band--charcoal .sig-cta {
+  background: var(--public-color-magenta);
+  border-color: var(--public-color-magenta);
+  color: var(--public-color-white);
+}
+
+.public-site .sig-band--charcoal .sig-cta:hover {
+  background: var(--public-color-white);
+  border-color: var(--public-color-white);
+  color: var(--public-color-burgundy);
+}
+
+/* Floating Decorative Label Chips */
+.public-site .sig-deco-label {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.58rem 1.05rem;
+  border-radius: var(--public-radius-pill);
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgb(133 13 53 / 16%);
+  box-shadow: 0 1.1rem 2.4rem rgb(32 23 27 / 12%);
+  color: var(--public-color-charcoal);
+  font-family: var(--public-font-avant);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.public-site .sig-deco-label--burgundy {
+  background: var(--public-color-burgundy);
+  border-color: rgb(255 255 255 / 24%);
+  color: var(--public-color-white);
+}
+
+/* ---------- Scroll-Triggered Reveal Motion ---------- */
+.public-site .sig-reveal-media {
+  opacity: 0;
+  transform: translateY(36px) scale(0.94);
+  transition:
+    opacity 820ms var(--public-ease-out),
+    transform 920ms var(--public-ease-out);
+}
+
+.public-site .sig-reveal-media img {
+  transform: scale(1.1);
+  transition: transform 1150ms var(--public-ease-out);
+}
+
+.public-site .sig-reveal-text {
+  opacity: 0;
+  transform: translateX(36px);
+  transition:
+    opacity 760ms var(--public-ease-out) 140ms,
+    transform 820ms var(--public-ease-out) 140ms;
+}
+
+.public-site .sig-reveal-text--from-left {
+  transform: translateX(-36px);
+}
+
+.public-site .sig-reveal-text--from-bottom {
+  transform: translateY(32px);
+}
+
+.public-site .sig-band.is-inview .sig-reveal-media {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.public-site .sig-band.is-inview .sig-reveal-media img {
+  transform: scale(1);
+}
+
+.public-site .sig-band.is-inview .sig-reveal-text {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+/* ==========================================================================
+   LAYOUT 01 — IMAGE LEFT, TEXT RIGHT (Architectural Arch Frame on Cream)
+   ========================================================================== */
+.public-site .sig-layout-left {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+  gap: clamp(2.25rem, 5.5vw, 5.5rem);
+  align-items: center;
+}
+
+.public-site .sig-layout-left .sig-band__numeral {
+  top: -1rem;
+  right: 2%;
+}
+
+.public-site .sig-frame-arch {
+  position: relative;
+}
+
+.public-site .sig-frame-arch__img-wrap {
+  position: relative;
+  border-radius: 16rem 16rem 2.25rem 2.25rem;
+  overflow: hidden;
+  aspect-ratio: 4 / 4.45;
+  box-shadow: var(--public-shadow-editorial);
+  border: 6px solid var(--public-color-white);
+  background: var(--public-color-blush);
+}
+
+.public-site .sig-frame-arch__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.public-site .sig-frame-arch__img-wrap:hover img {
+  transform: scale(1.045);
+}
+
+.public-site .sig-frame-arch__deco-top {
+  top: 10%;
+  left: -1.25rem;
+}
+
+.public-site .sig-frame-arch__deco-bottom {
+  bottom: 1.5rem;
+  right: -1.25rem;
+}
+
+.public-site .sig-copy-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+/* ==========================================================================
+   LAYOUT 02 — IMAGE RIGHT, TEXT LEFT (Editorial Tilted Frame on Blush)
+   ========================================================================== */
+.public-site .sig-layout-right {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: clamp(2.25rem, 5.5vw, 5.5rem);
+  align-items: center;
+}
+
+.public-site .sig-layout-right .sig-band__numeral {
+  top: -1rem;
+  left: 1%;
+}
+
+.public-site .sig-frame-tilted {
+  position: relative;
+}
+
+.public-site .sig-frame-tilted::before {
+  content: '';
+  position: absolute;
+  inset: 1.1rem -1.1rem -1.1rem 1.1rem;
+  border-radius: 2.5rem;
+  border: 1.5px solid rgb(133 13 53 / 28%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.public-site .sig-frame-tilted__img-wrap {
+  position: relative;
+  z-index: 1;
+  border-radius: 2.5rem;
+  overflow: hidden;
+  aspect-ratio: 5 / 4.25;
+  box-shadow: 0 2.4rem 5rem rgb(133 13 53 / 20%);
+  background: var(--public-color-cream);
+}
+
+.public-site .sig-frame-tilted__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.public-site .sig-frame-tilted__img-wrap:hover img {
+  transform: scale(1.05);
+}
+
+.public-site .sig-frame-tilted__stamp {
+  position: absolute;
+  top: -1.35rem;
+  left: -1.35rem;
+  z-index: 4;
+  width: 6.4rem;
+  height: 6.4rem;
+  border-radius: 50%;
+  background: var(--public-color-burgundy);
+  color: var(--public-color-white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.5rem;
+  box-shadow: 0 1.2rem 2.5rem rgb(133 13 53 / 36%);
+  border: 2px dashed rgb(255 249 243 / 42%);
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+
+.public-site .sig-frame-tilted__stamp strong {
+  font-family: var(--public-font-avant);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.public-site .sig-frame-tilted__stamp span {
+  font-family: var(--public-font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--public-color-blush);
+}
+
+.public-site .sig-frame-tilted__deco {
+  bottom: 1.4rem;
+  left: -1.5rem;
+}
+
+/* ==========================================================================
+   LAYOUT 03 — OVERSIZED CENTERED IMAGE WITH FLOATING TEXT (Dark Editorial)
+   ========================================================================== */
+.public-site .sig-layout-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(1rem, 2.5vw, 2rem) 0;
+}
+
+.public-site .sig-layout-center__header {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: clamp(-2.25rem, -3.5vw, -1rem);
+}
+
+.public-site .sig-layout-center__title {
+  font-family: var(--public-font-display);
+  font-weight: 500;
+  font-size: clamp(3rem, 7vw, 6.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: var(--public-color-cream);
+  text-shadow: 0 1rem 3rem rgb(0 0 0 / 55%);
+  max-width: 18ch;
+}
+
+.public-site .sig-center-stage {
+  position: relative;
+  width: min(100%, 46rem);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.public-site .sig-center-stage__ring {
+  position: absolute;
+  inset: -1.6rem;
+  border-radius: 50%;
+  border: 1.5px dashed rgb(247 230 236 / 26%);
+  animation: sigSpinSlow 42s linear infinite;
+  pointer-events: none;
+}
+
+.public-site .sig-center-stage__orb {
+  position: relative;
+  width: min(86vw, 37rem);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 8px solid rgb(255 249 243 / 14%);
+  box-shadow:
+    0 2.8rem 6.5rem rgb(0 0 0 / 55%),
+    0 0 0 1px rgb(212 20 90 / 45%);
+  background: var(--public-color-burgundy-deep);
+}
+
+.public-site .sig-center-stage__orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.public-site .sig-center-stage__orb:hover img {
+  transform: scale(1.06) rotate(1.5deg);
+}
+
+/* Floating editorial callout cards around the giant centered orb */
+.public-site .sig-float-card {
+  position: absolute;
+  z-index: 5;
+  max-width: 18.5rem;
+  padding: 1.25rem 1.4rem;
+  border-radius: 1.5rem;
+  background: rgb(32 23 27 / 84%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgb(255 249 243 / 18%);
+  box-shadow: 0 1.6rem 3.5rem rgb(0 0 0 / 45%);
+  text-align: left;
+}
+
+.public-site .sig-float-card--left {
+  left: -3.5rem;
+  top: 24%;
+}
+
+.public-site .sig-float-card--right {
+  right: -3.5rem;
+  bottom: 14%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.public-site .sig-float-card__label {
+  display: block;
+  font-family: var(--public-font-avant);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ff8fb8;
+  margin-bottom: 0.45rem;
+}
+
+.public-site .sig-float-card p {
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: rgb(255 249 243 / 86%);
+}
+
+/* ==========================================================================
+   LAYOUT 04 — CREATIVE OVERLAPPING IMAGE COMPOSITION (White Magazine Spread)
+   ========================================================================== */
+.public-site .sig-layout-overlap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr);
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  align-items: center;
+}
+
+.public-site .sig-overlap-collage {
+  position: relative;
+  padding-bottom: 3.5rem;
+  padding-right: 2.5rem;
+}
+
+.public-site .sig-overlap-collage__backdrop {
+  position: absolute;
+  top: 2rem;
+  left: -1.5rem;
+  width: 78%;
+  height: 82%;
+  border-radius: 2.5rem;
+  background: linear-gradient(145deg, var(--public-color-blush), var(--public-color-cream));
+  z-index: 0;
+}
+
+.public-site .sig-overlap-collage__primary {
+  position: relative;
+  z-index: 1;
+  width: 84%;
+  aspect-ratio: 4 / 4.7;
+  border-radius: 2.25rem;
+  overflow: hidden;
+  box-shadow: var(--public-shadow-editorial);
+  border: 6px solid var(--public-color-white);
+  background: var(--public-color-cream);
+}
+
+.public-site .sig-overlap-collage__primary img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.public-site .sig-overlap-collage__primary:hover img {
+  transform: scale(1.045);
+}
+
+.public-site .sig-overlap-collage__secondary {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 8px solid var(--public-color-white);
+  box-shadow: 0 2rem 4.2rem rgb(32 23 27 / 22%);
+  background: var(--public-color-blush);
+  transition: transform 520ms var(--public-ease-spring);
+}
+
+.public-site .sig-overlap-collage__secondary img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.public-site .sig-overlap-collage:hover .sig-overlap-collage__secondary {
+  transform: translate(-6px, -8px) scale(1.04);
+}
+
+.public-site .sig-overlap-collage__deco {
+  top: 1.5rem;
+  right: 0.75rem;
+}
+
+/* ---------- Explore Dish Tasting Modal ---------- */
+.public-site .sig-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgb(20 12 16 / 74%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2rem);
+  animation: sigFadeIn 240ms var(--public-ease-out);
+}
+
+.public-site .sig-modal {
+  position: relative;
+  width: min(56rem, 100%);
+  max-height: min(90vh, 46rem);
+  overflow-y: auto;
+  border-radius: 2rem;
+  background: var(--public-color-cream);
+  color: var(--public-color-charcoal);
+  box-shadow: 0 3rem 7rem rgb(0 0 0 / 45%);
+  border: 1px solid rgb(133 13 53 / 18%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  animation: sigModalUp 320ms var(--public-ease-out);
+}
+
+.public-site .sig-modal__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 5;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 1px solid rgb(32 23 27 / 14%);
+  background: rgb(255 255 255 / 92%);
+  color: var(--public-color-charcoal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.public-site .sig-modal__close:hover {
+  background: var(--public-color-burgundy);
+  color: var(--public-color-white);
+  transform: rotate(90deg);
+}
+
+.public-site .sig-modal__media {
+  position: relative;
+  min-height: 20rem;
+  background: var(--public-color-blush);
+}
+
+.public-site .sig-modal__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.public-site .sig-modal__body {
+  padding: clamp(1.75rem, 3.5vw, 2.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.public-site .sig-modal__title {
+  font-family: var(--public-font-display);
+  font-size: clamp(2rem, 3.2vw, 2.85rem);
+  line-height: 1;
+  color: var(--public-color-charcoal);
+}
+
+.public-site .sig-modal__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding-top: 0.35rem;
+}
+
+.public-site .sig-modal__variant {
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--public-radius-pill);
+  background: var(--public-color-white);
+  border: 1px solid rgb(133 13 53 / 18%);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--public-color-charcoal);
+}
+
+.public-site .sig-modal__actions {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.public-site .sig-cta--ghost {
+  background: transparent;
+  color: var(--public-color-burgundy);
+  border: 1.5px solid rgb(133 13 53 / 34%);
+  box-shadow: none;
+}
+
+.public-site .sig-cta--ghost:hover {
+  background: var(--public-color-blush);
+  border-color: var(--public-color-burgundy);
+  color: var(--public-color-burgundy);
+  box-shadow: none;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes sigSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sigFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sigModalUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- Responsive Adjustments ---------- */
+@media (max-width: 1024px) {
+  .public-site .sig-intro__inner,
+  .public-site .sig-layout-left,
+  .public-site .sig-layout-right,
+  .public-site .sig-layout-overlap {
+    grid-template-columns: 1fr;
+  }
+
+  .public-site .sig-layout-right .sig-frame-tilted {
+    order: -1;
+  }
+
+  .public-site .sig-float-card {
+    position: static;
+    max-width: 100%;
+    width: 100%;
+    margin-top: 1.25rem;
+  }
+
+  .public-site .sig-layout-center__header {
+    margin-bottom: 1.75rem;
+  }
+
+  .public-site .sig-center-stage {
+    flex-direction: column;
+  }
+
+  .public-site .sig-center-stage__ring {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .public-site .sig-deco-label {
+    font-size: 0.62rem;
+    padding: 0.45rem 0.8rem;
+  }
+
+  .public-site .sig-frame-arch__deco-top {
+    left: 0.5rem;
+  }
+
+  .public-site .sig-frame-arch__deco-bottom,
+  .public-site .sig-frame-tilted__deco {
+    right: 0.5rem;
+    left: auto;
+  }
+
+  .public-site .sig-frame-tilted__stamp {
+    top: -0.75rem;
+    left: 0.5rem;
+    width: 5.4rem;
+    height: 5.4rem;
+  }
+
+  .public-site .sig-overlap-collage {
+    padding-bottom: 2.5rem;
+    padding-right: 1.25rem;
+  }
+
+  .public-site .sig-modal {
+    grid-template-columns: 1fr;
+  }
+
+  .public-site .sig-modal__media {
+    min-height: 15rem;
+    max-height: 18rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-site .sig-reveal-media,
+  .public-site .sig-reveal-media img,
+  .public-site .sig-reveal-text,
+  .public-site .sig-center-stage__ring {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

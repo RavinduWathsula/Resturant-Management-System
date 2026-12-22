@@ -1,0 +1,392 @@
+/* ==========================================================================
+   Creative Dual-Row Moving Food Photography Gallery & Editorial Marquees
+   Pure CSS GPU translate3d() — zero JS animation loops, seamless -50% loop.
+   ========================================================================== */
+
+.public-food-motion {
+  position: relative;
+  padding-block: clamp(3.5rem, 6vw, 5.5rem) 0;
+  background: var(--public-color-white, #ffffff);
+  color: var(--public-color-charcoal, #20171b);
+  overflow: hidden;
+  overflow-x: clip;
+}
+
+/* Large Moving Editorial Typography Banner (Top) */
+.public-food-motion__banner {
+  overflow: hidden;
+  padding-block: 1.2rem;
+  border-top: 1px solid rgb(133 13 53 / 14%);
+  border-bottom: 1px solid rgb(133 13 53 / 14%);
+  background: var(--public-color-blush, #f7e6ec);
+  user-select: none;
+}
+
+.public-food-motion__banner-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: public-marquee-rtl 26s linear infinite;
+}
+
+.public-food-motion__banner:hover .public-food-motion__banner-track {
+  animation-play-state: paused;
+}
+
+.public-food-motion__banner-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding-right: 1.4rem;
+  font-family: var(--public-font-avant, 'Syne', sans-serif);
+  font-size: clamp(1.65rem, 3.6vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--public-color-burgundy, #850d35);
+}
+
+.public-food-motion__banner-item em {
+  font-family: var(--public-font-display, 'Cormorant Garamond', serif);
+  font-style: italic;
+  font-weight: 600;
+  text-transform: none;
+  color: var(--public-color-magenta, #d4145a);
+}
+
+.public-food-motion__banner-item span.is-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--public-color-burgundy, #850d35);
+}
+
+/* Dual-Row Moving Photo Tracks */
+.public-food-motion__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 1.65rem;
+  padding-block: clamp(2.5rem, 4.5vw, 3.75rem);
+  background: linear-gradient(180deg, #ffffff 0%, #fff9f3 50%, #ffffff 100%);
+}
+
+.public-food-motion__viewport {
+  overflow: hidden;
+  padding-block: 0.75rem;
+}
+
+.public-food-motion__track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+}
+
+.public-food-motion__track--rtl {
+  animation: public-marquee-rtl 42s linear infinite;
+}
+
+.public-food-motion__track--ltr {
+  animation: public-marquee-ltr 46s linear infinite;
+}
+
+/* Pause row movement cleanly on hover or keyboard focus */
+.public-food-motion__viewport:hover .public-food-motion__track,
+.public-food-motion__viewport:focus-within .public-food-motion__track {
+  animation-play-state: paused;
+}
+
+/* Individual Varied-Shape Photo Cards (using padding-right for seamless -50% loop math) */
+.public-food-motion__cell {
+  flex: 0 0 auto;
+  padding-right: 1.35rem;
+}
+
+.public-food-motion__card {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 2px solid rgb(133 13 53 / 12%);
+  background: var(--public-color-blush, #f7e6ec);
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 1rem 2.4rem rgb(32 23 27 / 10%);
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms ease,
+    border-color 240ms ease;
+}
+
+.public-food-motion__card:hover {
+  transform: scale(1.065) translateY(-4px);
+  border-color: var(--public-color-magenta, #d4145a);
+  box-shadow: 0 1.8rem 3.8rem rgb(133 13 53 / 26%);
+  z-index: 10;
+}
+
+/* Varied Creative Sizes & Rounded Shapes (Fixed dimensions prevent CLS) */
+.public-food-motion__card--wide {
+  width: 21rem;
+  height: 14.5rem;
+  border-radius: 1.75rem;
+}
+
+.public-food-motion__card--circle {
+  width: 15.5rem;
+  height: 15.5rem;
+  border-radius: 50%;
+}
+
+.public-food-motion__card--pill {
+  width: 18.5rem;
+  height: 13.5rem;
+  border-radius: 9999px;
+}
+
+.public-food-motion__card--arch {
+  width: 14.5rem;
+  height: 16.5rem;
+  border-radius: 8rem 8rem 1.25rem 1.25rem;
+}
+
+.public-food-motion__card--squircle {
+  width: 16.5rem;
+  height: 15rem;
+  border-radius: 2.4rem;
+}
+
+.public-food-motion__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.public-food-motion__card:hover img {
+  transform: scale(1.06);
+}
+
+.public-food-motion__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 42%, rgb(32 14 20 / 78%) 100%);
+  opacity: 0.72;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+.public-food-motion__card:hover .public-food-motion__shade {
+  opacity: 0.94;
+}
+
+.public-food-motion__meta {
+  position: absolute;
+  inset: auto 1rem 1rem 1rem;
+  text-align: center;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.public-food-motion__cat {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background: rgb(212 20 90 / 88%);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.public-food-motion__title {
+  display: block;
+  font-family: var(--public-font-display, 'Cormorant Garamond', serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #fff9f3;
+}
+
+/* Bottom Secondary Scrolling Text Ribbon */
+.public-food-motion__sub-marquee {
+  overflow: hidden;
+  padding-block: 0.95rem;
+  background: var(--public-color-burgundy, #850d35);
+  color: var(--public-color-cream, #fff9f3);
+  border-top: 1px solid rgb(212 20 90 / 45%);
+  user-select: none;
+}
+
+.public-food-motion__sub-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: public-marquee-ltr 30s linear infinite;
+}
+
+.public-food-motion__sub-marquee:hover .public-food-motion__sub-track {
+  animation-play-state: paused;
+}
+
+.public-food-motion__sub-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-right: 1.25rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.public-food-motion__sub-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: #f7e6ec;
+}
+
+/* Lightbox Preview Modal */
+.public-food-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgb(20 10 14 / 86%);
+  backdrop-filter: blur(12px);
+  animation: public-rise-in 240ms ease-out;
+}
+
+.public-food-preview__box {
+  position: relative;
+  max-width: 52rem;
+  width: 100%;
+  border-radius: 1.75rem;
+  overflow: hidden;
+  background: #20171b;
+  border: 1px solid rgb(247 230 236 / 25%);
+  box-shadow: 0 2.5rem 6rem rgb(0 0 0 / 55%);
+}
+
+.public-food-preview__img {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: cover;
+  display: block;
+}
+
+.public-food-preview__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.5rem;
+  color: #fff9f3;
+}
+
+.public-food-preview__caption strong {
+  display: block;
+  font-family: var(--public-font-display, 'Cormorant Garamond', serif);
+  font-size: 1.55rem;
+  line-height: 1.1;
+}
+
+.public-food-preview__caption small {
+  font-size: 0.78rem;
+  color: rgb(255 249 243 / 72%);
+}
+
+.public-food-preview__close,
+.public-food-preview__nav {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid rgb(255 249 243 / 30%);
+  background: rgb(32 23 27 / 78%);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.public-food-preview__close:hover,
+.public-food-preview__nav:hover {
+  background: var(--public-color-magenta, #d4145a);
+  transform: scale(1.06);
+}
+
+.public-food-preview__close {
+  top: 1rem;
+  right: 1rem;
+}
+
+.public-food-preview__nav--prev {
+  left: 1rem;
+  top: 44%;
+}
+
+.public-food-preview__nav--next {
+  right: 1rem;
+  top: 44%;
+}
+
+/* Seamless GPU Keyframes */
+@keyframes public-marquee-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes public-marquee-ltr {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (max-width: 640px) {
+  .public-food-motion__card--wide {
+    width: 15.5rem;
+    height: 11.5rem;
+  }
+  .public-food-motion__card--circle {
+    width: 12rem;
+    height: 12rem;
+  }
+  .public-food-motion__card--pill {
+    width: 14.5rem;
+    height: 11rem;
+  }
+  .public-food-motion__card--arch {
+    width: 11.5rem;
+    height: 13rem;
+  }
+  .public-food-motion__card--squircle {
+    width: 13rem;
+    height: 11.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-food-motion__banner-track,
+  .public-food-motion__track--rtl,
+  .public-food-motion__track--ltr,
+  .public-food-motion__sub-track {
+    animation: none !important;
+  }
+  .public-food-motion__viewport {
+    overflow-x: auto;
+  }
+}

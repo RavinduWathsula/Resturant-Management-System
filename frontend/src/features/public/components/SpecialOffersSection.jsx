@@ -1,76 +1,119 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowRight, CalendarDays, Check, Copy, Flame, RefreshCw, Sparkles, UtensilsCrossed } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarDays,
+  Check,
+  Clock,
+  Copy,
+  Flame,
+  Percent,
+  RefreshCw,
+  Sparkles,
+  Tag,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { getErrorMessage } from '../../../api/axios';
 import { publicMenuApi, publicOffersApi } from '../../../api/endpoints';
 import { formatCurrency } from '../../../utils/formatters';
-import { use3DTilt } from '../hooks/use3DTilt';
-import './special-offers.css';
-import './offers-3d.css';
+import { useRevealInView } from '../hooks/useRevealInView';
+import './deals-editorial.css';
 
-const PROMO_IMAGE = 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1900&q=85';
-const MENU_IMAGE = 'https://images.unsplash.com/photo-1743525700011-afac212694d7?auto=format&fit=crop&w=1200&q=82';
-const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(/\/api\/v1\/?$/, '');
+const PROMO_PHOTOS = [
+  'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1200&q=84',
+  'https://images.unsplash.com/photo-1743525700011-afac212694d7?auto=format&fit=crop&w=1200&q=84',
+  'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=1200&q=84',
+  'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=84',
+];
 
-function imageFor(item) {
-  if (!item?.imageUrl) return MENU_IMAGE;
-  return item.imageUrl.startsWith('http') || item.imageUrl.startsWith('data:')
-    ? item.imageUrl
-    : `${API_ORIGIN}${item.imageUrl}`;
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(
+  /\/api\/v1\/?$/,
+  ''
+);
+
+function resolveImage(item, fallbackIdx = 0) {
+  if (item?.imageUrl) {
+    return item.imageUrl.startsWith('http') || item.imageUrl.startsWith('data:')
+      ? item.imageUrl
+      : `${API_ORIGIN}${item.imageUrl}`;
+  }
+  return PROMO_PHOTOS[fallbackIdx % PROMO_PHOTOS.length];
 }
 
 function itemPrice(item) {
-  return item?.variants?.find((variant) => variant.isDefault)?.price ?? item?.basePrice ?? 0;
+  return Number(item?.variants?.find((v) => v.isDefault)?.price ?? item?.basePrice ?? 0);
 }
 
-function currentOfferValue(offer) {
+function formatOfferHeadline(offer) {
   if (offer.type === 'PERCENTAGE') {
     return `${Number(offer.value).toLocaleString('en-LK', { maximumFractionDigits: 2 })}%`;
   }
   return formatCurrency(offer.value, 'LKR', 0);
 }
 
-function offerTerms(offer) {
-  const details = [];
-  if (offer.minOrderAmount > 0) details.push(`Minimum spend ${formatCurrency(offer.minOrderAmount, 'LKR', 0)}`);
-  if (offer.maxDiscount) details.push(`Maximum saving ${formatCurrency(offer.maxDiscount, 'LKR', 0)}`);
-  if (offer.endsAt) {
-    details.push(`Valid through ${new Intl.DateTimeFormat('en-LK', {
-      timeZone: 'Asia/Colombo', day: 'numeric', month: 'short', year: 'numeric',
-    }).format(new Date(offer.endsAt))}`);
+function formatOfferDate(dateString) {
+  return new Intl.DateTimeFormat('en-LK', {
+    timeZone: 'Asia/Colombo',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(dateString));
+}
+
+function buildOfferTerms(offer) {
+  const terms = [];
+  if (offer.minOrderAmount > 0) {
+    terms.push(`Min. order ${formatCurrency(offer.minOrderAmount, 'LKR', 0)}`);
   }
-  return details;
+  if (offer.maxDiscount) {
+    terms.push(`Max saving ${formatCurrency(offer.maxDiscount, 'LKR', 0)}`);
+  }
+  if (offer.endsAt) {
+    terms.push(`Valid until ${formatOfferDate(offer.endsAt)}`);
+  }
+  return terms;
 }
 
-function offerDescription(offer) {
-  const value = currentOfferValue(offer);
-  return offer.type === 'PERCENTAGE'
-    ? `${value} off eligible orders${offer.maxDiscount ? `, up to ${formatCurrency(offer.maxDiscount, 'LKR', 0)}` : ''}.`
-    : `${formatCurrency(offer.value, 'LKR', 0)} off an eligible order.`;
+function buildOfferDescription(offer) {
+  const headline = formatOfferHeadline(offer);
+  if (offer.type === 'PERCENTAGE') {
+    return `Save ${headline} on eligible restaurant orders${
+      offer.maxDiscount ? ` (up to ${formatCurrency(offer.maxDiscount, 'LKR', 0)})` : ''
+    }. Present code ${offer.code} when dining or reserving.`;
+  }
+  return `Enjoy ${headline} off eligible restaurant orders. Present code ${offer.code} when dining or reserving.`;
 }
 
-function makeSuggestedPairings(items) {
-  const mains = items.filter((item) => /main|rice|curry|kottu|grill|signature/i.test(item.categoryName));
-  const companions = items.filter((item) => /beverage|drink|dessert|sweet/i.test(item.categoryName));
-  const selectedMains = mains.length ? mains : items;
-  const selectedCompanions = companions.length
+function makeFeaturedCombos(items) {
+  const mains = items.filter((item) =>
+    /main|rice|curry|kottu|grill|signature|burger|pizza|pasta/i.test(item.categoryName || '')
+  );
+  const companions = items.filter((item) =>
+    /beverage|drink|dessert|sweet|starter|short eat|juice|tea/i.test(item.categoryName || '')
+  );
+
+  const primaryPool = mains.length ? mains : items;
+  const secondaryPool = companions.length
     ? companions
-    : items.filter((item) => !selectedMains.some((main) => main.id === item.id));
+    : items.filter((item) => !primaryPool.some((m) => m.id === item.id));
 
-  if (!selectedMains.length || !selectedCompanions.length) return [];
+  if (!primaryPool.length || !secondaryPool.length) return [];
 
-  return selectedMains.slice(0, 3).map((main, index) => ({
-    id: `${main.id}-${selectedCompanions[index % selectedCompanions.length].id}`,
+  return primaryPool.slice(0, 3).map((main, idx) => ({
+    id: `${main.id}-${secondaryPool[idx % secondaryPool.length].id}`,
     main,
-    companion: selectedCompanions[index % selectedCompanions.length],
+    companion: secondaryPool[idx % secondaryPool.length],
   }));
 }
 
-function OfferCard({ offer, index }) {
-  const terms = offerTerms(offer);
-  const tiltRef = use3DTilt({ maxTilt: 7.5, smoothness: 0.13 });
+function PromoOfferCard({ offer, index, visualPhoto, onClaimOffer }) {
+  const [ref, inView] = useRevealInView({ threshold: 0.14 });
   const [copied, setCopied] = useState(false);
+  const terms = buildOfferTerms(offer);
+  const isLimited = Boolean(offer.endsAt);
+  const toneClass = `deal-card--tone-${index % 4}`;
+  const isReversed = index % 2 === 1;
 
-  const handleCopyCode = async () => {
+  const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(offer.code);
       setCopied(true);
@@ -81,84 +124,160 @@ function OfferCard({ offer, index }) {
   };
 
   return (
-    <div className="public-offer-3d-stage">
-      <article ref={tiltRef} className={`public-offer-card public-offer-card--3d public-offer-card--${index % 3}`}>
-        <div className="public-offer-3d__foil" aria-hidden="true" />
-        <div className="public-offer-card__topline">
-          <span className="public-offer-card__icon"><Sparkles size={17} aria-hidden="true" /></span>
-          <span className="public-offer-card__kind">VIP Dining Pass</span>
+    <article
+      ref={ref}
+      className={`deal-card ${toneClass} ${isReversed ? 'deal-card--reversed' : ''} ${
+        inView ? 'is-inview' : ''
+      }`}
+    >
+      <div className="deal-card__content">
+        <div className="deal-card__badges">
+          <span className={`deal-pill ${isLimited ? 'deal-pill--urgent' : ''}`}>
+            {isLimited ? <Clock size={12} /> : <Sparkles size={12} />}
+            {isLimited ? 'Limited-Time Offer' : 'Special Promotion'}
+          </span>
+          <span className="deal-pill">
+            <Tag size={12} />
+            Live Deal #{String(index + 1).padStart(2, '0')}
+          </span>
         </div>
-        <div className="public-offer-card__amount">
-          <strong>{currentOfferValue(offer)}</strong>
-          <span>OFF</span>
+
+        <div className="deal-card__discount-wrap">
+          <strong className="deal-card__discount-value">{formatOfferHeadline(offer)}</strong>
+          <span className="deal-card__discount-suffix">off your table</span>
         </div>
-        <h3>{offer.name}</h3>
-        <p className="public-offer-card__description">{offerDescription(offer)}</p>
-        <div className="public-offer-card__code">
-          <div className="public-offer-card__code-row">
-            <div>
-              <span>Use offer code</span>
-              <strong>{offer.code}</strong>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopyCode}
-              className={`public-offer-card__copy-btn${copied ? ' is-copied' : ''}`}
-              aria-label={`Copy offer code ${offer.code}`}
-            >
-              {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-              {copied ? 'Copied' : 'Copy'}
-            </button>
+
+        <h4 className="deal-card__title">{offer.name}</h4>
+        <p className="deal-card__desc">{buildOfferDescription(offer)}</p>
+
+        <div className="deal-code-bar">
+          <div className="deal-code-bar__meta">
+            <span>Promo Code</span>
+            <strong>{offer.code}</strong>
           </div>
+          <button
+            type="button"
+            className={`deal-code-bar__copy ${copied ? 'is-copied' : ''}`}
+            onClick={handleCopy}
+            aria-label={`Copy promo code ${offer.code}`}
+          >
+            {copied ? <Check size={13} /> : <Copy size={13} />}
+            {copied ? 'Copied' : 'Copy'}
+          </button>
         </div>
-        {!!terms.length && (
-          <ul className="public-offer-card__terms">
-            {terms.map((term) => <li key={term}><CalendarDays size={13} aria-hidden="true" /> {term}</li>)}
+
+        {terms.length > 0 && (
+          <ul className="deal-card__terms">
+            {terms.map((term) => (
+              <li key={term}>
+                <CalendarDays size={13} />
+                {term}
+              </li>
+            ))}
           </ul>
         )}
-        <a className="public-offer-card__link" href="#menu">
-          Explore the menu <ArrowRight size={15} aria-hidden="true" />
-        </a>
-      </article>
-    </div>
-  );
-}
 
-function PairingCard({ pairing }) {
-  const total = itemPrice(pairing.main) + itemPrice(pairing.companion);
-  return (
-    <article className="public-pairing-card">
-      <div className="public-pairing-card__visual">
-        <img src={imageFor(pairing.main)} alt={pairing.main.name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = MENU_IMAGE; }} />
-        <span className="public-pairing-card__label"><Flame size={13} aria-hidden="true" /> Suggested pairing</span>
-        <div className="public-pairing-card__companion">
-          <img src={imageFor(pairing.companion)} alt={pairing.companion.name} loading="lazy" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = MENU_IMAGE; }} />
-        </div>
-      </div>
-      <div className="public-pairing-card__body">
-        <div className="public-pairing-card__items">
-          <div><span>{pairing.main.categoryName}</span><strong>{pairing.main.name}</strong></div>
-          <span className="public-pairing-card__plus" aria-hidden="true">+</span>
-          <div><span>{pairing.companion.categoryName}</span><strong>{pairing.companion.name}</strong></div>
-        </div>
-        <div className="public-pairing-card__footer">
-          <span><small>Combined menu price</small><strong>{formatCurrency(total, 'LKR', 0)}</strong></span>
-          <a href="#menu" aria-label={`View ${pairing.main.name} and ${pairing.companion.name} on the menu`}>
-            View dishes <ArrowRight size={14} aria-hidden="true" />
+        <div className="deal-card__actions">
+          <button
+            type="button"
+            className="deal-cta"
+            onClick={() => onClaimOffer(offer)}
+          >
+            Reserve with Offer
+            <ArrowRight size={15} />
+          </button>
+          <a href="#menu" className="deal-cta deal-cta--ghost">
+            View Menu
           </a>
         </div>
-        <p className="public-pairing-card__note">Suggested pairing from the current menu. Items are priced individually; no bundle discount is applied.</p>
+      </div>
+
+      <div className="deal-card__visual">
+        <div className="deal-card__photo-frame">
+          <img
+            src={visualPhoto}
+            alt={offer.name}
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = PROMO_PHOTOS[0];
+            }}
+          />
+        </div>
+        <div className="deal-card__floating-badge" aria-hidden="true">
+          <strong>{isLimited ? 'Limited' : 'Active'}</strong>
+          <span>{offer.type === 'PERCENTAGE' ? 'Save Big' : 'Live Deal'}</span>
+        </div>
       </div>
     </article>
   );
 }
 
-function SectionError({ message, onRetry }) {
+function FeaturedComboCard({ combo, index, onReserveCombo }) {
+  const combinedPrice = itemPrice(combo.main) + itemPrice(combo.companion);
+  const surfaceClass = `combo-card--surface-${index % 3}`;
+
   return (
-    <div className="public-specials__error" role="alert">
-      <span>{message}</span>
-      <button type="button" onClick={onRetry}><RefreshCw size={14} aria-hidden="true" /> Retry</button>
-    </div>
+    <article className={`combo-card ${surfaceClass}`}>
+      <div className="combo-card__media">
+        <img
+          src={resolveImage(combo.main, index)}
+          alt={combo.main.name}
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = PROMO_PHOTOS[index % PROMO_PHOTOS.length];
+          }}
+        />
+        <span className="combo-card__tag">
+          <Flame size={12} />
+          Featured Combo
+        </span>
+        <div className="combo-card__companion">
+          <img
+            src={resolveImage(combo.companion, index + 2)}
+            alt={combo.companion.name}
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = PROMO_PHOTOS[(index + 2) % PROMO_PHOTOS.length];
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="combo-card__body">
+        <div className="combo-card__pair">
+          <span className="combo-card__cat">
+            {combo.main.categoryName} + {combo.companion.categoryName}
+          </span>
+          <h4 className="combo-card__names">
+            {combo.main.name}
+            <span className="combo-card__plus">&amp;</span>
+            {combo.companion.name}
+          </h4>
+        </div>
+
+        <p className="combo-card__note">
+          Curated pairing from our live menu. Combined from individual listed menu prices; apply any active promo code at billing.
+        </p>
+
+        <div className="combo-card__footer">
+          <div className="combo-card__price">
+            <small>Combined Menu Price</small>
+            <strong>{formatCurrency(combinedPrice, 'LKR', 0)}</strong>
+          </div>
+          <button
+            type="button"
+            className="combo-card__btn"
+            onClick={() => onReserveCombo(combo)}
+          >
+            Reserve
+            <ArrowRight size={13} />
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -177,7 +296,7 @@ export function SpecialOffersSection() {
       const response = await publicOffersApi.list();
       setOffers(response?.data || []);
     } catch (error) {
-      setOfferError(getErrorMessage(error, 'Offers are temporarily unavailable.'));
+      setOfferError(getErrorMessage(error, 'Live promotions are temporarily unavailable.'));
     } finally {
       setOfferLoading(false);
     }
@@ -190,7 +309,7 @@ export function SpecialOffersSection() {
       const response = await publicMenuApi.listItems();
       setItems(response?.data || []);
     } catch (error) {
-      setMenuError(getErrorMessage(error, 'Menu pairings are temporarily unavailable.'));
+      setMenuError(getErrorMessage(error, 'Featured menu combos are temporarily unavailable.'));
     } finally {
       setMenuLoading(false);
     }
@@ -201,77 +320,228 @@ export function SpecialOffersSection() {
     loadMenuItems();
   }, [loadOffers, loadMenuItems]);
 
-  const pairings = useMemo(() => makeSuggestedPairings(items), [items]);
+  const combos = useMemo(() => makeFeaturedCombos(items), [items]);
+
+  // Dynamic ticker items built strictly from live backend offers + brand statements (zero invented deals)
+  const topTickerItems = useMemo(() => {
+    const liveTags = offers.map(
+      (offer) => `${offer.name} • ${formatOfferHeadline(offer)} OFF • CODE ${offer.code}`
+    );
+    const baseTags = [
+      'GOOD FOOD. BETTER DEALS.',
+      'FEATURED COMBO PAIRINGS',
+      'LIVE RESTAURANT PROMOTIONS',
+      'FRESH FROM OUR CEYLON KITCHEN',
+    ];
+    return liveTags.length ? [...liveTags, ...baseTags] : baseTags;
+  }, [offers]);
+
+  const bottomTickerItems = [
+    'DINE-IN & RESERVATIONS',
+    'LIVE MENU PRICING IN LKR',
+    'LIMITED-TIME KITCHEN SPECIALS',
+    'CEYLON SPICE KITCHEN & GRILL',
+  ];
+
+  const handleClaimOffer = (offer) => {
+    window.dispatchEvent(
+      new CustomEvent('rms:hero-prefill-reservation', {
+        detail: {
+          note: `Using live promotion "${offer.name}" (Code: ${offer.code})`,
+        },
+      })
+    );
+    document.getElementById('reservation')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleReserveCombo = (combo) => {
+    window.dispatchEvent(
+      new CustomEvent('rms:hero-prefill-reservation', {
+        detail: {
+          note: `Interested in combo pairing: ${combo.main.name} + ${combo.companion.name}`,
+        },
+      })
+    );
+    document.getElementById('reservation')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <section id="offers" className="public-specials" aria-labelledby="specials-title">
-      <div className="public-specials__container public-container">
-        <div className="public-specials__banner">
-          <img className="public-specials__banner-image" src={PROMO_IMAGE} alt="A freshly grilled meal served for sharing" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; }} />
-          <div className="public-specials__banner-shade" aria-hidden="true" />
-          <div className="public-specials__banner-copy">
-            <span className="public-specials__banner-eyebrow"><Sparkles size={14} aria-hidden="true" /> Gather a little closer</span>
-            <h2 id="specials-title">Good things<br />are <em>on the table.</em></h2>
-            <p>Thoughtful offers, island flavours, and more reasons to make an evening of it.</p>
-            <a className="public-button public-button--light" href="#live-offers">
-              See what’s on <ArrowDownRight size={16} aria-hidden="true" />
-            </a>
-          </div>
-          <div className="public-specials__banner-stamp" aria-hidden="true">
-            <span>CEYLON</span><strong>made<br />to share</strong><Sparkles size={15} />
-          </div>
+    <section id="offers" className="deals-section" aria-labelledby="deals-main-heading">
+      {/* Top Animated Horizontal Promotional Ticker */}
+      <div className="deals-ticker" aria-hidden="true">
+        <div className="deals-ticker__track">
+          {[0, 1].map((dup) => (
+            <div className="deals-ticker__group" key={dup}>
+              {topTickerItems.map((text, idx) => (
+                <span className="deals-ticker__item" key={`${dup}-${idx}`}>
+                  {text}
+                  <span className="deals-ticker__dot" />
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
+      </div>
 
-        <div id="live-offers" className="public-specials__offers" aria-labelledby="offers-heading">
-          <div className="public-specials__section-heading">
-            <div>
-              <span className="public-eyebrow">A little extra joy</span>
-              <h2 id="offers-heading">Offers worth <em>sharing.</em></h2>
-            </div>
-            <p>Only current offers from the restaurant’s live promotions are shown here.</p>
+      <div className="deals-inner">
+        {/* Oversized Editorial Header + Rotating Circular Stamp */}
+        <header className="deals-hero">
+          <div>
+            <span className="deals-hero__eyebrow">
+              <Percent size={13} />
+              Promotions &amp; Featured Combos
+            </span>
+            <h2 id="deals-main-heading" className="deals-hero__title">
+              <span>GOOD FOOD.</span>
+              <em>Better Deals.</em>
+            </h2>
+            <p className="deals-hero__subtitle">
+              Real-time restaurant offers synced directly from our live promotions desk, alongside
+              chef-curated combo pairings built from today&apos;s kitchen menu.
+            </p>
           </div>
 
-          {offerError && <SectionError message={offerError} onRetry={loadOffers} />}
-          {offerLoading ? (
-            <div className="public-offer-grid" aria-label="Loading current offers" aria-busy="true">
-              {[0, 1, 2].map((key) => <div className="public-offer-skeleton" key={key} />)}
+          <div className="deals-rotating-stamp" aria-hidden="true">
+            <svg viewBox="0 0 120 120" className="deals-rotating-stamp__svg">
+              <defs>
+                <path
+                  id="dealsStampCircle"
+                  d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+                />
+              </defs>
+              <text className="deals-rotating-stamp__text">
+                <textPath href="#dealsStampCircle" startOffset="0%">
+                  GOOD FOOD • BETTER DEALS • LIVE OFFERS •
+                </textPath>
+              </text>
+            </svg>
+            <div className="deals-rotating-stamp__core">
+              <Sparkles size={20} />
             </div>
-          ) : offers.length ? (
-            <div className="public-offer-grid">
-              {offers.map((offer, index) => <OfferCard offer={offer} index={index} key={offer.id} />)}
+          </div>
+        </header>
+
+        {/* Live Backend Promotions & Limited-Time Offers */}
+        <div id="live-offers" aria-labelledby="live-offers-heading">
+          <div className="deals-block-head">
+            <div>
+              <h3 id="live-offers-heading">
+                Active Promotions &amp; <em>Limited-Time Offers.</em>
+              </h3>
+            </div>
+            <p>
+              Every discount below comes directly from our active restaurant promotions — no
+              placeholder codes or invented savings.
+            </p>
+          </div>
+
+          {offerError && (
+            <div className="deals-error" role="alert">
+              <span>{offerError}</span>
+              <button type="button" className="deals-retry" onClick={loadOffers}>
+                <RefreshCw size={13} /> Retry
+              </button>
+            </div>
+          )}
+
+          {offerLoading ? (
+            <div className="deals-offers-stack" aria-busy="true" aria-label="Loading live promotions">
+              <div className="deals-skeleton" />
+            </div>
+          ) : offers.length > 0 ? (
+            <div className="deals-offers-stack">
+              {offers.map((offer, index) => {
+                const matchingDish = items[index % Math.max(items.length, 1)];
+                const visualPhoto = resolveImage(matchingDish, index);
+                return (
+                  <PromoOfferCard
+                    key={offer.id}
+                    offer={offer}
+                    index={index}
+                    visualPhoto={visualPhoto}
+                    onClaimOffer={handleClaimOffer}
+                  />
+                );
+              })}
             </div>
           ) : !offerError ? (
-            <div className="public-specials__empty" role="status">
-              <Sparkles size={21} aria-hidden="true" />
-              <span><strong>No active offers right now.</strong> Our next little treat will appear here.</span>
+            <div className="deals-empty" role="status">
+              <span>
+                <strong>No active discount promotions right now.</strong> New limited-time offers
+                will appear here automatically as soon as they go live.
+              </span>
+              <a href="#menu" className="deal-cta">
+                Explore Full Menu <ArrowRight size={14} />
+              </a>
             </div>
           ) : null}
         </div>
 
-        <div className="public-specials__pairings" aria-labelledby="pairings-heading">
-          <div className="public-specials__section-heading public-specials__section-heading--pairings">
+        {/* Featured Combo Meals (Live Menu Pairings) */}
+        <div className="deals-combos" aria-labelledby="featured-combos-heading">
+          <div className="deals-block-head">
             <div>
-              <span className="public-eyebrow">A table set for good company</span>
-              <h2 id="pairings-heading">Made to go <em>together.</em></h2>
+              <h3 id="featured-combos-heading">
+                Featured <em>Combo Meals.</em>
+              </h3>
             </div>
-            <p>Suggested pairings made from dishes on our current menu. Prices are the listed menu prices, with no bundle discount.</p>
+            <p>
+              Chef-paired dishes from our live menu priced transparently at their combined menu
+              rates in LKR.
+            </p>
           </div>
 
-          {menuError && <SectionError message={menuError} onRetry={loadMenuItems} />}
-          {menuLoading ? (
-            <div className="public-pairing-grid" aria-label="Loading menu pairings" aria-busy="true">
-              {[0, 1].map((key) => <div className="public-pairing-skeleton" key={key} />)}
+          {menuError && (
+            <div className="deals-error" role="alert">
+              <span>{menuError}</span>
+              <button type="button" className="deals-retry" onClick={loadMenuItems}>
+                <RefreshCw size={13} /> Retry
+              </button>
             </div>
-          ) : pairings.length ? (
-            <div className="public-pairing-grid">
-              {pairings.map((pairing) => <PairingCard pairing={pairing} key={pairing.id} />)}
+          )}
+
+          {menuLoading ? (
+            <div className="deals-combo-grid" aria-busy="true" aria-label="Loading combo meals">
+              {[0, 1, 2].map((key) => (
+                <div className="deals-skeleton" key={key} />
+              ))}
+            </div>
+          ) : combos.length > 0 ? (
+            <div className="deals-combo-grid">
+              {combos.map((combo, index) => (
+                <FeaturedComboCard
+                  key={combo.id}
+                  combo={combo}
+                  index={index}
+                  onReserveCombo={handleReserveCombo}
+                />
+              ))}
             </div>
           ) : !menuError ? (
-            <div className="public-specials__empty public-specials__empty--pairings" role="status">
-              <UtensilsCrossed size={21} aria-hidden="true" />
-              <span><strong>Pairings are on their way.</strong> We need at least two available dishes to suggest a combination.</span>
+            <div className="deals-empty" role="status">
+              <span>
+                <UtensilsCrossed size={16} style={{ display: 'inline', marginRight: '0.5rem' }} />
+                <strong>Featured combos are being prepared.</strong> Add at least two menu dishes to
+                display live pairings.
+              </span>
             </div>
           ) : null}
+        </div>
+      </div>
+
+      {/* Bottom Reverse-Scrolling Ticker */}
+      <div className="deals-ticker deals-ticker--bottom" aria-hidden="true">
+        <div className="deals-ticker__track">
+          {[0, 1].map((dup) => (
+            <div className="deals-ticker__group" key={dup}>
+              {bottomTickerItems.map((text, idx) => (
+                <span className="deals-ticker__item" key={`${dup}-${idx}`}>
+                  {text}
+                  <span className="deals-ticker__dot" />
+                </span>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </section>

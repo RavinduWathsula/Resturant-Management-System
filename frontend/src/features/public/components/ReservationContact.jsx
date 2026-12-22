@@ -56,11 +56,12 @@ export function ReservationContact() {
 
   useEffect(() => {
     const onHeroPrefill = (event) => {
-      const { date, partySize } = event.detail || {};
+      const { date, partySize, preOrderSummary } = event.detail || {};
       setForm((current) => ({
         ...current,
         ...(date ? { date } : {}),
         ...(partySize ? { partySize: String(partySize) } : {}),
+        ...(preOrderSummary ? { specialRequests: preOrderSummary.slice(0, 255) } : {}),
       }));
       setSuccess(false);
       setSubmitError('');

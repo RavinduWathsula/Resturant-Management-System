@@ -13,8 +13,11 @@ import {
   RefreshCw,
   Flame,
   UserCheck,
+  CalendarCheck2,
+  ArrowRight,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useSocket } from '../../context/SocketContext';
 import { dashboardApi } from '../../api/endpoints';
 import { getErrorMessage } from '../../api/axios';
 import {
@@ -49,6 +52,7 @@ const VIEW_LABELS = {
 
 export function DashboardPage() {
   const { user, hasPermission } = useAuth();
+  const { socket } = useSocket();
   const [searchParams] = useSearchParams();
   const activeView = searchParams.get('view');
   const workspaceLabel = VIEW_LABELS[activeView] || 'Admin Operations Dashboard';
@@ -74,6 +78,13 @@ export function DashboardPage() {
   useEffect(() => {
     loadOverview();
   }, [loadOverview]);
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const onReservationUpdated = () => loadOverview();
+    socket.on('reservation:updated', onReservationUpdated);
+    return () => socket.off('reservation:updated', onReservationUpdated);
+  }, [socket, loadOverview]);
 
   const stats = data?.stats || {};
   const charts = data?.charts || {};
@@ -109,6 +120,36 @@ export function DashboardPage() {
     { key: 'module', label: 'Module' },
     { key: 'actor', label: 'Staff' },
     { key: 'createdAt', label: 'Time (Asia/Colombo)', align: 'right', render: (r) => <span className="text-xs text-slate-500">{formatDateTime(r.createdAt)}</span> },
+  ];
+
+  const reservationColumns = [
+    {
+      key: 'customerName',
+      label: 'Customer',
+      render: (r) => (
+        <div>
+          <p className="font-semibold text-slate-900">{r.customerName}</p>
+          <p className="text-xs text-slate-500">{r.customerPhone}{r.customerEmail ? ` • ${r.customerEmail}` : ''}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'reservationTime',
+      label: 'Booking Date & Time',
+      render: (r) => <span className="text-xs font-medium text-slate-700">{formatDateTime(r.reservationTime)}</span>,
+    },
+    {
+      key: 'partySize',
+      label: 'Guests',
+      render: (r) => <Badge variant="info">{r.partySize} {r.partySize === 1 ? 'guest' : 'guests'}</Badge>,
+    },
+    { key: 'tableNumber', label: 'Table' },
+    {
+      key: 'specialRequests',
+      label: 'Notes',
+      render: (r) => <span className="text-xs text-slate-500 line-clamp-1 max-w-[200px]">{r.specialRequests || '—'}</span>,
+    },
+    { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
   ];
 
   return (
@@ -289,6 +330,37 @@ export function DashboardPage() {
 
       {/* Additional Live Operational Sections */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Customer Table Bookings (Live from Website & Reception) */}
+        <Card className="lg:col-span-12 overflow-hidden">
+          <CardHeader
+            title="Customer Table Bookings"
+            subtitle="Live online & reception reservation requests"
+            action={
+              <div className="flex items-center gap-2.5">
+                {stats.pendingReservations > 0 && (
+                  <Badge variant="warning">
+                    <CalendarCheck2 className="w-3.5 h-3.5 mr-1 inline" />
+                    {stats.pendingReservations} pending
+                  </Badge>
+                )}
+                <Link
+                  to="/reservations"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800"
+                >
+                  Manage all <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            }
+          />
+          <DataTable
+            columns={reservationColumns}
+            data={sections.recentReservations || []}
+            loading={loading}
+            emptyTitle="No customer bookings yet"
+            emptyDescription="Table reservations submitted from the restaurant website will appear here in real time."
+          />
+        </Card>
+
         {/* Recent Orders */}
         <Card className="lg:col-span-6 overflow-hidden">
           <CardHeader title="Recent Orders" subtitle="Latest restaurant orders" />

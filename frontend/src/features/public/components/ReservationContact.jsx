@@ -28,24 +28,28 @@ const RESERVATION_PHOTO =
 
 const SUGGESTED_TIMES = ['12:30', '13:30', '18:30', '19:30', '20:30'];
 
-const INITIAL_FORM = {
-  customerName: '',
-  customerPhone: '',
-  customerEmail: '',
-  date: '',
-  time: '',
-  partySize: '2',
-  specialRequests: '',
-};
-
-function colomboDateTime() {
+function colomboDateOffset(daysAhead = 0) {
+  const target = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Colombo',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  }).formatToParts(new Date());
-  return Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  }).formatToParts(target);
+  const map = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+function createInitialForm() {
+  return {
+    customerName: '',
+    customerPhone: '',
+    customerEmail: '',
+    date: colomboDateOffset(1),
+    time: '19:30',
+    partySize: '2',
+    specialRequests: '',
+  };
 }
 
 function formatOpeningHours(hours) {
@@ -73,16 +77,16 @@ function safeWebsite(value) {
 }
 
 export function ReservationContact() {
-  const [form, setForm] = useState(INITIAL_FORM);
+  const [form, setForm] = useState(createInitialForm);
   const [selectedZone, setSelectedZone] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [submitError, setSubmitError] = useState('');
   const { contact, loading: contactLoading, unavailable: contactUnavailable } = usePublicRestaurant();
   const requestLock = useRef(false);
+  const formTopRef = useRef(null);
 
-  const today = colomboDateTime();
-  const minimumDate = `${today.year}-${today.month}-${today.day}`;
+  const minimumDate = colomboDateOffset(0);
   const hours = formatOpeningHours(contact?.openingHours);
   const website = safeWebsite(contact?.website);
   const mapsUrl = contact?.address
@@ -189,10 +193,12 @@ export function ReservationContact() {
         time: form.time,
         partySize: form.partySize,
       });
-      setForm(INITIAL_FORM);
+      setForm(createInitialForm());
       setSelectedZone('');
+      formTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (error) {
       setSubmitError(getErrorMessage(error, 'We could not send your request. Please try again.'));
+      formTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } finally {
       requestLock.current = false;
       setSubmitting(false);
@@ -252,7 +258,7 @@ export function ReservationContact() {
             </div>
 
             {/* Right: Premium Booking Form */}
-            <form className="res-form-card" onSubmit={submit} noValidate>
+            <form ref={formTopRef} className="res-form-card" onSubmit={submit} noValidate>
               <div className="res-form-card__top">
                 <div>
                   <h3 className="res-form-card__title">Book Your Table</h3>

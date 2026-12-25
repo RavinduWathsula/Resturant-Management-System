@@ -15,6 +15,7 @@ import { reservationsApi } from '../../api/endpoints';
 import { getErrorMessage } from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
+import { useSocket } from '../../context/SocketContext';
 import {
   Button,
   Badge,
@@ -58,6 +59,7 @@ const EMPTY_FORM = {
 export function ReservationsPage() {
   const toast = useToast();
   const { hasAnyPermission } = useAuth();
+  const { socket } = useSocket();
   const canCreate = hasAnyPermission(['reservations.create', 'reservations.manage']);
   const canEdit = hasAnyPermission(['reservations.edit', 'reservations.manage']);
 
@@ -108,6 +110,19 @@ export function ReservationsPage() {
     const t = setTimeout(loadReservations, 200);
     return () => clearTimeout(t);
   }, [loadReservations]);
+
+  // Real-time refresh when a customer submits an online booking or staff updates a reservation
+  useEffect(() => {
+    if (!socket) return undefined;
+    const onReservationUpdated = (payload) => {
+      loadReservations();
+      if (payload?.status === 'PENDING' && payload?.customerName) {
+        toast.info(`New reservation request from ${payload.customerName} (${payload.partySize} guests)`);
+      }
+    };
+    socket.on('reservation:updated', onReservationUpdated);
+    return () => socket.off('reservation:updated', onReservationUpdated);
+  }, [socket, loadReservations, toast]);
 
   // Live table availability check whenever date/time/duration/partySize changes in modal
   useEffect(() => {

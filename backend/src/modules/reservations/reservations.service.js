@@ -1,7 +1,8 @@
 const prisma = require('../../config/prisma');
 const ApiError = require('../../utils/ApiError');
 const { recordAuditLog } = require('../../utils/audit');
-const { emitToRoom } = require('../../config/socket');
+const { emitToRoom, getIO } = require('../../config/socket');
+const notificationsService = require('../notifications/notifications.service');
 
 const ACTIVE_RESERVATION_STATUSES = ['PENDING', 'CONFIRMED', 'SEATED'];
 
@@ -342,6 +343,27 @@ async function createReservation({ data, actorId, req }) {
 
   const formatted = formatReservation(created);
   emitToRoom('staff:all', 'reservation:updated', formatted);
+
+  try {
+    const formattedDate = new Intl.DateTimeFormat('en-LK', {
+      timeZone: 'Asia/Colombo',
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(created.reservationTime));
+
+    await notificationsService.dispatchNotification({
+      type: 'RESERVATION_RECEIVED',
+      title: 'New Table Reservation Request',
+      message: `${created.customerName} (${created.partySize} ${
+        created.partySize === 1 ? 'guest' : 'guests'
+      }) requested a table for ${formattedDate}.`,
+      linkUrl: '/reservations',
+      io: getIO(),
+    });
+  } catch (notifyErr) {
+    console.warn('Reservation notification dispatch failed:', notifyErr?.message || notifyErr);
+  }
+
   return formatted;
 }
 

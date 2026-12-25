@@ -106,6 +106,8 @@ async function getDashboardOverview({ permissions = new Set() } = {}) {
     recentPayments,
     todayAttendances,
     latestActivities,
+    recentReservations,
+    pendingReservationsCount,
     settings,
   ] = await Promise.all([
     prisma.payment.findMany({
@@ -179,6 +181,16 @@ async function getDashboardOverview({ permissions = new Set() } = {}) {
           },
         })
       : Promise.resolve([]),
+    prisma.reservation.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 8,
+      include: {
+        table: { select: { tableNumber: true } },
+      },
+    }),
+    prisma.reservation.count({
+      where: { status: 'PENDING' },
+    }),
     prisma.systemSetting.findFirst(),
   ]);
 
@@ -272,6 +284,7 @@ async function getDashboardOverview({ permissions = new Set() } = {}) {
       occupiedTables,
       totalEmployees,
       lowStockItems: lowStockList.length,
+      pendingReservations: pendingReservationsCount,
       todayExpenses: canViewFinancial ? todayExpenses : null,
     },
     charts: {
@@ -302,6 +315,18 @@ async function getDashboardOverview({ permissions = new Set() } = {}) {
         status: p.status,
         processedBy: p.processedBy?.employee?.fullName || p.processedBy?.email || '—',
         paidAt: p.paidAt,
+      })),
+      recentReservations: recentReservations.map((r) => ({
+        id: r.id,
+        customerName: r.customerName,
+        customerPhone: r.customerPhone,
+        customerEmail: r.customerEmail,
+        partySize: r.partySize,
+        reservationTime: r.reservationTime,
+        tableNumber: r.table?.tableNumber || 'Unassigned',
+        status: r.status,
+        specialRequests: r.specialRequests || '',
+        createdAt: r.createdAt,
       })),
       lowStockAlerts: lowStockList.slice(0, 8),
       attendanceOverview: {

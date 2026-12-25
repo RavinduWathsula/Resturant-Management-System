@@ -196,21 +196,24 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
     { name: 'Starters & Short Eats', sortOrder: 1 },
     { name: 'Rice & Kottu', sortOrder: 2 },
     { name: 'Signature Mains', sortOrder: 3 },
-    { name: 'Beverages', sortOrder: 4 },
-    { name: 'Desserts', sortOrder: 5 },
+    { name: 'Burgers & Grills', sortOrder: 4 },
+    { name: 'Pizzas & Pasta', sortOrder: 5 },
+    { name: 'Beverages', sortOrder: 6 },
+    { name: 'Desserts', sortOrder: 7 },
   ];
 
   const catMap = new Map();
   for (const cat of categoriesData) {
     const record = await prisma.menuCategory.upsert({
       where: { name: cat.name },
-      update: {},
+      update: { sortOrder: cat.sortOrder },
       create: cat,
     });
     catMap.set(cat.name, record);
   }
 
   const menuItemsData = [
+    // --- Starters & Short Eats ---
     {
       sku: 'MNU-STR-01',
       category: 'Starters & Short Eats',
@@ -221,11 +224,43 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
       prepTimeMins: 14,
       station: 'MAIN_KITCHEN',
       isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=900&q=84',
       variants: [
         { name: 'Regular', price: 2450.0, isDefault: true },
         { name: 'Sharing Platter', price: 4200.0, isDefault: false },
       ],
     },
+    {
+      sku: 'MNU-STR-02',
+      category: 'Starters & Short Eats',
+      name: 'Spicy Devilled Prawns',
+      description: 'Jumbo lagoon prawns wok-tossed with capsicum, roasted chilli paste, and sweet tomato glaze.',
+      basePrice: 2850.0,
+      costPrice: 1220.0,
+      prepTimeMins: 15,
+      station: 'MAIN_KITCHEN',
+      isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=900&q=84',
+      variants: [
+        { name: 'Regular', price: 2850.0, isDefault: true },
+        { name: 'Large', price: 4600.0, isDefault: false },
+      ],
+    },
+    {
+      sku: 'MNU-STR-03',
+      category: 'Starters & Short Eats',
+      name: 'Crispy Ceylon Mutton Rolls',
+      description: 'Golden breaded pancake rolls filled with slow-braised spiced mutton and potato, served with kochchi mayo.',
+      basePrice: 1350.0,
+      costPrice: 520.0,
+      prepTimeMins: 10,
+      station: 'MAIN_KITCHEN',
+      isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=84',
+      variants: [{ name: '4 Pieces', price: 1350.0, isDefault: true }],
+    },
+
+    // --- Rice & Kottu ---
     {
       sku: 'MNU-KOT-01',
       category: 'Rice & Kottu',
@@ -236,6 +271,7 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
       prepTimeMins: 15,
       station: 'MAIN_KITCHEN',
       isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1743525700011-afac212694d7?auto=format&fit=crop&w=900&q=84',
       variants: [
         { name: 'Regular', price: 1850.0, isDefault: true },
         { name: 'Large', price: 2450.0, isDefault: false },
@@ -251,8 +287,40 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
       prepTimeMins: 16,
       station: 'MAIN_KITCHEN',
       isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=900&q=84',
       variants: [{ name: 'Standard', price: 2200.0, isDefault: true }],
     },
+    {
+      sku: 'MNU-RIC-03',
+      category: 'Rice & Kottu',
+      name: 'Royal Ceylon Chicken Biryani',
+      description: 'Fragrant basmati rice layered with saffron, roasted cashews, spiced chicken, mint raita, and Malay pickle.',
+      basePrice: 2650.0,
+      costPrice: 1080.0,
+      prepTimeMins: 18,
+      station: 'MAIN_KITCHEN',
+      isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=84',
+      variants: [
+        { name: 'Single', price: 2650.0, isDefault: true },
+        { name: 'Family Pot', price: 5900.0, isDefault: false },
+      ],
+    },
+    {
+      sku: 'MNU-RIC-04',
+      category: 'Rice & Kottu',
+      name: 'Heritage Lamprais (Banana Leaf)',
+      description: 'Traditional Dutch-Burgher rice baked in banana leaf with black curry, seeni sambol, frikkadel, and ash plantain.',
+      basePrice: 2950.0,
+      costPrice: 1180.0,
+      prepTimeMins: 20,
+      station: 'MAIN_KITCHEN',
+      isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=900&q=84',
+      variants: [{ name: 'Chicken & Pork', price: 2950.0, isDefault: true }],
+    },
+
+    // --- Signature Mains ---
     {
       sku: 'MNU-MNS-01',
       category: 'Signature Mains',
@@ -263,8 +331,96 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
       prepTimeMins: 20,
       station: 'GRILL',
       isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=84',
       variants: [{ name: 'Standard', price: 3600.0, isDefault: true }],
     },
+    {
+      sku: 'MNU-MNS-02',
+      category: 'Signature Mains',
+      name: 'Negombo Lagoon Crab Curry',
+      description: 'Whole fresh lagoon crab simmered in roasted Ceylon black pepper, moringa leaves, and rich coconut gravy.',
+      basePrice: 4850.0,
+      costPrice: 2250.0,
+      prepTimeMins: 24,
+      station: 'MAIN_KITCHEN',
+      isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=84',
+      variants: [{ name: 'Whole Crab', price: 4850.0, isDefault: true }],
+    },
+    {
+      sku: 'MNU-MNS-03',
+      category: 'Signature Mains',
+      name: 'Black Pepper Pork Curry & Roast Paan',
+      description: 'Slow-cooked dark roasted Sri Lankan black pork curry paired with warm wood-fired crusty roast paan.',
+      basePrice: 2750.0,
+      costPrice: 1120.0,
+      prepTimeMins: 18,
+      station: 'MAIN_KITCHEN',
+      isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=84',
+      variants: [{ name: 'Standard', price: 2750.0, isDefault: true }],
+    },
+
+    // --- Burgers & Grills ---
+    {
+      sku: 'MNU-BRG-01',
+      category: 'Burgers & Grills',
+      name: 'Smoky Double Beef Smash Burger',
+      description: 'Two seared beef patties, melted cheddar, caramelized onions, house pickles, and smoky sauce on brioche.',
+      basePrice: 2550.0,
+      costPrice: 1050.0,
+      prepTimeMins: 14,
+      station: 'GRILL',
+      isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=84',
+      variants: [
+        { name: 'Burger Only', price: 2550.0, isDefault: true },
+        { name: 'With Seasoned Fries', price: 3100.0, isDefault: false },
+      ],
+    },
+    {
+      sku: 'MNU-BRG-02',
+      category: 'Burgers & Grills',
+      name: 'Crispy Kochchi Chicken Burger',
+      description: 'Buttermilk fried chicken thigh glazed in fiery kochchi honey butter with crunchy slaw on toasted brioche.',
+      basePrice: 2150.0,
+      costPrice: 860.0,
+      prepTimeMins: 14,
+      station: 'GRILL',
+      isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=900&q=84',
+      variants: [{ name: 'Standard', price: 2150.0, isDefault: true }],
+    },
+
+    // --- Pizzas & Pasta ---
+    {
+      sku: 'MNU-PIZ-01',
+      category: 'Pizzas & Pasta',
+      name: 'Wood-Fired Margherita Burrata Pizza',
+      description: 'Hand-stretched sourdough crust, San Marzano tomato sauce, fresh basil, and creamy burrata.',
+      basePrice: 2900.0,
+      costPrice: 1150.0,
+      prepTimeMins: 16,
+      station: 'MAIN_KITCHEN',
+      isVeg: true,
+      imageUrl: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=84',
+      variants: [{ name: '12-Inch', price: 2900.0, isDefault: true }],
+    },
+    {
+      sku: 'MNU-PAS-01',
+      category: 'Pizzas & Pasta',
+      name: 'Creamy Garlic Prawn Tagliatelle',
+      description: 'Silky egg tagliatelle tossed in roasted garlic cream, cherry tomatoes, parmesan, and pan-seared prawns.',
+      basePrice: 2750.0,
+      costPrice: 1100.0,
+      prepTimeMins: 16,
+      station: 'MAIN_KITCHEN',
+      isVeg: false,
+      imageUrl: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=84',
+      variants: [{ name: 'Standard', price: 2750.0, isDefault: true }],
+    },
+
+    // --- Beverages ---
     {
       sku: 'MNU-BEV-01',
       category: 'Beverages',
@@ -275,8 +431,37 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
       prepTimeMins: 3,
       station: 'BEVERAGE_BAR',
       isVeg: true,
+      imageUrl: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=900&q=84',
       variants: [{ name: 'Whole Nut', price: 450.0, isDefault: true }],
     },
+    {
+      sku: 'MNU-BEV-02',
+      category: 'Beverages',
+      name: 'Ceylon Passionfruit & Mint Cooler',
+      description: 'Freshly squeezed island passionfruit shaken with crushed mint, lime, and sparkling soda.',
+      basePrice: 890.0,
+      costPrice: 280.0,
+      prepTimeMins: 5,
+      station: 'BEVERAGE_BAR',
+      isVeg: true,
+      imageUrl: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=84',
+      variants: [{ name: 'Tall Glass', price: 890.0, isDefault: true }],
+    },
+    {
+      sku: 'MNU-BEV-03',
+      category: 'Beverages',
+      name: 'Iced Ceylon Cinnamon Latte',
+      description: 'Double-shot highland espresso poured over cold milk and house-infused Ceylon cinnamon syrup.',
+      basePrice: 950.0,
+      costPrice: 310.0,
+      prepTimeMins: 5,
+      station: 'BEVERAGE_BAR',
+      isVeg: true,
+      imageUrl: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=84',
+      variants: [{ name: 'Regular', price: 950.0, isDefault: true }],
+    },
+
+    // --- Desserts ---
     {
       sku: 'MNU-DES-01',
       category: 'Desserts',
@@ -287,7 +472,21 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
       prepTimeMins: 5,
       station: 'DESSERT',
       isVeg: true,
+      imageUrl: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=900&q=84',
       variants: [{ name: 'Single Portion', price: 850.0, isDefault: true }],
+    },
+    {
+      sku: 'MNU-DES-02',
+      category: 'Desserts',
+      name: 'Warm Chocolate Lava Cake',
+      description: 'Molten dark chocolate fondant served warm with vanilla bean gelato and berry compote.',
+      basePrice: 1450.0,
+      costPrice: 520.0,
+      prepTimeMins: 10,
+      station: 'DESSERT',
+      isVeg: true,
+      imageUrl: 'https://images.unsplash.com/photo-1624353365286-3f8d62daad51?auto=format&fit=crop&w=900&q=84',
+      variants: [{ name: 'Single Portion', price: 1450.0, isDefault: true }],
     },
   ];
 
@@ -295,7 +494,10 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
   for (const item of menuItemsData) {
     const record = await prisma.menuItem.upsert({
       where: { sku: item.sku },
-      update: {},
+      update: {
+        imageUrl: item.imageUrl,
+        description: item.description,
+      },
       create: {
         sku: item.sku,
         categoryId: catMap.get(item.category).id,
@@ -306,6 +508,7 @@ async function seedDemo(prisma, { mainBranch, deptMap, roleMap }) {
         prepTimeMins: item.prepTimeMins,
         station: item.station,
         isVeg: item.isVeg,
+        imageUrl: item.imageUrl,
         isAvailable: true,
       },
     });

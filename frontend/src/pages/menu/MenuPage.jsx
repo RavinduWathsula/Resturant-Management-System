@@ -37,6 +37,11 @@ const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v
   ''
 );
 
+function resolveMenuImageUrl(url) {
+  if (!url) return null;
+  return url.startsWith('http') || url.startsWith('data:') ? url : `${API_ORIGIN}${url}`;
+}
+
 const EMPTY_ITEM = {
   categoryId: '',
   name: '',
@@ -203,7 +208,7 @@ export function MenuPage() {
         priceDelta: String(m.priceDelta),
       })),
     });
-    setImagePreview(item.imageUrl ? `${API_ORIGIN}${item.imageUrl}` : null);
+    setImagePreview(resolveMenuImageUrl(item.imageUrl));
     setPendingImageDataUrl(null);
     setItemModalOpen(true);
   };
@@ -420,7 +425,7 @@ export function MenuPage() {
               <div className="h-40 bg-slate-100 relative flex items-center justify-center overflow-hidden">
                 {item.imageUrl ? (
                   <img
-                    src={`${API_ORIGIN}${item.imageUrl}`}
+                    src={resolveMenuImageUrl(item.imageUrl)}
                     alt={item.name}
                     className="w-full h-full object-cover"
                   />

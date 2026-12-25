@@ -488,7 +488,10 @@ export function SignatureDishesSection() {
             <div className="sig-intro__meta">
               <span>04 Signature Plates</span>
               <span>•</span>
-              <span>Live MySQL Menu</span>
+              <span>Freshly Plated Daily</span>
+              <a href="#menu" className="sig-intro__all-link">
+                See All Menu Items <ArrowRight size={13} />
+              </a>
             </div>
           </div>
         </div>

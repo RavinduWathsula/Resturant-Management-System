@@ -2,7 +2,6 @@ import { HeroSection } from '../../features/public/components/HeroSection';
 import { MovingFoodGallery } from '../../features/public/components/MovingFoodGallery';
 import { PublicHeader } from '../../features/public/components/PublicHeader';
 import { MenuShowcase } from '../../features/public/components/MenuShowcase';
-import { SignatureDishesSection } from '../../features/public/components/SignatureDishesSection';
 import { SpecialOffersSection } from '../../features/public/components/SpecialOffersSection';
 import { StoryAndBenefits } from '../../features/public/components/StoryAndBenefits';
 import { GallerySection } from '../../features/public/components/GallerySection';
@@ -23,7 +22,6 @@ export function HomePage() {
           <MovingFoodGallery />
           <StoryAndBenefits />
           <MenuShowcase />
-          <SignatureDishesSection />
           <SpecialOffersSection />
           <GallerySection />
           <TestimonialsSection />

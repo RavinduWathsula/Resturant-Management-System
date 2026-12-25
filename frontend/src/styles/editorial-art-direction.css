@@ -176,91 +176,51 @@
   line-height: 0.94;
 }
 
-/* ---------- 4. Interactive Menu ("SET YOUR OWN TABLE") — Open Hairlines ---------- */
-.public-site .public-syt__row {
-  background: transparent !important;
-  border: 0 !important;
-  border-bottom: var(--ed-hairline) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 1.25rem 0.35rem !important;
-}
+/* ---------- 4. Interactive Menu ("SET YOUR OWN TABLE") ---------- */
+/* Managed directly in set-your-table.css for hover-to-plate & spotlight sync */
 
-.public-site .public-syt__row:hover,
-.public-site .public-syt__row.is-selected {
-  background: rgb(247 230 236 / 38%) !important;
-  border-radius: 1.25rem !important;
-  padding-inline: 1rem !important;
-}
-
-/* ---------- 5. Signature Dishes — Full-Bleed Oversized Magazine Spreads ---------- */
+/* ---------- 5. Signature Dishes — Balanced Compact Editorial Spreads ---------- */
 .public-site .sig-intro {
-  padding: clamp(6.5rem, 11vw, 9.5rem) 0 clamp(3.5rem, 6vw, 5rem);
+  padding: clamp(3.5rem, 6vw, 5rem) 0 clamp(2rem, 3.5vw, 2.75rem);
 }
 
 .public-site .sig-intro__title {
-  font-size: clamp(2.5rem, 5.4vw, 5.4rem);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+  font-size: clamp(2.3rem, 4.6vw, 4.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
 }
 
 .public-site .sig-band {
-  padding: clamp(5.5rem, 10vw, 9.5rem) 0;
+  padding: clamp(2.75rem, 4.8vw, 4rem) 0;
 }
 
-/* Sculpted curved seams between contrasting Signature Dish surfaces */
-.public-site .sig-band--blush {
-  border-radius: clamp(2.5rem, 5.5vw, 5rem) clamp(2.5rem, 5.5vw, 5rem) 0 0;
-  margin-top: -2rem;
-}
-
-.public-site .sig-band--charcoal {
-  border-radius: clamp(2.5rem, 5.5vw, 5rem) clamp(2.5rem, 5.5vw, 5rem) 0 0;
-  margin-top: -2rem;
-  padding: clamp(7rem, 12vw, 11rem) 0;
-}
-
+.public-site .sig-band--blush,
+.public-site .sig-band--charcoal,
 .public-site .sig-band--white {
-  border-radius: clamp(2.5rem, 5.5vw, 5rem) clamp(2.5rem, 5.5vw, 5rem) 0 0;
-  margin-top: -2rem;
+  border-radius: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3.5rem) 0 0;
+  margin-top: -1.25rem;
 }
 
-/* Dramatically larger food photography & interlocking typography */
-.public-site .sig-layout-left {
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.82fr);
-  gap: clamp(2.5rem, 6vw, 6rem);
-}
-
-.public-site .sig-frame-arch__img-wrap {
-  aspect-ratio: 4 / 4.25;
-  border-width: 10px;
-}
-
-.public-site .sig-layout-right {
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.35fr);
-  gap: clamp(2.5rem, 6vw, 6rem);
-}
-
-.public-site .sig-frame-tilted__img-wrap {
-  aspect-ratio: 16 / 12.5;
-  border-radius: 3rem;
+.public-site .sig-layout-left,
+.public-site .sig-layout-right,
+.public-site .sig-layout-overlap {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(2rem, 4.5vw, 4rem);
 }
 
 .public-site .sig-dish-name {
-  font-size: clamp(3rem, 6.2vw, 5.8rem);
-  line-height: 0.91;
-  letter-spacing: -0.035em;
+  font-size: clamp(2rem, 3.5vw, 3.1rem);
+  line-height: 0.98;
 }
 
-/* Centerpiece Dish 03 — Monumental Circular Plate + Ghost Backdrop Text */
 .public-site .sig-center-stage__orb {
-  width: min(88vw, 42rem);
-  border-width: 10px;
+  width: min(74vw, 22rem);
+  border-width: 7px;
 }
 
 .public-site .sig-layout-center__title {
-  font-size: clamp(3.4rem, 8.2vw, 7.6rem);
-  line-height: 0.88;
+  font-size: clamp(2.2rem, 4.2vw, 3.7rem);
+  line-height: 0.96;
 }
 
 /* ---------- 6. Promotions ("GOOD FOOD. BETTER DEALS.") — Tilted Ribbon & Poster Type ---------- */

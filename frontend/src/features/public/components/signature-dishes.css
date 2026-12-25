@@ -14,7 +14,7 @@
 /* ---------- Section Intro Header ---------- */
 .public-site .sig-intro {
   position: relative;
-  padding: clamp(5rem, 9vw, 8rem) 0 clamp(3rem, 5vw, 4.5rem);
+  padding: clamp(3.25rem, 5.5vw, 4.75rem) 0 clamp(2rem, 3.2vw, 2.75rem);
   background: var(--public-color-cream);
   color: var(--public-color-charcoal);
 }
@@ -97,10 +97,28 @@
   color: var(--public-color-burgundy);
 }
 
+.public-site .sig-intro__all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--public-radius-pill);
+  background: var(--public-color-burgundy);
+  color: var(--public-color-white);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+
+.public-site .sig-intro__all-link:hover {
+  background: var(--public-color-magenta);
+  transform: translateY(-1px);
+}
+
 /* ---------- Shared Band Foundations & Surface Transitions ---------- */
 .public-site .sig-band {
   position: relative;
-  padding: clamp(4.5rem, 8.5vw, 8rem) 0;
+  padding: clamp(2.75rem, 4.8vw, 4rem) 0;
   transition: background-color 650ms var(--public-ease-out), color 650ms var(--public-ease-out);
   overflow-x: clip;
 }
@@ -194,8 +212,8 @@
 .public-site .sig-dish-name {
   font-family: var(--public-font-display);
   font-weight: 500;
-  font-size: clamp(2.6rem, 5.2vw, 4.9rem);
-  line-height: 0.96;
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+  line-height: 0.98;
   letter-spacing: -0.025em;
   color: inherit;
 }
@@ -381,13 +399,16 @@
 
 .public-site .sig-frame-arch {
   position: relative;
+  max-width: 26rem;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .public-site .sig-frame-arch__img-wrap {
   position: relative;
-  border-radius: 16rem 16rem 2.25rem 2.25rem;
+  border-radius: 11rem 11rem 1.75rem 1.75rem;
   overflow: hidden;
-  aspect-ratio: 4 / 4.45;
+  aspect-ratio: 4 / 3.45;
   box-shadow: var(--public-shadow-editorial);
   border: 6px solid var(--public-color-white);
   background: var(--public-color-blush);
@@ -437,6 +458,9 @@
 
 .public-site .sig-frame-tilted {
   position: relative;
+  max-width: 27rem;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .public-site .sig-frame-tilted::before {
@@ -538,17 +562,17 @@
 .public-site .sig-layout-center__title {
   font-family: var(--public-font-display);
   font-weight: 500;
-  font-size: clamp(3rem, 7vw, 6.6rem);
-  line-height: 0.92;
+  font-size: clamp(2.25rem, 4.5vw, 3.9rem);
+  line-height: 0.96;
   letter-spacing: -0.03em;
   color: var(--public-color-cream);
   text-shadow: 0 1rem 3rem rgb(0 0 0 / 55%);
-  max-width: 18ch;
+  max-width: 20ch;
 }
 
 .public-site .sig-center-stage {
   position: relative;
-  width: min(100%, 46rem);
+  width: min(100%, 38rem);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -557,7 +581,7 @@
 
 .public-site .sig-center-stage__ring {
   position: absolute;
-  inset: -1.6rem;
+  inset: -1.1rem;
   border-radius: 50%;
   border: 1.5px dashed rgb(247 230 236 / 26%);
   animation: sigSpinSlow 42s linear infinite;
@@ -566,13 +590,13 @@
 
 .public-site .sig-center-stage__orb {
   position: relative;
-  width: min(86vw, 37rem);
+  width: min(74vw, 22rem);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   overflow: hidden;
-  border: 8px solid rgb(255 249 243 / 14%);
+  border: 7px solid rgb(255 249 243 / 14%);
   box-shadow:
-    0 2.8rem 6.5rem rgb(0 0 0 / 55%),
+    0 2rem 4.5rem rgb(0 0 0 / 50%),
     0 0 0 1px rgb(212 20 90 / 45%);
   background: var(--public-color-burgundy-deep);
 }
@@ -645,17 +669,20 @@
 
 .public-site .sig-overlap-collage {
   position: relative;
-  padding-bottom: 3.5rem;
-  padding-right: 2.5rem;
+  max-width: 26rem;
+  width: 100%;
+  margin: 0 auto;
+  padding-bottom: 2.5rem;
+  padding-right: 1.75rem;
 }
 
 .public-site .sig-overlap-collage__backdrop {
   position: absolute;
-  top: 2rem;
-  left: -1.5rem;
+  top: 1.25rem;
+  left: -1rem;
   width: 78%;
   height: 82%;
-  border-radius: 2.5rem;
+  border-radius: 2rem;
   background: linear-gradient(145deg, var(--public-color-blush), var(--public-color-cream));
   z-index: 0;
 }
@@ -664,8 +691,8 @@
   position: relative;
   z-index: 1;
   width: 84%;
-  aspect-ratio: 4 / 4.7;
-  border-radius: 2.25rem;
+  aspect-ratio: 4 / 3.6;
+  border-radius: 1.85rem;
   overflow: hidden;
   box-shadow: var(--public-shadow-editorial);
   border: 6px solid var(--public-color-white);

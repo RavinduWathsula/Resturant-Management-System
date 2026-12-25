@@ -331,8 +331,8 @@ export function StoryAndBenefits() {
             <a className="public-button public-button--primary" href="#reservation">
               Book an Experience <ArrowUpRight size={16} />
             </a>
-            <a className="public-button public-button--light" href="#signature-dishes">
-              View Signature Dishes
+            <a className="public-button public-button--light" href="#menu">
+              Explore Full Menu
             </a>
           </div>
         </div>

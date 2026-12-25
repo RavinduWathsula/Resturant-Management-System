@@ -50,7 +50,7 @@ export function PublicFooter() {
 
           <nav className="public-footer__column" aria-label="Menu links">
             <h2>From our menu</h2>
-            <a href="#menu">Food categories</a><a href="#signature-dishes">Signature dishes</a><a href="#live-offers">Current offers</a><a href="#reservation">Book a table</a>
+            <a href="#menu">Full menu</a><a href="#live-offers">Current offers</a><a href="#reservation">Book a table</a>
           </nav>
 
           <div className="public-footer__column public-footer__contact">

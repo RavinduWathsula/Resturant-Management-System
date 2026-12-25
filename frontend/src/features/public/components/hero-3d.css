@@ -119,10 +119,10 @@
 .public-ed-hero__headline {
   margin: 0;
   font-family: var(--public-font-avant, 'Syne', sans-serif) !important;
-  font-size: clamp(3rem, 5.75vw, 5.6rem) !important;
+  font-size: clamp(2.15rem, 4.1vw, 4.35rem) !important;
   font-weight: 800 !important;
-  line-height: 0.93 !important;
-  letter-spacing: -0.045em !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.04em !important;
   text-transform: uppercase;
   color: var(--public-color-charcoal, #20171b);
 }
@@ -130,7 +130,12 @@
 .public-ed-hero__line {
   display: block;
   overflow: hidden;
-  padding-block: 0.04em;
+  padding-block: 0.05em;
+}
+
+.public-ed-hero__word {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .public-ed-hero__line--accent {

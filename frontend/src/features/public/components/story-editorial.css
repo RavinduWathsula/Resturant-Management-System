@@ -357,7 +357,7 @@
 .public-site .passion-strip-section {
   position: relative;
   overflow-x: clip;
-  padding: clamp(5rem, 9vw, 8rem) 0;
+  padding: clamp(3.25rem, 5.5vw, 4.75rem) 0;
   background:
     radial-gradient(circle at 20% 15%, rgb(133 13 53 / 42%) 0%, transparent 52%),
     radial-gradient(circle at 85% 85%, rgb(212 20 90 / 26%) 0%, transparent 50%),
@@ -367,10 +367,10 @@
 
 .public-site .passion-strip__header {
   width: min(var(--public-container-width), calc(100% - var(--public-container-gutter) * 2));
-  margin: 0 auto clamp(3rem, 5.5vw, 4.5rem);
+  margin: 0 auto clamp(2rem, 3.5vw, 2.75rem);
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
-  gap: clamp(1.5rem, 4vw, 3.5rem);
+  gap: clamp(1.25rem, 3.5vw, 3rem);
   align-items: end;
 }
 
@@ -394,8 +394,8 @@
 .public-site .passion-strip__title {
   font-family: var(--public-font-avant);
   font-weight: 800;
-  font-size: clamp(2.5rem, 6.2vw, 5.5rem);
-  line-height: 0.92;
+  font-size: clamp(2.1rem, 4.2vw, 3.9rem);
+  line-height: 0.94;
   letter-spacing: -0.04em;
   text-transform: uppercase;
   color: var(--public-color-white);
@@ -464,27 +464,27 @@
 
 /* Varied Editorial Strip Shapes */
 .public-site .passion-frame--wide {
-  width: clamp(19rem, 29vw, 26rem);
-  height: clamp(15rem, 22vw, 19rem);
-  border-radius: 1.85rem;
+  width: clamp(15.5rem, 23vw, 21rem);
+  height: clamp(12rem, 17vw, 15.5rem);
+  border-radius: 1.6rem;
 }
 
 .public-site .passion-frame--arch {
-  width: clamp(15rem, 21vw, 19.5rem);
-  height: clamp(18.5rem, 26vw, 23.5rem);
-  border-radius: 11rem 11rem 1.75rem 1.75rem;
+  width: clamp(12.5rem, 17vw, 16rem);
+  height: clamp(14.5rem, 20vw, 18.5rem);
+  border-radius: 9rem 9rem 1.5rem 1.5rem;
 }
 
 .public-site .passion-frame--square {
-  width: clamp(16rem, 23vw, 21rem);
-  height: clamp(16rem, 23vw, 21rem);
-  border-radius: 2.25rem;
+  width: clamp(13rem, 18vw, 16.5rem);
+  height: clamp(13rem, 18vw, 16.5rem);
+  border-radius: 1.85rem;
 }
 
 .public-site .passion-frame--pill {
-  width: clamp(15.5rem, 22vw, 20rem);
-  height: clamp(18rem, 25vw, 22.5rem);
-  border-radius: 10rem;
+  width: clamp(12.5rem, 17vw, 16rem);
+  height: clamp(14.5rem, 19.5vw, 18rem);
+  border-radius: 8.5rem;
 }
 
 .public-site .passion-frame img {
@@ -536,14 +536,24 @@
 /* Strip Footer CTA */
 .public-site .passion-strip__footer {
   width: min(var(--public-container-width), calc(100% - var(--public-container-gutter) * 2));
-  margin: clamp(2rem, 4vw, 3.25rem) auto 0;
-  padding-top: 2rem;
+  margin: clamp(1.5rem, 3vw, 2.25rem) auto 0;
+  padding-top: 1.5rem;
   border-top: 1px solid rgb(255 249 243 / 14%);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.25rem;
+  gap: 1rem;
+}
+
+.public-site .passion-strip__ctas .public-button--light {
+  background: var(--public-color-white);
+  color: var(--public-color-burgundy);
+}
+
+.public-site .passion-strip__ctas .public-button--light:hover {
+  background: var(--public-color-blush);
+  color: var(--public-color-burgundy-deep);
 }
 
 .public-site .passion-strip__note {
@@ -565,7 +575,7 @@
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate3d(-33.3333%, 0, 0);
   }
 }
 

@@ -6,8 +6,8 @@ import './public-header-creative.css';
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home', href: '#home' },
-  { id: 'menu', label: 'Menu', href: '#menu' },
   { id: 'about', label: 'Our Story', href: '#about' },
+  { id: 'menu', label: 'Menu', href: '#menu' },
   { id: 'offers', label: 'Offers', href: '#offers' },
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];

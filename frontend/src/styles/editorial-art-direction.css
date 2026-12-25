@@ -49,9 +49,9 @@
 }
 
 .public-site .public-ed-hero__headline {
-  font-size: clamp(3.3rem, 7.2vw, 7.4rem) !important;
-  line-height: 0.87 !important;
-  letter-spacing: -0.052em !important;
+  font-size: clamp(2.15rem, 4.1vw, 4.35rem) !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.04em !important;
 }
 
 .public-site .public-ed-hero__main-orb-wrap {
@@ -72,9 +72,9 @@
 }
 
 .public-site .story-editorial__title {
-  font-size: clamp(3.3rem, 8.2vw, 7.8rem);
-  line-height: 0.86;
-  letter-spacing: -0.055em;
+  font-size: clamp(2.5rem, 5.4vw, 5.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
 }
 
 .public-site .story-stage {
@@ -165,24 +165,15 @@
 
 /* Sculpted curved organic transition into the Dark Passion Strip */
 .public-site .passion-strip-section {
-  border-radius: clamp(2.5rem, 6vw, 5.5rem) clamp(2.5rem, 6vw, 5.5rem) 0 0;
-  margin-top: -2rem;
-  padding-top: clamp(6.5rem, 11vw, 9.5rem);
+  border-radius: clamp(2rem, 4.5vw, 4rem) clamp(2rem, 4.5vw, 4rem) 0 0;
+  margin-top: -1.5rem;
+  padding-top: clamp(3.5rem, 6vw, 5.25rem);
+  padding-bottom: clamp(3.25rem, 5.5vw, 4.75rem);
 }
 
 .public-site .passion-strip__title {
-  font-size: clamp(3rem, 7.6vw, 7rem);
-  line-height: 0.88;
-}
-
-.public-site .passion-frame--wide {
-  width: clamp(21rem, 33vw, 30rem);
-  height: clamp(16rem, 24vw, 21.5rem);
-}
-
-.public-site .passion-frame--arch {
-  width: clamp(16.5rem, 23vw, 22rem);
-  height: clamp(20.5rem, 29vw, 26.5rem);
+  font-size: clamp(2.1rem, 4.2vw, 3.9rem);
+  line-height: 0.94;
 }
 
 /* ---------- 4. Interactive Menu ("SET YOUR OWN TABLE") — Open Hairlines ---------- */
@@ -208,9 +199,9 @@
 }
 
 .public-site .sig-intro__title {
-  font-size: clamp(3.3rem, 8.2vw, 7.6rem);
-  line-height: 0.86;
-  letter-spacing: -0.055em;
+  font-size: clamp(2.5rem, 5.4vw, 5.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
 }
 
 .public-site .sig-band {
@@ -286,9 +277,9 @@
 }
 
 .public-site .deals-hero__title {
-  font-size: clamp(3.3rem, 8.4vw, 7.9rem);
-  line-height: 0.86;
-  letter-spacing: -0.055em;
+  font-size: clamp(2.5rem, 5.5vw, 5.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
 }
 
 .public-site .deal-card {
@@ -314,9 +305,9 @@
 }
 
 .public-site .feast-gallery__title {
-  font-size: clamp(3.2rem, 8vw, 7.4rem);
-  line-height: 0.86;
-  letter-spacing: -0.055em;
+  font-size: clamp(2.5rem, 5.4vw, 5.3rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
 }
 
 .public-site .feast-tile--hero,
@@ -336,9 +327,9 @@
 }
 
 .public-site .res-editorial__title {
-  font-size: clamp(3.3rem, 8.2vw, 7.8rem);
-  line-height: 0.86;
-  letter-spacing: -0.055em;
+  font-size: clamp(2.5rem, 5.4vw, 5.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
 }
 
 .public-site .res-form-card {

@@ -27,17 +27,29 @@ const MARQUEE_WORDS = [
 ];
 
 function AnimatedLine({ text, startDelay, className = '' }) {
+  const words = text.split(' ');
+  let charOffset = 0;
+
   return (
     <span className={`public-ed-hero__line ${className}`}>
-      {Array.from(text).map((char, idx) => (
-        <span
-          key={`${char}-${idx}`}
-          className="public-ed-hero__char"
-          style={{ '--char-delay': `${startDelay + idx * 24}ms` }}
-        >
-          {char === ' ' ? '\u00A0' : char}
-        </span>
-      ))}
+      {words.map((word, wordIdx) => {
+        const wordStart = charOffset;
+        charOffset += word.length + 1;
+        return (
+          <span key={`${word}-${wordIdx}`} className="public-ed-hero__word">
+            {Array.from(word).map((char, idx) => (
+              <span
+                key={`${char}-${idx}`}
+                className="public-ed-hero__char"
+                style={{ '--char-delay': `${startDelay + (wordStart + idx) * 22}ms` }}
+              >
+                {char}
+              </span>
+            ))}
+            {wordIdx < words.length - 1 ? '\u00A0' : ''}
+          </span>
+        );
+      })}
     </span>
   );
 }

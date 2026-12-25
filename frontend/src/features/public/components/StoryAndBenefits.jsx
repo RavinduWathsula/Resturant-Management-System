@@ -301,8 +301,8 @@ export function StoryAndBenefits() {
           aria-label="Food preparation and restaurant experience gallery"
         >
           <div className="passion-marquee__track">
-            {[0, 1].map((dup) => (
-              <div className="passion-marquee__group" key={dup} aria-hidden={dup === 1}>
+            {[0, 1, 2].map((dup) => (
+              <div className="passion-marquee__group" key={dup} aria-hidden={dup > 0}>
                 {PASSION_STRIP_MOMENTS.map((moment) => (
                   <figure key={`${dup}-${moment.id}`} className={`passion-frame ${moment.shape}`}>
                     <img

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Plus,
   Calendar as CalendarIcon,
@@ -10,6 +11,10 @@ import {
   Edit2,
   ChevronLeft,
   ChevronRight,
+  Armchair,
+  Users,
+  Clock,
+  Wifi,
 } from 'lucide-react';
 import { reservationsApi } from '../../api/endpoints';
 import { getErrorMessage } from '../../api/axios';
@@ -360,20 +365,90 @@ export function ReservationsPage() {
     },
   ];
 
+  const resStats = useMemo(() => {
+    const pending = reservations.filter((r) => r.status === 'PENDING').length;
+    const confirmed = reservations.filter((r) => r.status === 'CONFIRMED').length;
+    const seated = reservations.filter((r) => r.status === 'SEATED').length;
+    const totalGuests = reservations
+      .filter((r) => ['PENDING', 'CONFIRMED', 'SEATED'].includes(r.status))
+      .reduce((sum, r) => sum + Number(r.partySize || 0), 0);
+    return { pending, confirmed, seated, totalGuests };
+  }, [reservations]);
+
   return (
     <PageContainer>
-      <PageHeader
-        title="Reservation Management"
-        subtitle="Manage bookings with automatic conflict detection, table capacity checks, and guest check-in."
-        actions={
-          canCreate && (
-            <Button onClick={() => openCreate()}>
-              <Plus className="w-4 h-4" />
-              New Reservation
-            </Button>
-          )
-        }
-      />
+      {/* Unified Reservations Command Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#25131c] to-[#5a0b28] text-white p-6 shadow-lg border border-white/10">
+        <div
+          className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-rose-500/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold uppercase tracking-wider text-emerald-300 mb-2">
+              <Wifi className="w-3 h-3" /> Live Booking Desk
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              Reservation Management
+            </h1>
+            <p className="text-sm text-rose-100/80 mt-1">
+              Real-time website &amp; floor bookings with smart table conflict checks and one-tap guest check-in.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/tables">
+              <Button
+                size="sm"
+                variant="secondary"
+                className="!bg-white/10 !text-white !border-white/20 hover:!bg-white/20"
+              >
+                <Armchair className="w-3.5 h-3.5" /> Floor Plan
+              </Button>
+            </Link>
+            {canCreate && (
+              <Button
+                size="sm"
+                onClick={() => openCreate()}
+                className="!bg-rose-600 hover:!bg-rose-500 !text-white shadow-md shadow-rose-950/40"
+              >
+                <Plus className="w-4 h-4" /> New Reservation
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/10">
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <div className="flex items-center justify-between text-xs text-rose-100/75">
+              <span>Pending Requests</span>
+              <Clock className="w-4 h-4 text-amber-400" />
+            </div>
+            <p className="text-xl font-bold mt-1">{resStats.pending}</p>
+          </div>
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <div className="flex items-center justify-between text-xs text-rose-100/75">
+              <span>Confirmed</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            </div>
+            <p className="text-xl font-bold mt-1">{resStats.confirmed}</p>
+          </div>
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <div className="flex items-center justify-between text-xs text-rose-100/75">
+              <span>Seated Now</span>
+              <UserCheck className="w-4 h-4 text-sky-300" />
+            </div>
+            <p className="text-xl font-bold mt-1">{resStats.seated}</p>
+          </div>
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <div className="flex items-center justify-between text-xs text-rose-100/75">
+              <span>Expected Guests</span>
+              <Users className="w-4 h-4 text-rose-300" />
+            </div>
+            <p className="text-xl font-bold mt-1">{resStats.totalGuests}</p>
+          </div>
+        </div>
+      </section>
 
       <Tabs
         activeTab={viewMode}

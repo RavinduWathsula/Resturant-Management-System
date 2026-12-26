@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   CreditCard,
   Printer,
@@ -43,13 +43,15 @@ const PAYMENT_METHODS = [
 
 export function PosPage() {
   const toast = useToast();
+  const [searchParams] = useSearchParams();
+  const initialOrderId = searchParams.get('orderId') ? Number(searchParams.get('orderId')) : null;
   const { hasPermission } = useAuth();
   const canCollect = hasPermission('payments.create');
   const canBill = hasPermission('pos.create');
 
   const [config, setConfig] = useState(null);
   const [orders, setOrders] = useState([]);
-  const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [selectedOrderId, setSelectedOrderId] = useState(initialOrderId);
   const [receiptData, setReceiptData] = useState(null);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);

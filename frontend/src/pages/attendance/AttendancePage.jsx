@@ -330,61 +330,106 @@ export function AttendancePage() {
 
   return (
     <PageContainer>
-      <PageHeader
-        title="Staff Attendance, Shifts & Leave"
-        subtitle="Asia/Colombo local time check-in/out, late & overtime tracking, shift rosters, and leave approvals."
-        actions={
-          <Button size="sm" variant="secondary" onClick={loadAll} loading={loading}>
-            <RefreshCw className="w-3.5 h-3.5" /> Refresh
-          </Button>
-        }
-      />
-
-      {/* Personal Clock-In / Clock-Out Banner */}
-      <Card className="p-5 bg-slate-900 text-white border-slate-800">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-brand-600 flex items-center justify-center shrink-0">
-              <Clock className="w-6 h-6 text-white" />
+      {/* Unified Staff Shift & Attendance Command Terminal */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#25131c] to-[#5a0b28] text-white p-6 shadow-lg border border-white/10">
+        <div
+          className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-rose-500/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="flex items-start gap-4">
+            <div
+              className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 border ${
+                isClockedIn
+                  ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-300'
+                  : 'bg-white/10 border-white/15 text-rose-200'
+              }`}
+            >
+              <Clock className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-xs text-slate-400">
-                Today ({myStatus?.todayColombo || getTodayColomboStr()}) • Asia/Colombo
-              </p>
-              <p className="text-base font-bold mt-0.5">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border ${
+                    isClockedIn
+                      ? 'bg-emerald-500/20 border-emerald-400/35 text-emerald-200'
+                      : 'bg-white/10 border-white/15 text-rose-100'
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      isClockedIn ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'
+                    }`}
+                  />
+                  {isClockedIn ? 'On Duty • Clocked In' : 'Off Duty'}
+                </span>
+                <span className="text-xs text-rose-100/75">
+                  {myStatus?.todayColombo || getTodayColomboStr()} • Asia/Colombo
+                </span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                Attendance, Shifts &amp; Leave
+              </h1>
+              <p className="text-sm text-rose-100/80 mt-1">
                 {myStatus?.assignedShift
-                  ? `Scheduled: ${myStatus.assignedShift.shiftName} (${myStatus.assignedShift.startTime} – ${myStatus.assignedShift.endTime})`
-                  : 'No shift assigned for today'}
+                  ? `Today's Shift: ${myStatus.assignedShift.shiftName} (${myStatus.assignedShift.startTime} – ${myStatus.assignedShift.endTime})`
+                  : 'No shift assigned for today — you can still clock in or submit a shift/leave request.'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={loadAll}
+              loading={loading}
+              className="!bg-white/10 !text-white !border-white/20 hover:!bg-white/20"
+            >
+              <RefreshCw className="w-3.5 h-3.5" /> Refresh
+            </Button>
             {isClockedIn ? (
               <Button variant="danger" onClick={handleClockOut} loading={saving}>
                 <LogOut className="w-4 h-4" /> Check Out Now
               </Button>
             ) : (
-              <Button variant="success" onClick={handleClockIn} loading={saving}>
+              <Button
+                variant="success"
+                onClick={handleClockIn}
+                loading={saving}
+                className="shadow-md shadow-emerald-950/30"
+              >
                 <LogIn className="w-4 h-4" /> Check In Now
               </Button>
             )}
           </div>
         </div>
-      </Card>
 
-      {/* Monthly Summary KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Records (Month)" value={attData.summary?.totalRecords ?? 0} icon={Clock} accent="brand" />
-        <StatCard title="Late Arrivals" value={attData.summary?.lateCount ?? 0} icon={Clock} accent="amber" />
-        <StatCard title="Early Departures" value={attData.summary?.earlyDepartureCount ?? 0} icon={Clock} accent="rose" />
-        <StatCard
-          title="Total Overtime"
-          value={`${Math.floor((attData.summary?.totalOvertimeMinutes || 0) / 60)}h ${(attData.summary?.totalOvertimeMinutes || 0) % 60}m`}
-          icon={FileCheck}
-          accent="blue"
-        />
-      </div>
+        {/* Monthly Summary KPIs Integrated Inside Terminal */}
+        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/10">
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <p className="text-xs text-rose-100/75">Records (Month)</p>
+            <p className="text-xl font-bold mt-1">{attData.summary?.totalRecords ?? 0}</p>
+          </div>
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <p className="text-xs text-rose-100/75">Late Arrivals</p>
+            <p className="text-xl font-bold mt-1 text-amber-300">{attData.summary?.lateCount ?? 0}</p>
+          </div>
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <p className="text-xs text-rose-100/75">Early Departures</p>
+            <p className="text-xl font-bold mt-1 text-rose-300">
+              {attData.summary?.earlyDepartureCount ?? 0}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <p className="text-xs text-rose-100/75">Total Overtime</p>
+            <p className="text-xl font-bold mt-1 text-emerald-300">
+              {Math.floor((attData.summary?.totalOvertimeMinutes || 0) / 60)}h{' '}
+              {(attData.summary?.totalOvertimeMinutes || 0) % 60}m
+            </p>
+          </div>
+        </div>
+      </section>
 
       <Tabs
         activeTab={tab}

@@ -116,6 +116,8 @@ const ROLE_NAV_MAP = {
         { to: '/tables', label: 'Tables', icon: Armchair, permission: 'tables.view' },
         { to: '/orders/new', label: 'New Order', icon: PlusCircle, permission: 'orders.create' },
         { to: '/orders/my', label: 'My Orders', icon: ClipboardList, permission: 'orders.view' },
+        { to: '/pos', label: 'POS & Billing', icon: MonitorSmartphone, permission: 'pos.view' },
+        { to: '/payments', label: 'Payments', icon: CreditCard, permission: 'payments.view' },
         { to: '/reservations', label: 'Reservations', icon: CalendarClock, permission: 'reservations.view' },
         { to: '/attendance', label: 'My Attendance', icon: Clock, permission: 'attendance.self' },
       ],
@@ -127,6 +129,8 @@ const ROLE_NAV_MAP = {
       items: [
         { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard.view' },
         { to: '/tables', label: 'Tables & Booking', icon: Armchair, permission: 'tables.view' },
+        { to: '/orders/new', label: 'New Order', icon: PlusCircle, permission: 'orders.create' },
+        { to: '/orders', label: 'Orders', icon: ClipboardList, permission: 'orders.view' },
         { to: '/reservations', label: 'Reservations', icon: CalendarClock, permission: 'reservations.view' },
         { to: '/pos', label: 'POS', icon: MonitorSmartphone, permission: 'pos.view' },
         { to: '/billing', label: 'Billing', icon: Receipt, permission: 'pos.view' },

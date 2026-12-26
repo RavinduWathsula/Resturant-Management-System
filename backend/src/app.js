@@ -60,7 +60,7 @@ if (env.NODE_ENV === 'production') {
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: env.NODE_ENV === 'production' ? 300 : 600,
+  max: env.NODE_ENV === 'production' ? 300 : 5000,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Too many requests. Please slow down and try again.' },

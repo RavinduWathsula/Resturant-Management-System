@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Plus,
@@ -9,6 +9,16 @@ import {
   Scissors,
   XCircle,
   Trash2,
+  Armchair,
+  CalendarClock,
+  CheckCircle2,
+  ChefHat,
+  Clock,
+  CreditCard,
+  Flame,
+  LayoutGrid,
+  List,
+  Wifi,
 } from 'lucide-react';
 import { ordersApi, tablesApi } from '../../api/endpoints';
 import { getErrorMessage } from '../../api/axios';
@@ -39,6 +49,31 @@ const NEXT_STATUS = {
   SERVED: 'COMPLETED',
 };
 
+const ORDER_PROGRESS_STEPS = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED', 'COMPLETED'];
+
+function OrderStepBar({ status }) {
+  if (status === 'CANCELLED') {
+    return <div className="h-1.5 w-full rounded-full bg-rose-200 mt-2.5" />;
+  }
+  const idx = Math.max(0, ORDER_PROGRESS_STEPS.indexOf(status));
+  return (
+    <div className="flex items-center gap-1 mt-2.5">
+      {ORDER_PROGRESS_STEPS.map((step, i) => (
+        <div
+          key={step}
+          className={`h-1.5 flex-1 rounded-full transition-all ${
+            i <= idx
+              ? status === 'READY'
+                ? 'bg-emerald-500'
+                : 'bg-brand-600'
+              : 'bg-slate-200'
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function OrdersPage({ defaultFilter = '', mineOnly = false, title = 'Order Management' }) {
   const toast = useToast();
   const { hasPermission } = useAuth();
@@ -47,6 +82,7 @@ export function OrdersPage({ defaultFilter = '', mineOnly = false, title = 'Orde
   const canCreate = hasPermission('orders.create');
   const canEdit = hasPermission('orders.edit');
   const canCancel = hasPermission('orders.delete');
+  const canBill = hasPermission('pos.view');
 
   const [orders, setOrders] = useState([]);
   const [tables, setTables] = useState([]);
@@ -56,6 +92,7 @@ export function OrdersPage({ defaultFilter = '', mineOnly = false, title = 'Orde
   const [statusFilter, setStatusFilter] = useState(defaultFilter);
   const [orderTypeFilter, setOrderTypeFilter] = useState('');
   const [search, setSearch] = useState('');
+  const [displayMode, setDisplayMode] = useState(mineOnly ? 'cards' : 'table');
 
   // Modals
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -266,6 +303,13 @@ export function OrdersPage({ defaultFilter = '', mineOnly = false, title = 'Orde
           <Button size="xs" variant="ghost" onClick={() => setKotOrder(o)} title="Print Kitchen Ticket">
             <Printer className="w-3.5 h-3.5" />
           </Button>
+          {canBill && o.paymentStatus !== 'PAID' && o.status !== 'CANCELLED' && (
+            <Link to={`/pos?orderId=${o.id}`}>
+              <Button size="xs" variant="success" title="Collect Payment / Bill">
+                <CreditCard className="w-3.5 h-3.5" /> Pay
+              </Button>
+            </Link>
+          )}
           {canEdit && NEXT_STATUS[o.status] && (
             <Button
               size="xs"
@@ -280,58 +324,265 @@ export function OrdersPage({ defaultFilter = '', mineOnly = false, title = 'Orde
     },
   ];
 
+  const orderMetrics = useMemo(() => {
+    const active = orders.filter((o) =>
+      ['PENDING', 'CONFIRMED', 'PREPARING', 'READY', 'SERVED'].includes(o.status)
+    ).length;
+    const ready = orders.filter((o) => o.status === 'READY').length;
+    const completed = orders.filter((o) => o.status === 'COMPLETED').length;
+    const totalLkr = orders
+      .filter((o) => o.status !== 'CANCELLED')
+      .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
+    return { active, ready, completed, totalLkr };
+  }, [orders]);
+
   return (
     <PageContainer>
-      <PageHeader
-        title={title}
-        subtitle="Real-time order tracking, kitchen tickets, table transfers, merge/split, and status history."
-        actions={
-          canCreate && (
-            <Link to="/orders/new">
-              <Button>
-                <Plus className="w-4 h-4" />
-                New Order
+      {/* Unified Floor Orders Command Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#25131c] to-[#5a0b28] text-white p-6 shadow-lg border border-white/10">
+        <div
+          className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-rose-500/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold uppercase tracking-wider text-emerald-300 mb-2">
+              <Wifi className="w-3 h-3" /> Live Order Stream
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{title}</h1>
+            <p className="text-sm text-rose-100/80 mt-1">
+              Real-time order tracking, kitchen tickets, table transfers, merge/split, and instant status progression.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/tables">
+              <Button
+                size="sm"
+                variant="secondary"
+                className="!bg-white/10 !text-white !border-white/20 hover:!bg-white/20"
+              >
+                <Armchair className="w-3.5 h-3.5" /> Tables
               </Button>
             </Link>
-          )
-        }
-      />
+            <Link to="/reservations">
+              <Button
+                size="sm"
+                variant="secondary"
+                className="!bg-white/10 !text-white !border-white/20 hover:!bg-white/20"
+              >
+                <CalendarClock className="w-3.5 h-3.5" /> Reservations
+              </Button>
+            </Link>
+            {canBill && (
+              <Link to="/pos">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="!bg-emerald-500/20 !text-emerald-200 !border-emerald-400/30 hover:!bg-emerald-500/30"
+                >
+                  <CreditCard className="w-3.5 h-3.5" /> POS &amp; Billing
+                </Button>
+              </Link>
+            )}
+            {canCreate && (
+              <Link to="/orders/new">
+                <Button
+                  size="sm"
+                  className="!bg-rose-600 hover:!bg-rose-500 !text-white shadow-md shadow-rose-950/40"
+                >
+                  <Plus className="w-4 h-4" /> New Order
+                </Button>
+              </Link>
+            )}
+          </div>
+        </div>
+
+        <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/10">
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <div className="flex items-center justify-between text-xs text-rose-100/75">
+              <span>Active Orders</span>
+              <Flame className="w-4 h-4 text-amber-400" />
+            </div>
+            <p className="text-xl font-bold mt-1">{orderMetrics.active}</p>
+          </div>
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <div className="flex items-center justify-between text-xs text-rose-100/75">
+              <span>Ready to Serve</span>
+              <ChefHat className="w-4 h-4 text-emerald-400" />
+            </div>
+            <p className="text-xl font-bold mt-1">{orderMetrics.ready}</p>
+          </div>
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <div className="flex items-center justify-between text-xs text-rose-100/75">
+              <span>Completed</span>
+              <CheckCircle2 className="w-4 h-4 text-sky-300" />
+            </div>
+            <p className="text-xl font-bold mt-1">{orderMetrics.completed}</p>
+          </div>
+          <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
+            <div className="flex items-center justify-between text-xs text-rose-100/75">
+              <span>Order Value</span>
+              <Clock className="w-4 h-4 text-rose-300" />
+            </div>
+            <p className="text-xl font-bold mt-1 tabular-nums">
+              {formatCurrency(orderMetrics.totalLkr, 'Rs.')}
+            </p>
+          </div>
+        </div>
+      </section>
 
       <Card className="p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <SearchBar value={search} onChange={setSearch} placeholder="Search order #, table, or notes..." />
-          <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">All Statuses</option>
-            <option value="ACTIVE">All Active Open Orders</option>
-            <option value="PENDING">Pending</option>
-            <option value="CONFIRMED">Confirmed</option>
-            <option value="PREPARING">Preparing</option>
-            <option value="READY">Ready</option>
-            <option value="SERVED">Served</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="CANCELLED">Cancelled</option>
-          </Select>
-          <Select value={orderTypeFilter} onChange={(e) => setOrderTypeFilter(e.target.value)}>
-            <option value="">All Order Types</option>
-            <option value="DINE_IN">Dine-In</option>
-            <option value="TAKEAWAY">Takeaway</option>
-            <option value="DELIVERY">Delivery</option>
-            <option value="PICKUP">Pickup</option>
-          </Select>
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+            <SearchBar value={search} onChange={setSearch} placeholder="Search order #, table, or notes..." />
+            <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+              <option value="">All Statuses</option>
+              <option value="ACTIVE">All Active Open Orders</option>
+              <option value="PENDING">Pending</option>
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="PREPARING">Preparing</option>
+              <option value="READY">Ready</option>
+              <option value="SERVED">Served</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </Select>
+            <Select value={orderTypeFilter} onChange={(e) => setOrderTypeFilter(e.target.value)}>
+              <option value="">All Order Types</option>
+              <option value="DINE_IN">Dine-In</option>
+              <option value="TAKEAWAY">Takeaway</option>
+              <option value="DELIVERY">Delivery</option>
+              <option value="PICKUP">Pickup</option>
+            </Select>
+          </div>
+
+          <div className="inline-flex p-1 rounded-xl bg-slate-100 text-xs font-semibold shrink-0 self-start lg:self-auto">
+            <button
+              type="button"
+              onClick={() => setDisplayMode('cards')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition ${
+                displayMode === 'cards'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" /> Cards
+            </button>
+            <button
+              type="button"
+              onClick={() => setDisplayMode('table')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition ${
+                displayMode === 'table'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" /> Table
+            </button>
+          </div>
         </div>
       </Card>
 
       {error && <ErrorBanner message={error} onRetry={loadOrders} />}
 
-      <Card className="overflow-hidden">
-        <DataTable
-          columns={columns}
-          data={orders}
-          loading={loading}
-          emptyTitle="No orders found"
-          emptyDescription="Submit a new order or adjust your status filter."
-        />
-      </Card>
+      {displayMode === 'cards' ? (
+        loading ? (
+          <Card className="p-6 text-sm text-slate-500">Loading orders...</Card>
+        ) : orders.length === 0 ? (
+          <Card className="p-10 text-center">
+            <p className="text-sm font-semibold text-slate-900">No orders found</p>
+            <p className="text-xs text-slate-500 mt-1">Submit a new order or adjust your status filter.</p>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {orders.map((o) => (
+              <article
+                key={o.id}
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  <div
+                    className={`h-1.5 w-full ${
+                      o.status === 'READY'
+                        ? 'bg-emerald-500'
+                        : o.status === 'CANCELLED'
+                        ? 'bg-rose-400'
+                        : o.status === 'COMPLETED'
+                        ? 'bg-slate-400'
+                        : 'bg-brand-600'
+                    }`}
+                  />
+                  <div className="p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-extrabold text-slate-900">{o.orderNumber}</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {formatDateTime(o.createdAt)}
+                        </p>
+                      </div>
+                      <StatusBadge status={o.status} />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 mt-3">
+                      <Badge variant="neutral">{o.orderType.replace('_', ' ')}</Badge>
+                      {o.tableNumber && <Badge variant="brand">Table {o.tableNumber}</Badge>}
+                      <Badge variant="info">{o.items?.length || 0} item(s)</Badge>
+                    </div>
+
+                    {o.items?.length > 0 && (
+                      <p className="text-xs text-slate-600 mt-2.5 line-clamp-2">
+                        {o.items.map((it) => `${it.quantity}× ${it.itemName}`).join(', ')}
+                      </p>
+                    )}
+
+                    <OrderStepBar status={o.status} />
+                  </div>
+                </div>
+
+                <div className="px-4 py-3 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <span className="text-sm font-extrabold text-slate-900 tabular-nums">
+                    {formatCurrency(o.totalAmount, 'Rs.')}
+                  </span>
+                  <div className="inline-flex items-center gap-1">
+                    <Button size="xs" variant="ghost" onClick={() => setSelectedOrder(o)} title="View details">
+                      <Eye className="w-3.5 h-3.5" />
+                    </Button>
+                    <Button size="xs" variant="ghost" onClick={() => setKotOrder(o)} title="Print Kitchen Ticket">
+                      <Printer className="w-3.5 h-3.5" />
+                    </Button>
+                    {canBill && o.paymentStatus !== 'PAID' && o.status !== 'CANCELLED' && (
+                      <Link to={`/pos?orderId=${o.id}`}>
+                        <Button size="xs" variant="success" title="Collect Payment / Bill">
+                          <CreditCard className="w-3.5 h-3.5" /> Pay
+                        </Button>
+                      </Link>
+                    )}
+                    {canEdit && NEXT_STATUS[o.status] && (
+                      <Button
+                        size="xs"
+                        variant={o.status === 'READY' ? 'success' : 'secondary'}
+                        onClick={() => handleAdvanceStatus(o, NEXT_STATUS[o.status])}
+                      >
+                        → {NEXT_STATUS[o.status]}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )
+      ) : (
+        <Card className="overflow-hidden">
+          <DataTable
+            columns={columns}
+            data={orders}
+            loading={loading}
+            emptyTitle="No orders found"
+            emptyDescription="Submit a new order or adjust your status filter."
+          />
+        </Card>
+      )}
 
       {/* Order Detail Modal */}
       <Modal

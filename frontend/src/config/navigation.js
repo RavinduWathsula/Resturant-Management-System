@@ -126,6 +126,8 @@ const ROLE_NAV_MAP = {
       label: 'POS & Billing',
       items: [
         { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard.view' },
+        { to: '/tables', label: 'Tables & Booking', icon: Armchair, permission: 'tables.view' },
+        { to: '/reservations', label: 'Reservations', icon: CalendarClock, permission: 'reservations.view' },
         { to: '/pos', label: 'POS', icon: MonitorSmartphone, permission: 'pos.view' },
         { to: '/billing', label: 'Billing', icon: Receipt, permission: 'pos.view' },
         { to: '/payments', label: 'Payments', icon: CreditCard, permission: 'payments.view' },

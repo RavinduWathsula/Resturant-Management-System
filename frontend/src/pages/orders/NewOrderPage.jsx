@@ -27,6 +27,16 @@ import {
 } from '../../components/ui';
 import { formatCurrency } from '../../utils/formatters';
 
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(
+  /\/api\/v1\/?$/,
+  ''
+);
+
+function resolveMenuImageUrl(url) {
+  if (!url) return null;
+  return url.startsWith('http') || url.startsWith('data:') ? url : `${API_ORIGIN}${url}`;
+}
+
 const ORDER_TYPES = [
   { id: 'DINE_IN', label: 'Dine-In' },
   { id: 'TAKEAWAY', label: 'Takeaway' },
@@ -309,35 +319,63 @@ export function NewOrderPage() {
               <LoadingSkeleton rows={5} />
             </Card>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
               {filteredMenu.map((item) => {
                 const blocked = !item.isAvailable || item.isSoldOut;
+                const imgSrc = resolveMenuImageUrl(item.imageUrl);
                 return (
                   <button
                     key={item.id}
                     type="button"
                     disabled={blocked}
                     onClick={() => openItemCustomize(item)}
-                    className={`text-left p-4 rounded-xl border bg-white transition flex flex-col justify-between gap-2 ${
+                    className={`group text-left rounded-2xl border bg-white overflow-hidden transition flex flex-col justify-between ${
                       blocked
                         ? 'opacity-50 cursor-not-allowed border-slate-200'
-                        : 'border-slate-200 hover:border-brand-400 hover:shadow-sm'
+                        : 'border-slate-200 hover:border-brand-400 hover:shadow-md'
                     }`}
                   >
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-bold text-slate-900 leading-snug">{item.name}</p>
-                        {item.isSoldOut && <Badge variant="danger">Sold Out</Badge>}
+                    <div className="w-full">
+                      <div className="relative h-32 w-full bg-slate-100 overflow-hidden flex items-center justify-center">
+                        {imgSrc ? (
+                          <img
+                            src={imgSrc}
+                            alt={item.name}
+                            loading="lazy"
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        ) : (
+                          <Utensils className="w-8 h-8 text-slate-300" />
+                        )}
+                        <div className="absolute top-2 left-2 flex items-center gap-1">
+                          {item.isVeg && (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-600/90 text-white text-[10px] font-bold uppercase">
+                              Veg
+                            </span>
+                          )}
+                        </div>
+                        {item.isSoldOut && (
+                          <div className="absolute top-2 right-2">
+                            <Badge variant="danger">Sold Out</Badge>
+                          </div>
+                        )}
                       </div>
-                      <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">
-                        {item.description || item.categoryName}
-                      </p>
+
+                      <div className="p-3.5 pb-2">
+                        <p className="text-sm font-bold text-slate-900 leading-snug line-clamp-1">
+                          {item.name}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 min-h-[2rem]">
+                          {item.description || item.categoryName}
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+
+                    <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 flex items-center justify-between w-full">
                       <span className="text-sm font-bold text-brand-700">
                         {formatCurrency(item.basePrice, 'Rs.')}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-50 group-hover:bg-brand-600 text-brand-700 group-hover:text-white text-xs font-semibold transition">
                         <Plus className="w-3.5 h-3.5" /> Add
                       </span>
                     </div>

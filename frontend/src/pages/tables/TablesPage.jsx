@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Plus,
   Users,
@@ -11,8 +12,12 @@ import {
   Armchair,
   UserCheck,
   Layers,
+  CalendarPlus,
+  UtensilsCrossed,
+  Sparkles,
+  Wifi,
 } from 'lucide-react';
-import { tablesApi } from '../../api/endpoints';
+import { reservationsApi, tablesApi } from '../../api/endpoints';
 import { getErrorMessage } from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
@@ -71,6 +76,51 @@ const STATUS_META = {
   },
 };
 
+function getTodayColombo() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Colombo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const map = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+function SeatVisual({ capacity = 4, status }) {
+  const seats = Math.min(Math.max(Number(capacity) || 2, 2), 8);
+  const topSeats = Math.ceil(seats / 2);
+  const bottomSeats = Math.floor(seats / 2);
+  const dotColor =
+    status === 'AVAILABLE'
+      ? 'bg-emerald-400'
+      : status === 'OCCUPIED'
+      ? 'bg-amber-400'
+      : status === 'RESERVED'
+      ? 'bg-blue-400'
+      : status === 'CLEANING'
+      ? 'bg-purple-400'
+      : 'bg-rose-400';
+
+  return (
+    <div className="flex flex-col items-center gap-1 py-1.5" aria-hidden="true">
+      <div className="flex items-center gap-1.5">
+        {Array.from({ length: topSeats }).map((_, i) => (
+          <span key={`t-${i}`} className={`w-2.5 h-1.5 rounded-full ${dotColor}`} />
+        ))}
+      </div>
+      <div className="w-16 h-6 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center text-[10px] font-bold text-slate-600">
+        {capacity}p
+      </div>
+      <div className="flex items-center gap-1.5">
+        {Array.from({ length: bottomSeats }).map((_, i) => (
+          <span key={`b-${i}`} className={`w-2.5 h-1.5 rounded-full ${dotColor}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function TablesPage() {
   const toast = useToast();
   const { hasAnyPermission } = useAuth();
@@ -79,6 +129,8 @@ export function TablesPage() {
   const canCreate = hasAnyPermission(['tables.create', 'tables.manage']);
   const canEdit = hasAnyPermission(['tables.edit', 'tables.manage']);
   const canDelete = hasAnyPermission(['tables.delete', 'tables.manage']);
+  const canBook = hasAnyPermission(['reservations.create', 'reservations.manage']);
+  const canOrder = hasAnyPermission(['orders.create', 'orders.manage']);
 
   const [sections, setSections] = useState([]);
   const [tables, setTables] = useState([]);
@@ -112,6 +164,20 @@ export function TablesPage() {
 
   const [transferModalOpen, setTransferModalOpen] = useState(false);
   const [transferForm, setTransferForm] = useState({ fromTableId: '', toTableId: '', notes: '' });
+
+  // Quick Table Booking modal (available to Waiters, Cashiers, Receptionists, Managers, Owners)
+  const [bookModalOpen, setBookModalOpen] = useState(false);
+  const [bookingForm, setBookingForm] = useState({
+    tableId: '',
+    customerName: '',
+    customerPhone: '',
+    customerEmail: '',
+    date: getTodayColombo(),
+    time: '19:30',
+    partySize: '2',
+    durationMins: '90',
+    specialRequests: '',
+  });
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -358,16 +424,92 @@ export function TablesPage() {
     }
   };
 
+  const openQuickBook = (table = null) => {
+    setBookingForm({
+      tableId: table ? String(table.id) : '',
+      customerName: '',
+      customerPhone: '',
+      customerEmail: '',
+      date: getTodayColombo(),
+      time: '19:30',
+      partySize: table ? String(Math.min(2, table.capacity || 2)) : '2',
+      durationMins: '90',
+      specialRequests: '',
+    });
+    setBookModalOpen(true);
+  };
+
+  const handleBookTableSubmit = async (e) => {
+    e.preventDefault();
+    if (!bookingForm.customerName.trim() || !bookingForm.customerPhone.trim()) {
+      toast.error('Customer name and phone number are required');
+      return;
+    }
+    const isoTime = new Date(`${bookingForm.date}T${bookingForm.time}:00+05:30`).toISOString();
+    setSaving(true);
+    try {
+      await reservationsApi.create({
+        tableId: bookingForm.tableId ? Number(bookingForm.tableId) : null,
+        customerName: bookingForm.customerName.trim(),
+        customerPhone: bookingForm.customerPhone.trim(),
+        customerEmail: bookingForm.customerEmail.trim() || undefined,
+        partySize: Number(bookingForm.partySize) || 2,
+        reservationTime: isoTime,
+        durationMins: Number(bookingForm.durationMins) || 90,
+        status: 'CONFIRMED',
+        specialRequests: bookingForm.specialRequests.trim() || undefined,
+      });
+      toast.success('Table booked and confirmed!');
+      setBookModalOpen(false);
+      loadData();
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Could not book table'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const occupiedTables = tables.filter((t) => t.status === 'OCCUPIED');
   const availableTables = tables.filter((t) => t.status === 'AVAILABLE');
+  const occupancyPct = tables.length > 0 ? Math.round((occupiedTables.length / tables.length) * 100) : 0;
 
   return (
     <PageContainer>
-      <PageHeader
-        title="Table Management & Floor Plan"
-        subtitle="Visual real-time floor status, waiter assignments, transfers, and table combinations."
-        actions={
+      {/* Creative Floor Plan Command Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-[#24131c] to-[#5a0b28] text-white p-6 shadow-lg border border-white/10">
+        <div
+          className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-rose-500/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                <Wifi className="w-3 h-3" /> Live Floor Sync
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-medium text-rose-100">
+                <Sparkles className="w-3 h-3 text-amber-300" /> {occupancyPct}% Occupied
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              Table Management &amp; Live Floor Plan
+            </h1>
+            <p className="text-sm text-rose-100/80 mt-1">
+              Visual real-time seating map, direct table booking for staff, waiter assignments, transfers &amp; combinations.
+            </p>
+          </div>
+
           <div className="flex flex-wrap items-center gap-2">
+            {canBook && (
+              <Button
+                size="sm"
+                onClick={() => openQuickBook(null)}
+                className="!bg-rose-600 hover:!bg-rose-500 !text-white shadow-md shadow-rose-950/40"
+              >
+                <CalendarPlus className="w-4 h-4" />
+                Book Table
+              </Button>
+            )}
             {canEdit && (
               <>
                 <Button
@@ -375,9 +517,10 @@ export function TablesPage() {
                   variant="secondary"
                   onClick={() => setTransferModalOpen(true)}
                   disabled={occupiedTables.length === 0 || availableTables.length === 0}
+                  className="!bg-white/10 !text-white !border-white/20 hover:!bg-white/20"
                 >
                   <ArrowRightLeft className="w-3.5 h-3.5" />
-                  Transfer Table
+                  Transfer
                 </Button>
                 <Button
                   size="sm"
@@ -386,27 +529,38 @@ export function TablesPage() {
                     setCombineMode((m) => !m);
                     setSelectedForCombine([]);
                   }}
+                  className={combineMode ? '' : '!bg-white/10 !text-white !border-white/20 hover:!bg-white/20'}
                 >
                   <Link2 className="w-3.5 h-3.5" />
-                  {combineMode ? `Combining (${selectedForCombine.length})` : 'Combine Tables'}
+                  {combineMode ? `Combining (${selectedForCombine.length})` : 'Combine'}
                 </Button>
               </>
             )}
             {canCreate && (
               <>
-                <Button size="sm" variant="secondary" onClick={() => setSectionModalOpen(true)}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setSectionModalOpen(true)}
+                  className="!bg-white/10 !text-white !border-white/20 hover:!bg-white/20"
+                >
                   <Layers className="w-3.5 h-3.5" />
                   Add Section
                 </Button>
-                <Button size="sm" onClick={openAddTable}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={openAddTable}
+                  className="!bg-white !text-slate-900 hover:!bg-rose-50"
+                >
                   <Plus className="w-4 h-4" />
                   Add Table
                 </Button>
               </>
             )}
           </div>
-        }
-      />
+        </div>
+      </section>
 
       {/* Status Legend Bar */}
       <Card className="p-4">
@@ -512,21 +666,26 @@ export function TablesPage() {
                 {sectionTables.map((table) => {
                   const meta = STATUS_META[table.status] || STATUS_META.AVAILABLE;
                   const isPicked = selectedForCombine.includes(table.id);
+                  const isBookable = !['OCCUPIED', 'OUT_OF_SERVICE'].includes(table.status);
                   return (
-                    <button
+                    <div
                       key={table.id}
-                      type="button"
-                      onClick={() => openTableDrawer(table)}
-                      className={`text-left bg-white rounded-2xl border-2 overflow-hidden shadow-xs hover:shadow-md transition-all relative ${
+                      className={`group bg-white rounded-2xl border-2 overflow-hidden shadow-xs hover:shadow-lg transition-all relative flex flex-col ${
                         isPicked ? 'border-brand-600 ring-2 ring-brand-500/30' : meta.border
                       }`}
                     >
                       <div className={`h-1.5 w-full ${meta.topBar}`} />
-                      <div className="p-4 space-y-3">
+                      <button
+                        type="button"
+                        onClick={() => openTableDrawer(table)}
+                        className="text-left p-4 space-y-2.5 flex-1 w-full"
+                      >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="text-lg font-bold text-slate-900">{table.tableNumber}</p>
-                            <p className="text-xs text-slate-500 inline-flex items-center gap-1 mt-0.5">
+                            <p className="text-lg font-extrabold text-slate-900 tracking-tight">
+                              {table.tableNumber}
+                            </p>
+                            <p className="text-xs text-slate-500 inline-flex items-center gap-1">
                               <Users className="w-3.5 h-3.5" />
                               {table.capacity} Seats
                             </p>
@@ -537,6 +696,8 @@ export function TablesPage() {
                             {meta.label}
                           </span>
                         </div>
+
+                        <SeatVisual capacity={table.capacity} status={table.status} />
 
                         {table.combinedGroupId && (
                           <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold">
@@ -556,8 +717,35 @@ export function TablesPage() {
                             <Badge variant="info">{table.upcomingReservationsCount} res</Badge>
                           )}
                         </div>
-                      </div>
-                    </button>
+                      </button>
+
+                      {/* Direct Staff Actions Footer (Book Table / New Order) */}
+                      {(canBook || canOrder) && !combineMode && (
+                        <div className="px-3 pb-3 pt-1 flex items-center gap-2">
+                          {canBook && isBookable && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openQuickBook(table);
+                              }}
+                              className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-600 text-xs font-semibold transition"
+                            >
+                              <CalendarPlus className="w-3.5 h-3.5" /> Book
+                            </button>
+                          )}
+                          {canOrder && table.status !== 'OUT_OF_SERVICE' && (
+                            <Link
+                              to={`/orders/new?tableId=${table.id}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-xs font-semibold transition"
+                            >
+                              <UtensilsCrossed className="w-3.5 h-3.5" /> Order
+                            </Link>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -836,6 +1024,101 @@ export function TablesPage() {
             </Button>
             <Button type="submit" loading={saving}>
               Transfer Table
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Quick Book Table Modal (Waiters, Cashiers, Receptionists, Managers, Owners) */}
+      <Modal
+        open={bookModalOpen}
+        onClose={() => setBookModalOpen(false)}
+        title="Book Restaurant Table"
+        description="Create a confirmed table reservation right from the live floor plan."
+        maxWidth="max-w-lg"
+      >
+        <form onSubmit={handleBookTableSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Customer Name"
+              required
+              value={bookingForm.customerName}
+              onChange={(e) => setBookingForm({ ...bookingForm, customerName: e.target.value })}
+              placeholder="Guest full name"
+            />
+            <Input
+              label="Phone Number"
+              required
+              value={bookingForm.customerPhone}
+              onChange={(e) => setBookingForm({ ...bookingForm, customerPhone: e.target.value })}
+              placeholder="+94 77 123 4567"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Email (Optional)"
+              type="email"
+              value={bookingForm.customerEmail}
+              onChange={(e) => setBookingForm({ ...bookingForm, customerEmail: e.target.value })}
+              placeholder="guest@example.com"
+            />
+            <Select
+              label="Assign Table"
+              value={bookingForm.tableId}
+              onChange={(e) => setBookingForm({ ...bookingForm, tableId: e.target.value })}
+            >
+              <option value="">Auto / Assign later</option>
+              {tables
+                .filter((t) => !['OCCUPIED', 'OUT_OF_SERVICE'].includes(t.status))
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.tableNumber} • {t.sectionName} ({t.capacity} seats)
+                  </option>
+                ))}
+            </Select>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <Input
+              label="Date"
+              type="date"
+              required
+              min={getTodayColombo()}
+              value={bookingForm.date}
+              onChange={(e) => setBookingForm({ ...bookingForm, date: e.target.value })}
+            />
+            <Input
+              label="Time"
+              type="time"
+              required
+              value={bookingForm.time}
+              onChange={(e) => setBookingForm({ ...bookingForm, time: e.target.value })}
+            />
+            <Input
+              label="Guests"
+              type="number"
+              min="1"
+              max="40"
+              required
+              value={bookingForm.partySize}
+              onChange={(e) => setBookingForm({ ...bookingForm, partySize: e.target.value })}
+            />
+          </div>
+
+          <Input
+            label="Special Requests (Optional)"
+            value={bookingForm.specialRequests}
+            onChange={(e) => setBookingForm({ ...bookingForm, specialRequests: e.target.value })}
+            placeholder="Birthday, window seat, dietary notes..."
+          />
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <Button type="button" variant="secondary" onClick={() => setBookModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={saving}>
+              <CalendarPlus className="w-4 h-4" /> Confirm Table Booking
             </Button>
           </div>
         </form>

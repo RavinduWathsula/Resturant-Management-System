@@ -86,7 +86,11 @@ export function PublicHeader() {
             aria-label={`${restaurantName} home`}
           >
             <span className="public-brand__mark" aria-hidden="true">
-              <Flame size={20} strokeWidth={1.85} />
+              <img
+                src="/ceylon-spice-mark.svg"
+                alt=""
+                className="w-full h-full object-cover rounded-full"
+              />
             </span>
             <span className="public-brand__wordmark">
               <span className="public-brand__name">{restaurantName}</span>

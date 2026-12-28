@@ -59,9 +59,11 @@ export function LoginPage() {
       <div className="hidden lg:flex flex-col justify-between bg-slate-900 text-white p-12 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-brand-600/20 via-transparent to-slate-950/80 pointer-events-none" />
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-brand-600 flex items-center justify-center shadow-lg">
-            <UtensilsCrossed className="w-6 h-6 text-white" />
-          </div>
+          <img
+            src="/ceylon-spice-mark.svg"
+            alt="Ceylon Spice Kitchen & Grill Logo"
+            className="w-12 h-12 rounded-full shadow-lg"
+          />
           <div>
             <h1 className="text-xl font-bold tracking-tight">RestroCore RMS</h1>
             <p className="text-xs text-slate-400">Enterprise Restaurant Management Platform</p>
@@ -98,9 +100,11 @@ export function LoginPage() {
       <div className="flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md space-y-6">
           <div className="lg:hidden flex items-center gap-2.5 justify-center">
-            <div className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center">
-              <UtensilsCrossed className="w-5 h-5 text-white" />
-            </div>
+            <img
+              src="/ceylon-spice-mark.svg"
+              alt="Ceylon Spice Kitchen & Grill Logo"
+              className="w-10 h-10 rounded-full shadow-sm"
+            />
             <span className="text-lg font-bold text-slate-900">RestroCore RMS</span>
           </div>
 

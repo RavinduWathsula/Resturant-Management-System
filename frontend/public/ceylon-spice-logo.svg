@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 140" width="460" height="140" role="img" aria-label="Ceylon Spice Kitchen &amp; Grill Logo">
+  <defs>
+    <radialGradient id="logoBg" cx="35%" cy="28%" r="75%">
+      <stop offset="0%" stop-color="#A81346" />
+      <stop offset="52%" stop-color="#850D35" />
+      <stop offset="100%" stop-color="#4C061E" />
+    </radialGradient>
+    <linearGradient id="logoGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4DA" />
+      <stop offset="50%" stop-color="#E7C27D" />
+      <stop offset="100%" stop-color="#C99642" />
+    </linearGradient>
+    <linearGradient id="logoFlame" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFF9F3" />
+      <stop offset="65%" stop-color="#F7E6EC" />
+      <stop offset="100%" stop-color="#E7C27D" />
+    </linearGradient>
+  </defs>
+
+  <!-- Warm Cream Card Backdrop -->
+  <rect x="0" y="0" width="460" height="140" rx="24" fill="#FFF9F3" />
+  <rect x="6" y="6" width="448" height="128" rx="20" fill="none" stroke="#850D35" stroke-opacity="0.14" stroke-width="1.2" />
+
+  <!-- Emblem Mark -->
+  <g transform="translate(22, 16) scale(0.9)">
+    <circle cx="60" cy="60" r="57" fill="url(#logoBg)" />
+    <circle cx="60" cy="60" r="53" fill="none" stroke="url(#logoGold)" stroke-width="1.4" opacity="0.88" />
+    <circle cx="60" cy="60" r="48.5" fill="none" stroke="#FFF9F3" stroke-width="0.6" stroke-dasharray="2.5 3.5" opacity="0.4" />
+    <path d="M60 24 C67 36, 75 45, 74 58 C73.5 68, 67.5 76, 60 79 C52.5 76, 46.5 68, 46 58 C45 45, 53 36, 60 24 Z" fill="url(#logoFlame)" />
+    <path d="M60 44 C64 51, 67 56, 66 63 C65.5 68, 63 72, 60 74 C57 72, 54.5 68, 54 63 C53 56, 56 51, 60 44 Z" fill="#850D35" />
+    <path d="M60 54 C62 58, 63 61, 62.5 65 C62 67.5, 61 69.5, 60 70.5 C59 69.5, 58 67.5, 57.5 65 C57 61, 58 58, 60 54 Z" fill="url(#logoGold)" />
+    <path d="M58 82 C44 82, 33 74, 29 61 C41 62, 51 69, 58 82 Z" fill="url(#logoGold)" />
+    <path d="M62 82 C76 82, 87 74, 91 61 C79 62, 69 69, 62 82 Z" fill="url(#logoGold)" />
+    <path d="M47 89 Q60 95 73 89" fill="none" stroke="url(#logoGold)" stroke-width="2" stroke-linecap="round" />
+    <circle cx="60" cy="86" r="2.2" fill="#FFF9F3" />
+  </g>
+
+  <!-- Brand Wordmark -->
+  <text x="150" y="72" font-family="Georgia, 'Times New Roman', serif" font-size="36" font-weight="700" letter-spacing="2.5" fill="#850D35">
+    CEYLON SPICE
+  </text>
+  <line x1="152" y1="84" x2="210" y2="84" stroke="#D4145A" stroke-width="1.5" />
+  <text x="220" y="88" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" letter-spacing="4.2" fill="#20171B">
+    KITCHEN &amp; GRILL
+  </text>
+</svg>

@@ -32,7 +32,13 @@ export function PublicFooter() {
         <div className="public-footer__main">
           <div className="public-footer__brand-column">
             <a className="public-footer__brand" href="#home" aria-label={`${contact?.name || 'Ceylon Spice'} home`}>
-              <span className="public-footer__mark" aria-hidden="true"><Flame size={23} strokeWidth={1.6} /></span>
+              <span className="public-footer__mark" aria-hidden="true">
+                <img
+                  src="/ceylon-spice-mark.svg"
+                  alt=""
+                  className="w-full h-full object-cover rounded-full"
+                />
+              </span>
               <span><strong>{contact?.name || 'Ceylon Spice'}</strong><small>Kitchen &amp; Grill</small></span>
             </a>
             <p>{contact?.tagline || 'Island warmth, thoughtful cooking, and a table made for good company.'}</p>

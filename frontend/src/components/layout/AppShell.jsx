@@ -233,9 +233,11 @@ export function AppShell() {
         {/* Brand Logo Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-slate-800/80 shrink-0">
           <Link to={defaultRoute} className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center shadow-sm shadow-brand-950/40 shrink-0">
-              <UtensilsCrossed className="w-5 h-5 text-white" />
-            </div>
+            <img
+              src="/ceylon-spice-mark.svg"
+              alt="Ceylon Spice Logo"
+              className="w-9 h-9 rounded-full shadow-sm shrink-0"
+            />
             {!collapsed && (
               <div className="min-w-0">
                 <p className="text-sm font-bold tracking-tight text-white leading-none truncate">

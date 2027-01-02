@@ -26,7 +26,44 @@ import './reservation-editorial.css';
 const RESERVATION_PHOTO =
   'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=85';
 
-const SUGGESTED_TIMES = ['12:30', '13:30', '18:30', '19:30', '20:30'];
+const SUGGESTED_TIMES = [
+  { value: '12:30', label: '12:30 PM', period: 'Lunch' },
+  { value: '13:30', label: '1:30 PM', period: 'Lunch' },
+  { value: '18:30', label: '6:30 PM', period: 'Dinner' },
+  { value: '19:30', label: '7:30 PM', period: 'Dinner' },
+  { value: '20:30', label: '8:30 PM', period: 'Dinner' },
+  { value: '21:00', label: '9:00 PM', period: 'Late' },
+];
+
+const QUICK_GUESTS = ['1', '2', '4', '6', '8', '10'];
+
+const OCCASIONS = [
+  { id: 'Dinner', label: 'Evening Dining' },
+  { id: 'Birthday', label: 'Birthday' },
+  { id: 'Anniversary', label: 'Anniversary' },
+  { id: 'Family', label: 'Family Feast' },
+  { id: 'Business', label: 'Business' },
+];
+
+function formatTicketDate(dateStr) {
+  if (!dateStr) return 'Choose Date';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return dateStr;
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+function formatTicketTime(timeStr) {
+  if (!timeStr) return 'Choose Time';
+  const [hh, mm] = timeStr.split(':').map(Number);
+  if (Number.isNaN(hh) || Number.isNaN(mm)) return timeStr;
+  const suffix = hh >= 12 ? 'PM' : 'AM';
+  const h12 = hh % 12 || 12;
+  return `${h12}:${String(mm).padStart(2, '0')} ${suffix}`;
+}
 
 function colomboDateOffset(daysAhead = 0) {
   const target = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
@@ -79,6 +116,7 @@ function safeWebsite(value) {
 export function ReservationContact() {
   const [form, setForm] = useState(createInitialForm);
   const [selectedZone, setSelectedZone] = useState('');
+  const [selectedOccasion, setSelectedOccasion] = useState('Dinner');
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [submitError, setSubmitError] = useState('');
@@ -178,13 +216,23 @@ export function ReservationContact() {
     setSubmitError('');
 
     try {
+      const occasionPrefix =
+        selectedOccasion && selectedOccasion !== 'Dinner'
+          ? `Occasion: ${selectedOccasion}`
+          : '';
+      const rawNotes = form.specialRequests.trim();
+      const combinedNotes = [occasionPrefix, rawNotes]
+        .filter(Boolean)
+        .join(' | ')
+        .slice(0, 255);
+
       await publicReservationsApi.create({
         customerName: cleanName,
         customerPhone: form.customerPhone.trim(),
         customerEmail: emailVal,
         reservationTime: reservationTime.toISOString(),
         partySize: Number(form.partySize),
-        specialRequests: form.specialRequests.trim(),
+        specialRequests: combinedNotes,
       });
 
       setConfirmedBooking({
@@ -192,9 +240,12 @@ export function ReservationContact() {
         date: form.date,
         time: form.time,
         partySize: form.partySize,
+        zone: selectedZone || 'Best Available',
+        occasion: selectedOccasion,
       });
       setForm(createInitialForm());
       setSelectedZone('');
+      setSelectedOccasion('Dinner');
       formTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (error) {
       setSubmitError(getErrorMessage(error, 'We could not send your request. Please try again.'));
@@ -257,11 +308,48 @@ export function ReservationContact() {
               <DiningZone3D selectedZone={selectedZone} onSelectZone={handleSelectZone} />
             </div>
 
-            {/* Right: Premium Booking Form */}
+            {/* Right: Premium Booking Form + Live Luxury Dining Pass */}
             <form ref={formTopRef} className="res-form-card" onSubmit={submit} noValidate>
+              {/* Live Interactive Perforated Dining Pass Preview */}
+              <div className="res-pass" aria-label="Live reservation pass preview">
+                <div className="res-pass__notch res-pass__notch--left" aria-hidden="true" />
+                <div className="res-pass__notch res-pass__notch--right" aria-hidden="true" />
+
+                <div className="res-pass__top">
+                  <div className="res-pass__brand">
+                    <img src="/ceylon-spice-mark.svg" alt="" width="34" height="34" />
+                    <div>
+                      <span>{contact?.name || 'Ceylon Spice'}</span>
+                      <small>VIP Table Pass Preview</small>
+                    </div>
+                  </div>
+                  <span className="res-pass__occasion">{selectedOccasion}</span>
+                </div>
+
+                <div className="res-pass__grid">
+                  <div>
+                    <small>Guest</small>
+                    <strong>{form.customerName.trim() || 'Your Name'}</strong>
+                  </div>
+                  <div>
+                    <small>Date &amp; Time</small>
+                    <strong>
+                      {formatTicketDate(form.date)} • {formatTicketTime(form.time)}
+                    </strong>
+                  </div>
+                  <div>
+                    <small>Party &amp; Zone</small>
+                    <strong>
+                      {form.partySize} {Number(form.partySize) === 1 ? 'Guest' : 'Guests'} •{' '}
+                      {selectedZone || 'Chef’s Choice'}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
               <div className="res-form-card__top">
                 <div>
-                  <h3 className="res-form-card__title">Book Your Table</h3>
+                  <h3 className="res-form-card__title">Personalize Your Evening</h3>
                   <p className="res-form-card__sub">
                     Fields marked <b>*</b> are required
                   </p>
@@ -272,19 +360,26 @@ export function ReservationContact() {
                 <div className="res-confirmation" role="status">
                   <div className="res-confirmation__head">
                     <CheckCircle2 size={22} />
-                    <span>Reservation Request Received</span>
+                    <span>Your Table Pass Is Requested!</span>
                   </div>
                   <p>
-                    Thank you, <strong>{confirmedBooking.name}</strong>. Our team has received your
-                    request and will confirm your table shortly.
+                    Thank you, <strong>{confirmedBooking.name}</strong>. Our hospitality team has
+                    received your request and will confirm your table shortly.
                   </p>
                   <div className="res-confirmation__meta">
-                    <span className="res-confirmation__chip">{confirmedBooking.date}</span>
-                    <span className="res-confirmation__chip">{confirmedBooking.time}</span>
+                    <span className="res-confirmation__chip">
+                      {formatTicketDate(confirmedBooking.date)}
+                    </span>
+                    <span className="res-confirmation__chip">
+                      {formatTicketTime(confirmedBooking.time)}
+                    </span>
                     <span className="res-confirmation__chip">
                       {confirmedBooking.partySize}{' '}
                       {Number(confirmedBooking.partySize) === 1 ? 'Guest' : 'Guests'}
                     </span>
+                    {confirmedBooking.zone && (
+                      <span className="res-confirmation__chip">{confirmedBooking.zone}</span>
+                    )}
                   </div>
                 </div>
               )}
@@ -295,6 +390,27 @@ export function ReservationContact() {
                   <span>{submitError}</span>
                 </div>
               )}
+
+              {/* Occasion Mood Chips */}
+              <div className="res-occasion-bar">
+                <span className="res-field__label">
+                  <Sparkles size={13} /> Occasion
+                </span>
+                <div className="res-occasion-pills">
+                  {OCCASIONS.map((occ) => (
+                    <button
+                      key={occ.id}
+                      type="button"
+                      className={`res-occasion-pill${
+                        selectedOccasion === occ.id ? ' is-active' : ''
+                      }`}
+                      onClick={() => setSelectedOccasion(occ.id)}
+                    >
+                      {occ.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <div className="res-fields">
                 <label className="res-field res-field--wide">
@@ -359,11 +475,29 @@ export function ReservationContact() {
                   />
                 </label>
 
-                <label className="res-field">
-                  <span className="res-field__label">
-                    <Users size={13} /> Number of Guests <b>*</b>
-                  </span>
-                  <select name="partySize" value={form.partySize} onChange={update} required>
+                <div className="res-field">
+                  <label className="res-field__label" htmlFor="res-guests-select">
+                    <Users size={13} /> Guests <b>*</b>
+                  </label>
+                  <div className="res-guest-pills" role="group" aria-label="Quick guest count">
+                    {QUICK_GUESTS.map((num) => (
+                      <button
+                        key={num}
+                        type="button"
+                        className={`res-guest-pill${form.partySize === num ? ' is-active' : ''}`}
+                        onClick={() => setForm((c) => ({ ...c, partySize: num }))}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                  </div>
+                  <select
+                    id="res-guests-select"
+                    name="partySize"
+                    value={form.partySize}
+                    onChange={update}
+                    required
+                  >
                     {Array.from({ length: 12 }, (_, idx) => idx + 1).map((count) => (
                       <option key={count} value={count}>
                         {count} {count === 1 ? 'Guest' : 'Guests'}
@@ -373,12 +507,28 @@ export function ReservationContact() {
                     <option value="20">16–20 Guests</option>
                     <option value="25">20+ Guests</option>
                   </select>
-                </label>
+                </div>
 
                 <div className="res-field res-field--wide">
                   <label className="res-field__label" htmlFor="res-time-input">
                     <Clock3 size={13} /> Reservation Time <b>*</b>
                   </label>
+                  <div className="res-time-slots" aria-label="Popular dining times">
+                    {SUGGESTED_TIMES.map((slot) => (
+                      <button
+                        key={slot.value}
+                        type="button"
+                        className={`res-time-slot ${form.time === slot.value ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setForm((curr) => ({ ...curr, time: slot.value }));
+                          setSubmitError('');
+                        }}
+                      >
+                        <span>{slot.label}</span>
+                        <small>{slot.period}</small>
+                      </button>
+                    ))}
+                  </div>
                   <input
                     id="res-time-input"
                     name="time"
@@ -387,21 +537,6 @@ export function ReservationContact() {
                     onChange={update}
                     required
                   />
-                  <div className="res-time-slots" aria-label="Popular dining times">
-                    {SUGGESTED_TIMES.map((slot) => (
-                      <button
-                        key={slot}
-                        type="button"
-                        className={`res-time-slot ${form.time === slot ? 'is-active' : ''}`}
-                        onClick={() => {
-                          setForm((curr) => ({ ...curr, time: slot }));
-                          setSubmitError('');
-                        }}
-                      >
-                        {slot}
-                      </button>
-                    ))}
-                  </div>
                 </div>
 
                 <label className="res-field res-field--wide">

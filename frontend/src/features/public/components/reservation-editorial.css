@@ -315,19 +315,202 @@
   box-shadow: 0 0 0 4px rgb(133 13 53 / 10%);
 }
 
+/* Live Perforated Luxury Dining Pass Preview */
+.public-site .res-pass {
+  position: relative;
+  border-radius: 1.5rem;
+  padding: 1.25rem 1.45rem;
+  margin-bottom: 1.65rem;
+  background:
+    radial-gradient(circle at 88% 15%, rgb(212 20 90 / 38%) 0%, transparent 52%),
+    linear-gradient(135deg, #241219 0%, #5b0826 58%, #32121d 100%);
+  color: var(--public-color-cream);
+  border: 1px solid rgb(231 194 125 / 36%);
+  box-shadow: 0 1.4rem 3rem rgb(76 6 30 / 24%);
+  overflow: hidden;
+}
+
+.public-site .res-pass__notch {
+  position: absolute;
+  top: 52%;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--public-color-white);
+  transform: translateY(-50%);
+}
+
+.public-site .res-pass__notch--left {
+  left: -0.6rem;
+}
+
+.public-site .res-pass__notch--right {
+  right: -0.6rem;
+}
+
+.public-site .res-pass__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px dashed rgb(231 194 125 / 35%);
+}
+
+.public-site .res-pass__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.public-site .res-pass__brand img {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+}
+
+.public-site .res-pass__brand span {
+  display: block;
+  font-family: var(--public-font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: #ffffff;
+}
+
+.public-site .res-pass__brand small {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e7c27d;
+}
+
+.public-site .res-pass__occasion {
+  padding: 0.3rem 0.72rem;
+  border-radius: 9999px;
+  background: rgb(231 194 125 / 16%);
+  border: 1px solid rgb(231 194 125 / 45%);
+  color: #fff4da;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.public-site .res-pass__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.public-site .res-pass__grid small {
+  display: block;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 249 243 / 62%);
+}
+
+.public-site .res-pass__grid strong {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Occasion Mood Chips */
+.public-site .res-occasion-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 1.35rem;
+}
+
+.public-site .res-occasion-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.public-site .res-occasion-pill {
+  padding: 0.42rem 0.88rem;
+  border-radius: 9999px;
+  border: 1px solid rgb(133 13 53 / 18%);
+  background: var(--public-color-cream);
+  color: var(--public-color-charcoal);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 180ms var(--public-ease-out);
+}
+
+.public-site .res-occasion-pill:hover {
+  border-color: var(--public-color-burgundy);
+  color: var(--public-color-burgundy);
+}
+
+.public-site .res-occasion-pill.is-active {
+  background: var(--public-color-burgundy);
+  border-color: var(--public-color-burgundy);
+  color: #ffffff;
+  box-shadow: 0 0.45rem 1.1rem rgb(133 13 53 / 24%);
+}
+
+/* Quick Guest Counter Pills */
+.public-site .res-guest-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.public-site .res-guest-pill {
+  min-width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  border: 1px solid rgb(133 13 53 / 20%);
+  background: var(--public-color-cream);
+  color: var(--public-color-charcoal);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 180ms var(--public-ease-spring);
+}
+
+.public-site .res-guest-pill:hover {
+  border-color: var(--public-color-burgundy);
+  color: var(--public-color-burgundy);
+}
+
+.public-site .res-guest-pill.is-active {
+  background: var(--public-color-burgundy);
+  border-color: var(--public-color-burgundy);
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
 /* Quick Time Pills */
 .public-site .res-time-slots {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-top: 0.15rem;
+  margin-bottom: 0.35rem;
 }
 
 .public-site .res-time-slot {
-  padding: 0.32rem 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
   border-radius: var(--public-radius-pill);
   border: 1px solid rgb(133 13 53 / 20%);
-  background: var(--public-color-white);
+  background: var(--public-color-cream);
   color: var(--public-color-burgundy);
   font-size: 0.74rem;
   font-weight: 700;
@@ -335,11 +518,22 @@
   transition: all 180ms ease;
 }
 
+.public-site .res-time-slot small {
+  font-size: 0.62rem;
+  font-weight: 600;
+  opacity: 0.65;
+  text-transform: uppercase;
+}
+
 .public-site .res-time-slot:hover,
 .public-site .res-time-slot.is-active {
   background: var(--public-color-burgundy);
   border-color: var(--public-color-burgundy);
   color: var(--public-color-white);
+}
+
+.public-site .res-time-slot.is-active small {
+  opacity: 0.88;
 }
 
 /* Submit CTA */

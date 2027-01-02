@@ -584,21 +584,52 @@ export function MenuShowcase() {
         )}
       </div>
 
-      {/* Floating Order Summary Dock */}
+      {/* Creative Floating Table Tray Dock */}
       {totalCount > 0 && (
-        <aside className="public-syt__dock" aria-label="Your selected table summary">
+        <aside
+          className={`public-syt__dock${dockExpanded ? ' is-expanded' : ''}`}
+          aria-label="Your selected table summary"
+        >
           {dockExpanded && (
             <div className="public-syt__dock-drawer">
-              {selectedEntries.map(({ item, qty, lineTotal }) => (
-                <div className="public-syt__dock-item" key={item.id}>
-                  <span>
-                    <strong className="text-pink-200">{qty}×</strong> {item.name}
-                  </span>
-                  <span className="tabular-nums font-semibold text-pink-100">
-                    {formatCurrency(lineTotal, 'LKR', 0)}
-                  </span>
-                </div>
-              ))}
+              <div className="public-syt__dock-drawer-head">
+                <span>
+                  <Sparkles size={12} aria-hidden="true" /> Your Selected Table ({totalCount})
+                </span>
+                <button type="button" className="public-syt__dock-clear-link" onClick={clearCart}>
+                  <Trash2 size={12} aria-hidden="true" /> Clear all
+                </button>
+              </div>
+              <div className="public-syt__dock-items">
+                {selectedEntries.map(({ item, qty, lineTotal }) => (
+                  <div className="public-syt__dock-item" key={item.id}>
+                    <div className="public-syt__dock-item-left">
+                      <img src={menuItemPhoto(item)} alt={item.name} />
+                      <div>
+                        <strong>{item.name}</strong>
+                        <small>{formatCurrency(lineTotal, 'LKR', 0)}</small>
+                      </div>
+                    </div>
+                    <div className="public-syt__dock-mini-stepper">
+                      <button
+                        type="button"
+                        onClick={() => removeDish(item)}
+                        aria-label={`Decrease ${item.name}`}
+                      >
+                        <Minus size={12} />
+                      </button>
+                      <span>{qty}</span>
+                      <button
+                        type="button"
+                        onClick={() => addDish(item)}
+                        aria-label={`Increase ${item.name}`}
+                      >
+                        <Plus size={12} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -609,23 +640,47 @@ export function MenuShowcase() {
               onClick={() => setDockExpanded((o) => !o)}
               aria-expanded={dockExpanded}
             >
-              <span key={totalCount} className="public-syt__dock-count">{totalCount}</span>
+              {/* Overlapping mini circular photos of selected dishes */}
+              <div className="public-syt__dock-thumbs" aria-hidden="true">
+                {selectedEntries.slice(0, 3).map(({ item }) => (
+                  <img key={item.id} src={menuItemPhoto(item)} alt="" />
+                ))}
+                <span key={totalCount} className="public-syt__dock-count">
+                  {totalCount}
+                </span>
+              </div>
+
               <span className="public-syt__dock-total">
                 <strong>{formatCurrency(totalAmount, 'LKR', 0)}</strong>
                 <small>
-                  {selectedEntries.length} {selectedEntries.length === 1 ? 'dish' : 'dishes'} selected •{' '}
-                  {dockExpanded ? 'Hide items' : 'View items'}
+                  {selectedEntries.length} {selectedEntries.length === 1 ? 'dish' : 'dishes'} •{' '}
+                  {dockExpanded ? 'Hide tray' : 'View tray'}
                 </small>
               </span>
-              {dockExpanded ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+
+              <span className="public-syt__dock-chevron" aria-hidden="true">
+                {dockExpanded ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
+              </span>
             </button>
 
             <div className="public-syt__dock-actions">
-              <button type="button" className="public-syt__dock-clear" onClick={clearCart}>
-                <Trash2 size={13} aria-hidden="true" /> Clear
+              <button
+                type="button"
+                className="public-syt__dock-clear"
+                onClick={clearCart}
+                title="Clear selection"
+                aria-label="Clear selected dishes"
+              >
+                <Trash2 size={14} aria-hidden="true" />
+                <span>Clear</span>
               </button>
-              <button type="button" className="public-syt__dock-continue" onClick={handleContinueToTable}>
-                Continue <ArrowRight size={15} aria-hidden="true" />
+              <button
+                type="button"
+                className="public-syt__dock-continue"
+                onClick={handleContinueToTable}
+              >
+                <span>Reserve Table</span>
+                <ArrowRight size={15} className="public-syt__dock-arrow" aria-hidden="true" />
               </button>
             </div>
           </div>
